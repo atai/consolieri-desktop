@@ -234,6 +234,7 @@ export function SessionMosaic({
             <SessionView
               session={session}
               binding={binding}
+              active={active}
               onReconnect={handleReconnect}
               onConnect={() => void onConnectPane(paneId)}
             />

@@ -4,7 +4,7 @@ import { FitAddon } from '@xterm/addon-fit'
 import { SerializeAddon } from '@xterm/addon-serialize'
 import type { TerminalAppearance } from '@consoleri/core'
 import { DEFAULT_TERMINAL_APPEARANCE } from '@consoleri/core'
-import { attachTerminalRenderer } from './terminalRenderer'
+import { attachTerminalRenderer, getTerminalRendererHandle } from './terminalRenderer'
 import { applyTerminalOptions, buildTerminalOptions } from './terminalOptions'
 import '@xterm/xterm/css/xterm.css'
 
@@ -29,10 +29,17 @@ interface WriteBuffer {
   rafId: number | null
 }
 
+interface ResizeSchedule {
+  rafId: number | null
+  lastCols: number
+  lastRows: number
+}
+
 export class TerminalService {
   private readonly pool = new Map<string, PooledTerminal>()
   private readonly writeBuffers = new Map<string, WriteBuffer>()
   private readonly inputDisposables = new Map<string, IDisposable>()
+  private readonly resizeSchedules = new Map<string, ResizeSchedule>()
   private unsubData: (() => void) | null = null
 
   private ensureDataDispatcher(): void {
@@ -176,6 +183,7 @@ export class TerminalService {
   releaseTerminal(sessionId: string): void {
     this.detachInput(sessionId)
     this.clearWriteBuffer(sessionId)
+    this.clearResizeSchedule(sessionId)
     const entry = this.pool.get(sessionId)
     if (entry) {
       entry.term.dispose()
@@ -185,6 +193,29 @@ export class TerminalService {
 
   getTerminal(sessionId: string): PooledTerminal | undefined {
     return this.pool.get(sessionId)
+  }
+
+  /**
+   * Enable or disable the WebGL renderer for a pooled terminal.
+   * Hidden workspace tabs dispose WebGL to free Chromium contexts; activating
+   * the tab re-attaches WebGL on the same Terminal instance (scrollback kept).
+   */
+  setWebglActive(sessionId: string, active: boolean): void {
+    const entry = this.pool.get(sessionId)
+    if (!entry) return
+    const handle = getTerminalRendererHandle(entry.term)
+    if (!handle) return
+    if (active) {
+      handle.attachWebgl()
+    } else {
+      handle.disposeWebgl()
+    }
+  }
+
+  isWebglActive(sessionId: string): boolean {
+    const entry = this.pool.get(sessionId)
+    if (!entry) return false
+    return getTerminalRendererHandle(entry.term)?.isWebglActive() ?? false
   }
 
   attachInput(sessionId: string): IDisposable {
@@ -211,11 +242,51 @@ export class TerminalService {
     }
   }
 
+  /**
+   * Coalesce ResizeObserver bursts: at most one fit + sessions.resize per
+   * animation frame. Skips sessions.resize when cols/rows are unchanged.
+   */
   resizeTerminal(sessionId: string): void {
     const entry = this.pool.get(sessionId)
     if (!entry?.mounted) return
+
+    let schedule = this.resizeSchedules.get(sessionId)
+    if (!schedule) {
+      schedule = { rafId: null, lastCols: -1, lastRows: -1 }
+      this.resizeSchedules.set(sessionId, schedule)
+    }
+    if (schedule.rafId != null) return
+
+    schedule.rafId = requestAnimationFrame(() => {
+      const current = this.resizeSchedules.get(sessionId)
+      if (current) current.rafId = null
+      this.applyResize(sessionId)
+    })
+  }
+
+  private applyResize(sessionId: string): void {
+    const entry = this.pool.get(sessionId)
+    if (!entry?.mounted) return
     entry.fitAddon.fit()
-    void window.consoleri.sessions.resize(sessionId, entry.term.cols, entry.term.rows)
+    const { cols, rows } = entry.term
+    let schedule = this.resizeSchedules.get(sessionId)
+    if (!schedule) {
+      schedule = { rafId: null, lastCols: -1, lastRows: -1 }
+      this.resizeSchedules.set(sessionId, schedule)
+    }
+    if (schedule.lastCols === cols && schedule.lastRows === rows) return
+    schedule.lastCols = cols
+    schedule.lastRows = rows
+    void window.consoleri.sessions.resize(sessionId, cols, rows)
+  }
+
+  private clearResizeSchedule(sessionId: string): void {
+    const schedule = this.resizeSchedules.get(sessionId)
+    if (!schedule) return
+    if (schedule.rafId != null) {
+      cancelAnimationFrame(schedule.rafId)
+    }
+    this.resizeSchedules.delete(sessionId)
   }
 
   applyAppearance(sessionId: string, appearance: TerminalAppearance): void {

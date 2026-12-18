@@ -217,12 +217,18 @@ describe('open → successful connect', () => {
     const info = manager.open({ protocol: 'ssh' })
     await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'connected')
 
-    // Emitting data should forward it to the window
+    vi.useFakeTimers()
     transport.emit('data', 'hello')
+    expect(win.webContents.send).not.toHaveBeenCalledWith(
+      IPC_CHANNELS.sessionData,
+      expect.anything()
+    )
+    await vi.advanceTimersByTimeAsync(16)
     expect(win.webContents.send).toHaveBeenCalledWith(
       IPC_CHANNELS.sessionData,
       expect.objectContaining({ id: info.id, data: 'hello' })
     )
+    vi.useRealTimers()
   })
 
   it('does NOT attach data events for non-terminal (rdp) sessions', async () => {
@@ -535,6 +541,156 @@ describe('host-list open resolves graphical session fields (GitHub #14)', () => 
         proxyUrl: 'ws://127.0.0.1:5901'
       })
     )
+  })
+})
+
+// ── PERF-1: batched session:data + log-window targeting ───────────────────────
+describe('PERF-1 session data batching and log window targeting', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('batches several chunks within the window into one session:data message', async () => {
+    const win = makeFakeWindow()
+    manager.setWindow(win as unknown as Electron.BrowserWindow)
+
+    const transport = makeFakeTransport()
+    mockCreateTransport.mockResolvedValue(makeTransportResult({ transport, protocol: 'ssh' }))
+    const info = manager.open({ protocol: 'ssh' })
+    await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'connected')
+    win.webContents.send.mockClear()
+    win._sent.length = 0
+
+    vi.useFakeTimers()
+    transport.emit('data', 'a')
+    transport.emit('data', 'b')
+    transport.emit('data', 'c')
+
+    expect(win._sent.filter(([channel]) => channel === IPC_CHANNELS.sessionData)).toHaveLength(0)
+
+    await vi.advanceTimersByTimeAsync(16)
+
+    const dataMessages = win._sent.filter(([channel]) => channel === IPC_CHANNELS.sessionData)
+    expect(dataMessages).toHaveLength(1)
+    expect(dataMessages[0][1]).toEqual({ id: info.id, data: 'abc' })
+  })
+
+  it('flushes pending output before session:exit', async () => {
+    const win = makeFakeWindow()
+    manager.setWindow(win as unknown as Electron.BrowserWindow)
+
+    const transport = makeFakeTransport()
+    mockCreateTransport.mockResolvedValue(makeTransportResult({ transport, protocol: 'ssh' }))
+    const info = manager.open({ protocol: 'ssh' })
+    await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'connected')
+    win.webContents.send.mockClear()
+    win._sent.length = 0
+
+    vi.useFakeTimers()
+    transport.emit('data', 'pending')
+    transport.emit('exit', 0)
+
+    const channels = win._sent.map(([channel]) => channel)
+    const dataIdx = channels.indexOf(IPC_CHANNELS.sessionData)
+    const exitIdx = channels.indexOf(IPC_CHANNELS.sessionExit)
+    expect(dataIdx).toBeGreaterThanOrEqual(0)
+    expect(exitIdx).toBeGreaterThan(dataIdx)
+    expect(win._sent[dataIdx][1]).toEqual({ id: info.id, data: 'pending' })
+  })
+
+  it('does not mix chunks from two sessions', async () => {
+    const win = makeFakeWindow()
+    manager.setWindow(win as unknown as Electron.BrowserWindow)
+
+    const transportA = makeFakeTransport()
+    const transportB = makeFakeTransport()
+    mockCreateTransport
+      .mockResolvedValueOnce(makeTransportResult({ transport: transportA, protocol: 'ssh' }))
+      .mockResolvedValueOnce(makeTransportResult({ transport: transportB, protocol: 'ssh' }))
+
+    const a = manager.open({ protocol: 'ssh', title: 'a' })
+    const b = manager.open({ protocol: 'ssh', title: 'b' })
+    await vi.waitFor(() => manager.list().filter((s) => s.status === 'connected').length === 2)
+    win._sent.length = 0
+    win.webContents.send.mockClear()
+
+    vi.useFakeTimers()
+    transportA.emit('data', 'A1')
+    transportB.emit('data', 'B1')
+    transportA.emit('data', 'A2')
+    transportB.emit('data', 'B2')
+
+    await vi.advanceTimersByTimeAsync(16)
+
+    const dataMessages = win._sent.filter(([channel]) => channel === IPC_CHANNELS.sessionData)
+    expect(dataMessages).toHaveLength(2)
+    const byId = Object.fromEntries(
+      dataMessages.map(([, payload]) => {
+        const p = payload as { id: string; data: string }
+        return [p.id, p.data]
+      })
+    )
+    expect(byId[a.id]).toBe('A1A2')
+    expect(byId[b.id]).toBe('B1B2')
+  })
+
+  it('does not send session data/exit/status to the log window while session:log still is', async () => {
+    const mainWin = makeFakeWindow()
+    const logWin = makeFakeWindow()
+    manager.setWindow(mainWin as unknown as Electron.BrowserWindow)
+    manager.setLogWindow(logWin as unknown as Electron.BrowserWindow)
+
+    const transport = makeFakeTransport()
+    mockCreateTransport.mockResolvedValue(makeTransportResult({ transport, protocol: 'ssh' }))
+    const info = manager.open({ protocol: 'ssh' })
+    await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'connected')
+
+    logWin._sent.length = 0
+    logWin.webContents.send.mockClear()
+    mainWin._sent.length = 0
+    mainWin.webContents.send.mockClear()
+
+    vi.useFakeTimers()
+    transport.emit('data', 'x')
+    await vi.advanceTimersByTimeAsync(16)
+    transport.emit('exit', 1)
+
+    const logChannels = logWin._sent.map(([channel]) => channel)
+    expect(logChannels).not.toContain(IPC_CHANNELS.sessionData)
+    expect(logChannels).not.toContain(IPC_CHANNELS.sessionExit)
+    expect(logChannels).not.toContain(IPC_CHANNELS.sessionStatus)
+    // exit path appends a log entry which must still reach the log window
+    expect(logChannels).toContain(IPC_CHANNELS.sessionLog)
+
+    expect(mainWin._sent.some(([channel]) => channel === IPC_CHANNELS.sessionData)).toBe(true)
+  })
+
+  it('delivers session data to a registered session window once (no duplicate)', async () => {
+    const mainWin = makeFakeWindow()
+    const sessionWin = makeFakeWindow()
+    manager.setWindow(mainWin as unknown as Electron.BrowserWindow)
+    mockGetRegisteredSessionWindow.mockReturnValue(sessionWin as unknown as Electron.BrowserWindow)
+
+    const transport = makeFakeTransport()
+    mockCreateTransport.mockResolvedValue(makeTransportResult({ transport, protocol: 'ssh' }))
+    const info = manager.open({ protocol: 'ssh' })
+    await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'connected')
+
+    mainWin._sent.length = 0
+    sessionWin._sent.length = 0
+    mainWin.webContents.send.mockClear()
+    sessionWin.webContents.send.mockClear()
+
+    vi.useFakeTimers()
+    transport.emit('data', 'pane')
+    await vi.advanceTimersByTimeAsync(16)
+
+    expect(sessionWin.webContents.send).toHaveBeenCalledTimes(1)
+    expect(sessionWin.webContents.send).toHaveBeenCalledWith(
+      IPC_CHANNELS.sessionData,
+      expect.objectContaining({ id: info.id, data: 'pane' })
+    )
+    expect(mainWin.webContents.send).toHaveBeenCalledTimes(1)
   })
 })
 

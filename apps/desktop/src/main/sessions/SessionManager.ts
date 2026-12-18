@@ -45,10 +45,19 @@ interface TransportResult {
   rdpDestination?: string
 }
 
+/** Max wait before flushing batched session:data (≈ one animation frame). */
+export const SESSION_DATA_BATCH_MS = 16
+
+interface DataBatch {
+  chunks: string[]
+  timer: ReturnType<typeof setTimeout> | null
+}
+
 export class SessionManager {
   private sessions = new Map<string, ManagedSession>()
   private window: BrowserWindow | null = null
   private logWindow: BrowserWindow | null = null
+  private dataBatches = new Map<string, DataBatch>()
 
   constructor(
     private readonly _hostRepository: HostRepository,
@@ -73,21 +82,75 @@ export class SessionManager {
     return request
   }
 
+  /**
+   * Deliver IPC to windows that use the channel.
+   * session:data / session:exit / session:status skip the connection log window
+   * (it listens only to session:log). Deduplicate by webContents so a window
+   * never receives the same payload twice.
+   */
   private send(channel: string, payload: unknown): void {
+    const targets = new Set<Electron.WebContents>()
+
+    const isSessionTraffic =
+      channel === IPC_CHANNELS.sessionData ||
+      channel === IPC_CHANNELS.sessionExit ||
+      channel === IPC_CHANNELS.sessionStatus
+
     if (this.window && !this.window.isDestroyed()) {
-      this.window.webContents.send(channel, payload)
+      targets.add(this.window.webContents)
     }
-    if (this.logWindow && !this.logWindow.isDestroyed()) {
-      this.logWindow.webContents.send(channel, payload)
+
+    if (this.logWindow && !this.logWindow.isDestroyed() && !isSessionTraffic) {
+      targets.add(this.logWindow.webContents)
     }
 
     const sessionId = this.extractSessionId(channel, payload)
     if (sessionId) {
       const sessionWin = getRegisteredSessionWindow(sessionId)
-      if (sessionWin) {
-        sessionWin.webContents.send(channel, payload)
+      if (sessionWin && !sessionWin.isDestroyed()) {
+        targets.add(sessionWin.webContents)
       }
     }
+
+    for (const wc of targets) {
+      wc.send(channel, payload)
+    }
+  }
+
+  private enqueueSessionData(id: string, data: string): void {
+    let batch = this.dataBatches.get(id)
+    if (!batch) {
+      batch = { chunks: [], timer: null }
+      this.dataBatches.set(id, batch)
+    }
+    batch.chunks.push(data)
+    if (batch.timer == null) {
+      batch.timer = setTimeout(() => {
+        this.flushSessionData(id)
+      }, SESSION_DATA_BATCH_MS)
+    }
+  }
+
+  private flushSessionData(id: string): void {
+    const batch = this.dataBatches.get(id)
+    if (!batch) return
+    if (batch.timer != null) {
+      clearTimeout(batch.timer)
+      batch.timer = null
+    }
+    if (batch.chunks.length === 0) return
+    const data = batch.chunks.join('')
+    batch.chunks = []
+    this.send(IPC_CHANNELS.sessionData, { id, data })
+  }
+
+  private clearSessionDataBatch(id: string): void {
+    const batch = this.dataBatches.get(id)
+    if (!batch) return
+    if (batch.timer != null) {
+      clearTimeout(batch.timer)
+    }
+    this.dataBatches.delete(id)
   }
 
   private extractSessionId(channel: string, payload: unknown): string | null {
@@ -126,6 +189,10 @@ export class SessionManager {
   private updateStatus(id: string, status: SessionStatus, error?: string): void {
     const session = this.sessions.get(id)
     if (!session) return
+    // Flush pending output before status transitions that end the stream.
+    if (status === 'disconnected' || status === 'error' || status === 'connecting') {
+      this.flushSessionData(id)
+    }
     session.info.status = status
     if (error) session.info.error = error
     else delete session.info.error
@@ -144,14 +211,16 @@ export class SessionManager {
 
   private attachTransport(id: string, transport: ITransport): void {
     transport.on('data', (data: string) => {
-      this.send(IPC_CHANNELS.sessionData, { id, data })
+      this.enqueueSessionData(id, data)
     })
     transport.on('exit', (code: number) => {
+      this.flushSessionData(id)
       this.updateStatus(id, 'disconnected')
       this.appendLog(id, 'info', `Session exited (code ${code})`)
       this.send(IPC_CHANNELS.sessionExit, { id, code })
     })
     transport.on('error', (err: Error) => {
+      this.flushSessionData(id)
       this.appendLog(id, 'error', err.message)
       this.updateStatus(id, 'error', err.message)
     })
@@ -245,12 +314,14 @@ export class SessionManager {
     if (!existing?.reconnectMeta) return null
 
     const { cols, rows, ...request } = existing.reconnectMeta
+    this.flushSessionData(sessionId)
     existing.transport?.disconnect()
     existing.rdpProxy?.stop()
     existing.vncProxy?.stop()
     existing.transport = null
     existing.rdpProxy = undefined
     existing.vncProxy = undefined
+    this.clearSessionDataBatch(sessionId)
 
     this._connectionLog.clear(sessionId)
     if (request.hostId) {
@@ -297,11 +368,13 @@ export class SessionManager {
   close(sessionId: string, options?: { closeWindow?: boolean }): void {
     const session = this.sessions.get(sessionId)
     if (!session) return
+    this.flushSessionData(sessionId)
     session.transport?.disconnect()
     session.rdpProxy?.stop()
     session.vncProxy?.stop()
     this._connectionLog.removeSession(sessionId)
     this.sessions.delete(sessionId)
+    this.clearSessionDataBatch(sessionId)
     this.send(IPC_CHANNELS.sessionExit, { id: sessionId, code: 0 })
 
     const sessionWin = getRegisteredSessionWindow(sessionId)

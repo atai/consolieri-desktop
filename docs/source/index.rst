@@ -22,6 +22,28 @@ written to connection logs or portable exports.
 
 Published site: https://atai.github.io/consolieri-desktop/
 
+Terminal and workspace performance (PERF-1)
+-------------------------------------------
+
+The desktop app batches and coalesces hot paths so multi-session workspaces stay
+responsive:
+
+- **SSH UTF-8 decoding** — ``SshSession`` uses a streaming ``StringDecoder('utf8')``
+  per stdout and stderr stream so multi-byte characters split across TCP chunks
+  are reassembled without ``U+FFFD`` replacement characters.
+- **Batched session IPC** — ``SessionManager`` joins consecutive ``data`` chunks
+  for each session within about one animation frame (~16 ms) into a single
+  ``session:data`` message, and flushes pending output before ``session:exit``
+  or status transitions. The connection log window receives only ``session:log``;
+  data / exit / status are not duplicated to that window.
+- **WebGL lifecycle** — terminals in hidden workspace tabs dispose their
+  ``WebglAddon`` (falling back to canvas/DOM) and re-attach WebGL when the tab
+  becomes active again, without disposing the xterm instance or losing
+  scrollback.
+- **Resize coalescing** — ``TerminalPane`` / ``TerminalService`` coalesce
+  ``ResizeObserver`` bursts to at most one fit and one ``sessions.resize`` per
+  animation frame, and skip the IPC when cols/rows are unchanged.
+
 Prerequisites
 -------------
 

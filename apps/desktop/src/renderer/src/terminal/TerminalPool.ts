@@ -56,6 +56,10 @@ export function resizeTerminal(sessionId: string): void {
   terminalService.resizeTerminal(sessionId)
 }
 
+export function setTerminalWebglActive(sessionId: string, active: boolean): void {
+  terminalService.setWebglActive(sessionId, active)
+}
+
 export function applyTerminalAppearance(sessionId: string, appearance: TerminalAppearance): void {
   terminalService.applyAppearance(sessionId, appearance)
 }
