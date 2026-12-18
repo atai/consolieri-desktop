@@ -1,0 +1,178 @@
+change: PERF-1
+name: 'Terminal and workspace performance: batched IPC, UTF-8 decoding, WebGL lifecycle, resize coalescing'
+lifecycle: approved
+entries:
+  - kind: feature
+    id: session.ssh.open
+    op: upsert
+    base: ac9b07288404
+    data:
+      id: session.ssh.open
+      name: Open SSH sessions
+      bounded_context: session
+      entity: ssh
+      action: open
+      owner: atai
+      lifecycle: approved
+      tags: []
+      emits:
+        - session.ssh.connect
+      consumes:
+        - session.ssh.connected
+        - session.ssh.data
+      apis: []
+      description: Opens and maintains SSH sessions with credentials resolved from local or Vault backends
+      source_file: main/sessions/SshSession.ts
+      calls:
+        - host.profile.manage
+        - shell.availability.check
+      objects:
+        - id: session
+          access: write
+        - id: host
+          access: read
+        - id: connection_profile
+          access: read
+      actors:
+        - sre
+      requirements:
+        - id: R1
+          text: An SSH session opens for a host profile and streams data until closed or disconnected
+        - id: R2
+          text: Credentials are resolved through CredentialResolver without writing secrets into session snapshots
+        - id: R3
+          text: SSH output is decoded with a streaming UTF-8 decoder (one StringDecoder('utf8') per stream for stdout and for stderr), so a multi-byte character split across two 'data' chunks is emitted as that character. Today SshSession decodes every chunk with chunk.toString('utf8'), which turns the split bytes into U+FFFD replacement characters. ASCII output and escape sequences are unchanged.
+        - id: R4
+          text: 'SessionManager batches terminal output per session before sending it over IPC: consecutive ''data'' chunks of one session that arrive within a short window (at most one animation frame, about 16 ms) are joined and sent as one session:data message, in the original order. Pending output of a session is flushed before that session''s exit or disconnected status is sent, and when the session is closed or reconnected, so no output is lost or reordered. A single chunk is delivered without waiting longer than that window.'
+        - id: R5
+          text: 'SessionManager sends session events only to windows that use them: session:data, session:exit and session:status are not sent to the connection log window, which listens only to session:log. session:log still reaches the log window. When a session is shown in a separate session or workspace window, its data still reaches the window that displays it, and a window never receives the same session:data message twice.'
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: SessionManager and SSH helper tests cover open and status transitions
+          verify: pnpm --filter @consoleri/desktop test SessionManager
+        - id: A2
+          covers:
+            - R2
+          text: CredentialResolver tests resolve auth without returning raw vault payloads in snapshots
+          verify: pnpm --filter @consoleri/desktop test CredentialResolver
+        - id: A3
+          covers:
+            - R3
+          text: Feeding an SSH stream the UTF-8 bytes of a multi-byte character (for example '€' or a Cyrillic letter) split across two data chunks yields the original character with no U+FFFD; a chunk containing only ASCII yields the same string as before.
+          verify: pnpm --filter @consoleri/desktop exec vitest run --config vitest.main.config.ts SshSession
+        - id: A4
+          covers:
+            - R4
+          text: With fake timers, several data chunks emitted by one session within the batching window produce one session:data message whose data is their concatenation in order; output still pending when the session exits is sent before session:exit; chunks of two sessions are not mixed.
+          verify: pnpm --filter @consoleri/desktop exec vitest run --config vitest.main.config.ts SessionManager
+        - id: A5
+          covers:
+            - R5
+          text: With a log window set, session data, exit and status are not sent to the log window while session:log still is; data of a session registered to a session window reaches that window and is not delivered twice to the same webContents.
+          verify: pnpm --filter @consoleri/desktop exec vitest run --config vitest.main.config.ts SessionManager
+      goals:
+        - G1
+        - G2
+      links_check: agent
+      code_refs:
+        - component: apps-desktop
+          file: main/sessions/SshSession.ts
+          role: SSH transport
+        - component: apps-desktop
+          file: main/sessions/SessionManager.ts
+          role: session manager
+        - component: apps-desktop
+          file: main/services/CredentialResolver.ts
+          role: credentials
+      tickets: []
+  - kind: feature
+    id: workspace.mosaic.manage
+    op: upsert
+    base: 3843c1c1d4fa
+    data:
+      id: workspace.mosaic.manage
+      name: Manage mosaic workspaces
+      bounded_context: workspace
+      entity: mosaic
+      action: manage
+      owner: atai
+      lifecycle: approved
+      tags: []
+      emits: []
+      consumes: []
+      apis: []
+      description: Save and restore mosaic workspaces with split panes, tabs, scrollback and command history
+      source_file: main/hosts/WorkspaceRepository.ts
+      calls:
+        - workspace.layout.edit
+        - session.ssh.open
+        - session.local.open
+      objects:
+        - id: workspace
+          access: write
+        - id: workspace_pane
+          access: write
+        - id: session
+          access: read
+        - id: mosaic_layout
+          access: write
+        - id: mosaic_layout
+          access: read
+      actors:
+        - sre
+      requirements:
+        - id: R1
+          text: Operators can save and load a named workspace including pane session snapshots
+        - id: R2
+          text: Panes can be split and tabbed; scrollback and command history are restored with the pane
+        - id: R3
+          text: Terminals in hidden workspace tabs do not keep a WebGL context. Workspace tabs other than the active one stay mounted but hidden; today every pooled terminal loads a WebglAddon when it is created and keeps it while hidden, and Chromium limits the number of live WebGL contexts. When a tab becomes hidden, the WebGL addon of its terminals is disposed (falling back to the canvas or DOM renderer); when the tab becomes active again, the WebGL renderer is attached again. Scrollback, selection and the PTY size are kept across the switch.
+        - id: R4
+          text: 'Terminal fit and PTY resize are coalesced: a burst of ResizeObserver callbacks of a terminal pane (dragging a splitter, resizing or maximizing the window) leads to at most one fit and one sessions.resize IPC per animation frame, and a trailing fit after the burst so the final size is applied. A resize that does not change cols or rows does not send sessions.resize again.'
+        - id: R5
+          text: The performance changes are covered by offline Vitest tests and described in the developer docs (docs/source/) in English only.
+      acceptance:
+        - id: A1
+          covers:
+            - R1
+          text: Workspace save/load paths are covered by desktop tests
+          verify: pnpm --filter @consoleri/desktop test WorkspaceWindow
+        - id: A2
+          covers:
+            - R2
+          text: Mosaic session ops and layout tests pass
+          verify: pnpm --filter @consoleri/desktop test sessionMosaicOps
+        - id: A3
+          covers:
+            - R3
+          text: With WebglAddon mocked, hiding the tab of a mounted terminal disposes its WebGL addon, and activating the tab again loads a new WebglAddon on the same Terminal instance; the terminal buffer content is unchanged and term.dispose is not called.
+          verify: pnpm --filter @consoleri/desktop exec vitest run TerminalService terminalRenderer
+        - id: A4
+          covers:
+            - R4
+          text: With fake animation frames, ten ResizeObserver callbacks in one frame call fit and sessions.resize at most once for that frame, the last size after the burst is applied, and a callback that leaves cols and rows unchanged sends no sessions.resize.
+          verify: pnpm --filter @consoleri/desktop exec vitest run TerminalPane TerminalService
+        - id: A5
+          covers:
+            - R5
+          text: Typecheck, lint and the full desktop and core test suites pass offline.
+          verify: pnpm --filter @consoleri/desktop typecheck && pnpm --filter @consoleri/desktop lint && pnpm --filter @consoleri/desktop test && pnpm --filter @consoleri/core test
+      goals:
+        - G2
+        - G4
+      tickets:
+        - CONSOLIERI-13
+      links_check: agent
+      code_refs:
+        - component: apps-desktop
+          file: main/hosts/WorkspaceRepository.ts
+          role: persistence
+        - component: apps-desktop
+          file: renderer/src/components/workspace/MosaicWorkspace.tsx
+          role: UI
+description: 'Improve terminal throughput and resource use in Consolieri desktop. Verified bottlenecks in the current code: SessionManager sends every PTY/SSH data chunk as its own session:data IPC message and also sends session data, exit and status to the connection log window, which only listens to session:log; SshSession decodes each chunk with chunk.toString(''utf8''), which corrupts multi-byte UTF-8 characters split across chunks; terminals in hidden workspace tabs (kept mounted with hidden) keep their WebGL contexts; TerminalPane fits and sends a PTY resize on every ResizeObserver callback. Scrollback serialization (serializeAll) runs only on beforeunload and workspace layout saves are already debounced, so they are out of scope.'
+tickets: []
+created: '2026-12-18T08:40:54Z'
+updated: '2026-12-18T08:40:54Z'

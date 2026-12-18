@@ -281,7 +281,7 @@
     "objects": 15,
     "workflows": 0,
     "streams": 0,
-    "changes": 0
+    "changes": 1
   },
   "limits": {
     "chunk": {
@@ -697,6 +697,16 @@
       "component": "apps-desktop",
       "file": "objects/workspace_pane.json",
       "bytes": 588,
+      "issues": 0
+    },
+    {
+      "kind": "change",
+      "id": "PERF-1",
+      "name": "Terminal and workspace performance: batched IPC, UTF-8 decoding, WebGL lifecycle, resize coalescing",
+      "lifecycle": "approved",
+      "component": "apps-desktop",
+      "file": "changes/PERF-1.json",
+      "bytes": 12280,
       "issues": 0
     },
     {
