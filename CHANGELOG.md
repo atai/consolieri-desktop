@@ -5,6 +5,23 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-18
+
+### Bug Fixes
+
+- Fix(ipc): migrate validation code to zod 4 API
+
+
+### Other
+
+- CONSOLIERI-26 Update dependencies within declared ranges
+
+- Merge pull request #19 from atai/chore/consolieri-26-deps-refresh
+
+- Chore(deps): bump zod from 3.25.76 to 4.6.6
+
+- Merge pull request #13 from atai/dependabot/npm_and_yarn/zod-4.6.6
+
 ## [1.2.0] - 2026-12-18
 
 ### Other
