@@ -48,7 +48,7 @@ export function registerUxProfilesIpc(): void {
     IPC_CHANNELS.uxProfilesDuplicate,
     createHandler(
       z.tuple([Id, z.string().optional()]),
-      ([sourceId, name]: [string, string | undefined]) => {
+      ([sourceId, name]) => {
         const profile = uxProfileRepository.duplicate(sourceId, name)
         scheduleCloudUpload()
         return Promise.resolve(profile)

@@ -1,5 +1,5 @@
 import type { IpcMainInvokeEvent } from 'electron'
-import type { ZodTypeAny, z } from 'zod'
+import { ZodTuple, type ZodTypeAny, type z } from 'zod'
 
 /**
  * Wraps an IPC handler with Zod schema validation.
@@ -18,7 +18,7 @@ export function createHandler<TSchema extends ZodTypeAny>(
   return async (_event: IpcMainInvokeEvent, ...rest: unknown[]) => {
     // Tuple schemas receive spread positional arguments; object/primitive
     // schemas receive a single payload.
-    const raw = schema._def.typeName === 'ZodTuple' ? rest : rest[0]
+    const raw = schema instanceof ZodTuple ? rest : rest[0]
     const parsed = schema.parse(raw) as z.infer<TSchema>
     return fn(parsed)
   }

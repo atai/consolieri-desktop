@@ -55,7 +55,7 @@ export function registerPreferencesIpc(): void {
       z.object({
         autoOpenConnectionLog: z.boolean().optional(),
         sessionOpenMode: z.enum(['workspace', 'window']).optional(),
-        keybindings: z.record(z.string()).optional(),
+        keybindings: z.record(z.string(), z.string()).optional(),
         externalControl: z
           .object({
             enabled: z.boolean()

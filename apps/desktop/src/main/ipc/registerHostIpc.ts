@@ -202,7 +202,7 @@ export function registerHostIpc(getWindow: () => BrowserWindow | null): void {
     IPC_CHANNELS.profilesDuplicate,
     createHandler(
       z.tuple([Id, OptionalId, z.string().optional()]),
-      async ([sourceId, targetHostId, name]: [string, string | undefined, string | undefined]) => {
+      async ([sourceId, targetHostId, name]) => {
         const profile = await withOperationalLogWindow(getWindow, () =>
           profileRepository.duplicateProfile(sourceId, targetHostId, name)
         )

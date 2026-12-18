@@ -86,7 +86,7 @@ export const ProfileInputSchema = z.object({
   authMethod: AuthMethodSchema.optional(),
   credentialRef: z.string().nullable().optional(),
   jumpHostId: z.string().nullable().optional(),
-  extra: z.record(z.unknown()).optional(),
+  extra: z.record(z.string(), z.unknown()).optional(),
   password: z.string().optional(),
   privateKey: z.string().optional(),
   secretBackend: z.enum(['local', 'vault']).optional(),
@@ -99,8 +99,8 @@ export const ProfileInputSchema = z.object({
 export const UxProfileInputSchema = z
   .object({
     name: NonEmptyString,
-    terminal: z.record(z.unknown()).optional(),
-    chrome: z.record(z.unknown()).optional()
+    terminal: z.record(z.string(), z.unknown()).optional(),
+    chrome: z.record(z.string(), z.unknown()).optional()
   })
   .passthrough()
 
@@ -111,12 +111,9 @@ const CREDENTIAL_PREFIXES = ['profile:', 'keyfile:', 'vault:'] as const
 export const CredentialRefSchema = z
   .string()
   .min(1, 'credential ref must be non-empty')
-  .refine(
-    (ref) => CREDENTIAL_PREFIXES.some((prefix) => ref.startsWith(prefix)),
-    (ref) => ({
-      message: `credential ref "${ref}" must start with one of: ${CREDENTIAL_PREFIXES.join(', ')}`
-    })
-  )
+  .refine((ref) => CREDENTIAL_PREFIXES.some((prefix) => ref.startsWith(prefix)), {
+    message: `credential ref must start with one of: ${CREDENTIAL_PREFIXES.join(', ')}`
+  })
 
 // ── Session snapshot ──────────────────────────────────────────────────────────
 
@@ -139,7 +136,7 @@ const PaneBindingSchema = z.object({
   sessionId: z.string().nullable(),
   protocol: ProtocolSchema,
   title: z.string(),
-  connectRequest: z.record(z.unknown())
+  connectRequest: z.record(z.string(), z.unknown())
 })
 
 const WorkspaceTabSchema = z.object({
@@ -205,7 +202,7 @@ export const ReportInputSchema = z
   .object({
     name: NonEmptyString,
     type: z.enum(['connectivity_test', 'inventory', 'custom_test']),
-    config: z.record(z.unknown()).optional()
+    config: z.record(z.string(), z.unknown()).optional()
   })
   .passthrough()
 
