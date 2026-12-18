@@ -1,6 +1,6 @@
 change: CONSOLIERI-19
 name: Full VNC graphical terminal and test coverage
-lifecycle: approved
+lifecycle: implemented
 entries:
   - kind: feature
     id: session.vnc.open
@@ -130,4 +130,4 @@ description: 'Make VNC sessions a full graphical terminal inside mosaic panes: r
 tickets:
   - CONSOLIERI-19
 created: '2026-12-18T07:53:21Z'
-updated: '2026-12-18T07:53:24Z'
+updated: '2026-12-18T08:20:36Z'

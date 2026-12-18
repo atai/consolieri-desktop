@@ -281,7 +281,7 @@
     "objects": 15,
     "workflows": 0,
     "streams": 0,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -483,10 +483,10 @@
       "kind": "feature",
       "id": "session.vnc.open",
       "name": "Open VNC sessions",
-      "lifecycle": "approved",
+      "lifecycle": "implemented",
       "component": "apps-desktop",
       "file": "features/session.vnc.open.json",
-      "bytes": 3281,
+      "bytes": 9676,
       "issues": 0
     },
     {
@@ -700,23 +700,13 @@
       "issues": 0
     },
     {
-      "kind": "change",
-      "id": "CONSOLIERI-19",
-      "name": "Full VNC graphical terminal and test coverage",
-      "lifecycle": "approved",
-      "component": "apps-desktop",
-      "file": "changes/CONSOLIERI-19.json",
-      "bytes": 14561,
-      "issues": 0
-    },
-    {
       "kind": "diagram",
       "id": "events",
       "name": "events",
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 4188,
+      "bytes": 4191,
       "issues": 0
     },
     {
@@ -726,7 +716,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 9801,
+      "bytes": 9804,
       "issues": 0
     }
   ],

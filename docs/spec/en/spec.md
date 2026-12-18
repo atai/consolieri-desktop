@@ -11,8 +11,7 @@ The model has no validation problems.
 3. Data
 4. Workflows
 5. Streams
-6. Changes
-7. Problems
+6. Problems
 
 ## 1. Product
 
@@ -538,11 +537,9 @@ Opens and maintains SSH sessions with credentials resolved from local or Vault b
 
 #### Open VNC sessions (`session.vnc.open`)
 
-*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · Tickets: [CONSOLIERI-19](https://ecooz.youtrack.cloud/issue/CONSOLIERI-19)
+*implemented* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · changed 2026-12-18 08:20 UTC · Tickets: [CONSOLIERI-19](https://ecooz.youtrack.cloud/issue/CONSOLIERI-19)
 
-*Pending change: [CONSOLIERI-19](#consolieri-19-full-vnc-graphical-terminal-and-test-coverage)*
-
-Proxies VNC connections and renders them in a session pane via noVNC
+Proxies VNC connections through a local WebSocket-to-TCP proxy and renders a full graphical VNC terminal in a mosaic session pane via noVNC: connection states, password prompt, viewport scaling on pane resize, reconnect and toolbar actions, covered by unit and integration tests.
 
 **Actors:** SRE / DevOps engineer
 
@@ -550,13 +547,30 @@ Proxies VNC connections and renders them in a session pane via noVNC
 
 **Requirements**
 
-- **R1** A VNC profile opens a session with a local proxy URL for the renderer
-- **R2** VNC passwords are requested through IPC and not stored in cloud backups
+- **R1** A VNC profile opens a session whose local VncProxy listens only on 127.0.0.1 on an ephemeral port and returns proxyUrl ws://127.0.0.1:<port> to the renderer; the target is host.hostname and profile extra.vncPort (default port for vnc, 5900).
+- **R2** For each WebSocket client, VncProxy opens one TCP connection to the target and forwards bytes in both directions unchanged, sending TCP data to the client as binary WebSocket frames and writing client frames (Buffer, ArrayBuffer or fragment arrays) to TCP as bytes.
+- **R3** When the TCP side closes or errors, the paired WebSocket is closed; when the WebSocket closes, the TCP socket is destroyed; a TCP connection failure (unreachable host, refused port, DNS failure) closes only that WebSocket and never produces an unhandled promise rejection or an uncaught error in the main process.
+- **R4** VncProxy.stop() closes all open WebSocket clients and their TCP sockets, closes the WebSocket and HTTP servers and releases the local port; it is called when the session is closed or reconnected (SessionManager close/reconnect, VncSession.disconnect) and is safe to call twice.
+- **R5** VncPane renders the remote desktop with @novnc/novnc inside its mosaic pane and shows the state Connecting, Connected, Disconnected or a readable error; when the RFB connection drops or fails, the pane stays mounted with the error and a Reconnect action instead of a blank pane.
+- **R6** The stored VNC password is read through sessions:vnc-password IPC (getVncPassword) and passed to noVNC as credentials; the RFB client is created only after that lookup finishes (or the session has no profile), so the first connection attempt already has the stored password. When noVNC raises credentialsrequired, the pane shows a password input and sends the entered password with sendCredentials; a password typed in the pane is kept only in memory.
+- **R7** VNC passwords are never written to logs, session snapshots or workspace files, and profile passwords stay excluded from portable exports and cloud backups (credential refs profile:* are stripped on export).
+- **R8** The framebuffer is scaled to the pane (scaleViewport) and follows pane resizes: when the mosaic pane is resized, split or maximized, the canvas refits the pane without scrollbars or clipped areas.
+- **R9** Keyboard and mouse input of the focused pane go to the remote desktop through noVNC; a pane toolbar offers Ctrl+Alt+Del (sendCtrlAltDel), Reconnect and Disconnect, and toolbar buttons do not steal keyboard focus permanently from the remote desktop.
+- **R10** Boundary and negative cases are handled visibly: an empty hostname or a port outside 1-65535 fails the session with an error status and message; an unreachable VNC server ends in Disconnected/error with Reconnect; a wrong password or security failure shows an authentication error and lets the operator retry with another password; closing the pane disconnects the RFB client and stops the proxy.
 
 **Acceptance criteria**
 
-- **A1** (covers R1): VNC proxy constructs a session proxy URL for the pane
-- **A2** (covers R2): sessions:vnc-password IPC is registered for the renderer pane
+- **A1** (covers R1): VncProxy.start binds 127.0.0.1 on a free port, returns ws://127.0.0.1:<port>, and a VNC session created by SessionFactory exposes that proxyUrl using extra.vncPort or 5900.
+- **A2** (covers R2): Against a local mock TCP server, bytes sent by a WebSocket client arrive at the TCP server unchanged and bytes written by the TCP server arrive at the client as a binary frame with the same content, including binary data with bytes above 0x7f.
+- **A3** (covers R3): When the mock TCP server closes the connection, the WebSocket client is closed; when the client closes, the TCP connection ends; when the target refuses the connection, the client WebSocket is closed and no unhandledRejection is emitted.
+- **A4** (covers R4): After stop(), connected clients and their TCP sockets are closed and a new connection to the proxy port is refused; calling stop() twice does not throw; closing or reconnecting a VNC session stops its proxy.
+- **A5** (covers R5, R10): With @novnc/novnc mocked, VncPane shows Connecting, then Connected after the connect event, and after a disconnect or securityfailure event shows Disconnected or an authentication error with a Reconnect button; clicking Reconnect creates a new RFB for the same proxyUrl.
+- **A6** (covers R6): VncPane calls getVncPassword with the session profileId and constructs RFB only after it resolves, passing the password as credentials; when the mock RFB emits credentialsrequired, a password field appears and submitting it calls sendCredentials with the entered password.
+- **A7** (covers R7): sessions:vnc-password is served by sessionManager.getCredentialsForVnc, and portable export strips profile password credential refs.
+- **A8** (covers R8): The RFB created by VncPane has scaleViewport enabled, and a resize of the pane container (ResizeObserver) keeps the canvas fitted to the pane.
+- **A9** (covers R9): The toolbar Ctrl+Alt+Del button calls sendCtrlAltDel on the active RFB, Disconnect calls rfb.disconnect(), and Reconnect reconnects to the same proxyUrl.
+- **A10** (covers R10): Unmounting VncPane disconnects the RFB client; an invalid VNC target (empty host or port outside 1-65535) makes the session end with status error and a message.
+- **A11** (covers R1, R5, R9): Typecheck, lint and the full desktop test suite pass.
 
 **Business objects:** `session` (write), `host` (read), `connection_profile` (read)
 
@@ -1035,54 +1049,6 @@ none
 
 none
 
-## 6. Changes
-
-*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
-
-### CONSOLIERI-19: Full VNC graphical terminal and test coverage
-
-*approved* · Component: @consoleri/desktop · added 2026-12-18 07:53 UTC · changed 2026-12-18 07:53 UTC · Tickets: [CONSOLIERI-19](https://ecooz.youtrack.cloud/issue/CONSOLIERI-19)
-
-Make VNC sessions a full graphical terminal inside mosaic panes: reliable WebSocket-to-TCP proxy lifecycle and binary forwarding, noVNC pane with connect/disconnect/reconnect states, password prompt, viewport scaling on pane resize, toolbar actions (Ctrl+Alt+Del, reconnect, disconnect), and unit/integration tests for VncProxy (local mock RFB/TCP server) and VncPane.
-
-**Feature Open VNC sessions** (`session.vnc.open`) — changed
-
-- Added: `requirements` **R3** When the TCP side closes or errors, the paired WebSocket is closed; when the WebSocket closes, the TCP socket is destroyed; a TCP connection failure (unreachable host, refused port, DNS failure) closes only that WebSocket and never produces an unhandled promise rejection or an uncaught error in the main process.
-- Added: `requirements` **R4** VncProxy.stop() closes all open WebSocket clients and their TCP sockets, closes the WebSocket and HTTP servers and releases the local port; it is called when the session is closed or reconnected (SessionManager close/reconnect, VncSession.disconnect) and is safe to call twice.
-- Added: `requirements` **R5** VncPane renders the remote desktop with @novnc/novnc inside its mosaic pane and shows the state Connecting, Connected, Disconnected or a readable error; when the RFB connection drops or fails, the pane stays mounted with the error and a Reconnect action instead of a blank pane.
-- Added: `requirements` **R6** The stored VNC password is read through sessions:vnc-password IPC (getVncPassword) and passed to noVNC as credentials; the RFB client is created only after that lookup finishes (or the session has no profile), so the first connection attempt already has the stored password. When noVNC raises credentialsrequired, the pane shows a password input and sends the entered password with sendCredentials; a password typed in the pane is kept only in memory.
-- Added: `requirements` **R7** VNC passwords are never written to logs, session snapshots or workspace files, and profile passwords stay excluded from portable exports and cloud backups (credential refs profile:* are stripped on export).
-- Added: `requirements` **R8** The framebuffer is scaled to the pane (scaleViewport) and follows pane resizes: when the mosaic pane is resized, split or maximized, the canvas refits the pane without scrollbars or clipped areas.
-- Added: `requirements` **R9** Keyboard and mouse input of the focused pane go to the remote desktop through noVNC; a pane toolbar offers Ctrl+Alt+Del (sendCtrlAltDel), Reconnect and Disconnect, and toolbar buttons do not steal keyboard focus permanently from the remote desktop.
-- Added: `requirements` **R10** Boundary and negative cases are handled visibly: an empty hostname or a port outside 1-65535 fails the session with an error status and message; an unreachable VNC server ends in Disconnected/error with Reconnect; a wrong password or security failure shows an authentication error and lets the operator retry with another password; closing the pane disconnects the RFB client and stops the proxy.
-- Added: `acceptance` **A3** When the mock TCP server closes the connection, the WebSocket client is closed; when the client closes, the TCP connection ends; when the target refuses the connection, the client WebSocket is closed and no unhandledRejection is emitted.
-  covers: R3
-- Added: `acceptance` **A4** After stop(), connected clients and their TCP sockets are closed and a new connection to the proxy port is refused; calling stop() twice does not throw; closing or reconnecting a VNC session stops its proxy.
-  covers: R4
-- Added: `acceptance` **A5** With @novnc/novnc mocked, VncPane shows Connecting, then Connected after the connect event, and after a disconnect or securityfailure event shows Disconnected or an authentication error with a Reconnect button; clicking Reconnect creates a new RFB for the same proxyUrl.
-  covers: R5, R10
-- Added: `acceptance` **A6** VncPane calls getVncPassword with the session profileId and constructs RFB only after it resolves, passing the password as credentials; when the mock RFB emits credentialsrequired, a password field appears and submitting it calls sendCredentials with the entered password.
-  covers: R6
-- Added: `acceptance` **A7** sessions:vnc-password is served by sessionManager.getCredentialsForVnc, and portable export strips profile password credential refs.
-  covers: R7
-- Added: `acceptance` **A8** The RFB created by VncPane has scaleViewport enabled, and a resize of the pane container (ResizeObserver) keeps the canvas fitted to the pane.
-  covers: R8
-- Added: `acceptance` **A9** The toolbar Ctrl+Alt+Del button calls sendCtrlAltDel on the active RFB, Disconnect calls rfb.disconnect(), and Reconnect reconnects to the same proxyUrl.
-  covers: R9
-- Added: `acceptance` **A10** Unmounting VncPane disconnects the RFB client; an invalid VNC target (empty host or port outside 1-65535) makes the session end with status error and a message.
-  covers: R10
-- Added: `acceptance` **A11** Typecheck, lint and the full desktop test suite pass.
-  covers: R1, R5, R9
-- Changed: `description`: Proxies VNC connections and renders them in a session pane via noVNC → Proxies VNC connections through a local WebSocket-to-TCP proxy and renders a full graphical VNC terminal in a mosaic session pane via noVNC: connection states, password prompt, viewport scaling on pane resize, reconnect and toolbar actions, covered by unit and integration tests.
-- Changed: `requirements` **R1**: A VNC profile opens a session with a local proxy URL for the renderer → A VNC profile opens a session whose local VncProxy listens only on 127.0.0.1 on an ephemeral port and returns proxyUrl ws://127.0.0.1:<port> to the renderer; the target is host.hostname and profile extra.vncPort (default port for vnc, 5900).
-- Changed: `requirements` **R2**: VNC passwords are requested through IPC and not stored in cloud backups → For each WebSocket client, VncProxy opens one TCP connection to the target and forwards bytes in both directions unchanged, sending TCP data to the client as binary WebSocket frames and writing client frames (Buffer, ArrayBuffer or fragment arrays) to TCP as bytes.
-- Changed: `acceptance` **A1**: VNC proxy constructs a session proxy URL for the pane
-  covers: R1 → VncProxy.start binds 127.0.0.1 on a free port, returns ws://127.0.0.1:<port>, and a VNC session created by SessionFactory exposes that proxyUrl using extra.vncPort or 5900.
-  covers: R1
-- Changed: `acceptance` **A2**: sessions:vnc-password IPC is registered for the renderer pane
-  covers: R2 → Against a local mock TCP server, bytes sent by a WebSocket client arrive at the TCP server unchanged and bytes written by the TCP server arrive at the client as a binary frame with the same content, including binary data with bytes above 0x7f.
-  covers: R2
-
-## 7. Problems
+## 6. Problems
 
 The model has no validation problems.
