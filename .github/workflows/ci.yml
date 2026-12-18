@@ -36,6 +36,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+          package-manager-cache: false
 
       - name: Lint Product Creator catalog
         run: npx --yes @atai-ecooz/product-creator@0.11 lint . --warnings
