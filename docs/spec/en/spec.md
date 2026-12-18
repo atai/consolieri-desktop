@@ -1075,7 +1075,7 @@ none
 
 ### PERF-1: Terminal and workspace performance: batched IPC, UTF-8 decoding, WebGL lifecycle, resize coalescing
 
-*approved* · Component: @consoleri/desktop · added 2026-12-18 08:40 UTC
+*approved* · Component: @consoleri/desktop · added 2026-12-18 08:40 UTC · changed 2026-12-18 08:41 UTC
 
 Improve terminal throughput and resource use in Consolieri desktop. Verified bottlenecks in the current code: SessionManager sends every PTY/SSH data chunk as its own session:data IPC message and also sends session data, exit and status to the connection log window, which only listens to session:log; SshSession decodes each chunk with chunk.toString('utf8'), which corrupts multi-byte UTF-8 characters split across chunks; terminals in hidden workspace tabs (kept mounted with hidden) keep their WebGL contexts; TerminalPane fits and sends a PTY resize on every ResizeObserver callback. Scrollback serialization (serializeAll) runs only on beforeunload and workspace layout saves are already debounced, so they are out of scope.
 
@@ -1084,7 +1084,7 @@ Improve terminal throughput and resource use in Consolieri desktop. Verified bot
 - Added: `requirements` **R3** SSH output is decoded with a streaming UTF-8 decoder (one StringDecoder('utf8') per stream for stdout and for stderr), so a multi-byte character split across two 'data' chunks is emitted as that character. Today SshSession decodes every chunk with chunk.toString('utf8'), which turns the split bytes into U+FFFD replacement characters. ASCII output and escape sequences are unchanged.
 - Added: `requirements` **R4** SessionManager batches terminal output per session before sending it over IPC: consecutive 'data' chunks of one session that arrive within a short window (at most one animation frame, about 16 ms) are joined and sent as one session:data message, in the original order. Pending output of a session is flushed before that session's exit or disconnected status is sent, and when the session is closed or reconnected, so no output is lost or reordered. A single chunk is delivered without waiting longer than that window.
 - Added: `requirements` **R5** SessionManager sends session events only to windows that use them: session:data, session:exit and session:status are not sent to the connection log window, which listens only to session:log. session:log still reaches the log window. When a session is shown in a separate session or workspace window, its data still reaches the window that displays it, and a window never receives the same session:data message twice.
-- Added: `acceptance` **A3** Feeding an SSH stream the UTF-8 bytes of a multi-byte character (for example '€' or a Cyrillic letter) split across two data chunks yields the original character with no U+FFFD; a chunk containing only ASCII yields the same string as before.
+- Added: `acceptance` **A3** Feeding an SSH stream the UTF-8 bytes of a multi-byte character (for example the euro sign U+20AC or a Cyrillic letter) split across two data chunks yields the original character with no U+FFFD; a chunk containing only ASCII yields the same string as before.
   covers: R3
 - Added: `acceptance` **A4** With fake timers, several data chunks emitted by one session within the batching window produce one session:data message whose data is their concatenation in order; output still pending when the session exits is sent before session:exit; chunks of two sessions are not mixed.
   covers: R4

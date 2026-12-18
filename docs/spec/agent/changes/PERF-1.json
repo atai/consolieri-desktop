@@ -8,7 +8,7 @@
     "description": "Improve terminal throughput and resource use in Consolieri desktop. Verified bottlenecks in the current code: SessionManager sends every PTY/SSH data chunk as its own session:data IPC message and also sends session data, exit and status to the connection log window, which only listens to session:log; SshSession decodes each chunk with chunk.toString('utf8'), which corrupts multi-byte UTF-8 characters split across chunks; terminals in hidden workspace tabs (kept mounted with hidden) keep their WebGL contexts; TerminalPane fits and sends a PTY resize on every ResizeObserver callback. Scrollback serialization (serializeAll) runs only on beforeunload and workspace layout saves are already debounced, so they are out of scope.",
     "tickets": [],
     "created": "2026-12-18T08:40:54Z",
-    "updated": "2026-12-18T08:40:54Z"
+    "updated": "2026-12-18T08:41:26Z"
   },
   "entries": [
     {
@@ -43,7 +43,7 @@
             "covers": [
               "R3"
             ],
-            "text": "Feeding an SSH stream the UTF-8 bytes of a multi-byte character (for example '€' or a Cyrillic letter) split across two data chunks yields the original character with no U+FFFD; a chunk containing only ASCII yields the same string as before.",
+            "text": "Feeding an SSH stream the UTF-8 bytes of a multi-byte character (for example the euro sign U+20AC or a Cyrillic letter) split across two data chunks yields the original character with no U+FFFD; a chunk containing only ASCII yields the same string as before.",
             "verify": "pnpm --filter @consoleri/desktop exec vitest run --config vitest.main.config.ts SshSession"
           },
           {
@@ -446,7 +446,7 @@
     {
       "entry": "session.ssh.open",
       "id": "A3",
-      "text": "Feeding an SSH stream the UTF-8 bytes of a multi-byte character (for example '€' or a Cyrillic letter) split across two data chunks yields the original character with no U+FFFD; a chunk containing only ASCII yields the same string as before.",
+      "text": "Feeding an SSH stream the UTF-8 bytes of a multi-byte character (for example the euro sign U+20AC or a Cyrillic letter) split across two data chunks yields the original character with no U+FFFD; a chunk containing only ASCII yields the same string as before.",
       "verify": "pnpm --filter @consoleri/desktop exec vitest run --config vitest.main.config.ts SshSession"
     },
     {
