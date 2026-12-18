@@ -50,7 +50,7 @@
     "react-dom": "^19.2.1",
     "react-mosaic-component": "^7.0.0-beta0",
     "ssh2": "^1.16.0",
-    "ws": "^8.18.2",
+    "ws": "^8.23.0",
     "zod": "^3.25.67",
     "zustand": "^5.0.6"
   },
