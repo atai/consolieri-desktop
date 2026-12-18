@@ -43,7 +43,7 @@
       "kind": "feature",
       "ref": "session.ssh.open",
       "label": "Open SSH sessions",
-      "lifecycle": "approved",
+      "lifecycle": "implemented",
       "bounded_context": "session",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },

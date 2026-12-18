@@ -281,7 +281,7 @@
     "objects": 15,
     "workflows": 0,
     "streams": 0,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -473,10 +473,10 @@
       "kind": "feature",
       "id": "session.ssh.open",
       "name": "Open SSH sessions",
-      "lifecycle": "approved",
+      "lifecycle": "implemented",
       "component": "apps-desktop",
       "file": "features/session.ssh.open.json",
-      "bytes": 3647,
+      "bytes": 6226,
       "issues": 0
     },
     {
@@ -533,10 +533,10 @@
       "kind": "feature",
       "id": "workspace.mosaic.manage",
       "name": "Manage mosaic workspaces",
-      "lifecycle": "approved",
+      "lifecycle": "implemented",
       "component": "apps-desktop",
       "file": "features/workspace.mosaic.manage.json",
-      "bytes": 3033,
+      "bytes": 5166,
       "issues": 0
     },
     {
@@ -700,23 +700,13 @@
       "issues": 0
     },
     {
-      "kind": "change",
-      "id": "PERF-1",
-      "name": "Terminal and workspace performance: batched IPC, UTF-8 decoding, WebGL lifecycle, resize coalescing",
-      "lifecycle": "approved",
-      "component": "apps-desktop",
-      "file": "changes/PERF-1.json",
-      "bytes": 12310,
-      "issues": 0
-    },
-    {
       "kind": "diagram",
       "id": "events",
       "name": "events",
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 4194,
+      "bytes": 4197,
       "issues": 0
     },
     {
@@ -726,7 +716,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 9807,
+      "bytes": 9813,
       "issues": 0
     }
   ],

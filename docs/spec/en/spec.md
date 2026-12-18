@@ -11,8 +11,7 @@ The model has no validation problems.
 3. Data
 4. Workflows
 5. Streams
-6. Changes
-7. Problems
+6. Problems
 
 ## 1. Product
 
@@ -527,9 +526,7 @@ Opens RDP sessions through the local proxy and IronRDP renderer path and renders
 
 #### Open SSH sessions (`session.ssh.open`)
 
-*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
-
-*Pending change: [PERF-1](#perf-1-terminal-and-workspace-performance-batched-ipc-utf-8-decoding-webgl-lifecycle-resize-coalescing)*
+*implemented* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · changed 2026-12-18 08:49 UTC
 
 Opens and maintains SSH sessions with credentials resolved from local or Vault backends
 
@@ -541,11 +538,17 @@ Opens and maintains SSH sessions with credentials resolved from local or Vault b
 
 - **R1** An SSH session opens for a host profile and streams data until closed or disconnected
 - **R2** Credentials are resolved through CredentialResolver without writing secrets into session snapshots
+- **R3** SSH output is decoded with a streaming UTF-8 decoder (one StringDecoder('utf8') per stream for stdout and for stderr), so a multi-byte character split across two 'data' chunks is emitted as that character. Today SshSession decodes every chunk with chunk.toString('utf8'), which turns the split bytes into U+FFFD replacement characters. ASCII output and escape sequences are unchanged.
+- **R4** SessionManager batches terminal output per session before sending it over IPC: consecutive 'data' chunks of one session that arrive within a short window (at most one animation frame, about 16 ms) are joined and sent as one session:data message, in the original order. Pending output of a session is flushed before that session's exit or disconnected status is sent, and when the session is closed or reconnected, so no output is lost or reordered. A single chunk is delivered without waiting longer than that window.
+- **R5** SessionManager sends session events only to windows that use them: session:data, session:exit and session:status are not sent to the connection log window, which listens only to session:log. session:log still reaches the log window. When a session is shown in a separate session or workspace window, its data still reaches the window that displays it, and a window never receives the same session:data message twice.
 
 **Acceptance criteria**
 
 - **A1** (covers R1): SessionManager and SSH helper tests cover open and status transitions
 - **A2** (covers R2): CredentialResolver tests resolve auth without returning raw vault payloads in snapshots
+- **A3** (covers R3): Feeding an SSH stream the UTF-8 bytes of a multi-byte character (for example the euro sign U+20AC or a Cyrillic letter) split across two data chunks yields the original character with no U+FFFD; a chunk containing only ASCII yields the same string as before.
+- **A4** (covers R4): With fake timers, several data chunks emitted by one session within the batching window produce one session:data message whose data is their concatenation in order; output still pending when the session exits is sent before session:exit; chunks of two sessions are not mixed.
+- **A5** (covers R5): With a log window set, session data, exit and status are not sent to the log window while session:log still is; data of a session registered to a session window reaches that window and is not delivered twice to the same webContents.
 
 **Business objects:** `session` (write), `host` (read), `connection_profile` (read)
 
@@ -696,9 +699,7 @@ Pure insert, split, remove and migrate operations on mosaic layout trees
 
 #### Manage mosaic workspaces (`workspace.mosaic.manage`)
 
-*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · Tickets: [CONSOLIERI-13](https://ecooz.youtrack.cloud/issue/CONSOLIERI-13)
-
-*Pending change: [PERF-1](#perf-1-terminal-and-workspace-performance-batched-ipc-utf-8-decoding-webgl-lifecycle-resize-coalescing)*
+*implemented* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · changed 2026-12-18 08:49 UTC · Tickets: [CONSOLIERI-13](https://ecooz.youtrack.cloud/issue/CONSOLIERI-13)
 
 Save and restore mosaic workspaces with split panes, tabs, scrollback and command history
 
@@ -710,11 +711,17 @@ Save and restore mosaic workspaces with split panes, tabs, scrollback and comman
 
 - **R1** Operators can save and load a named workspace including pane session snapshots
 - **R2** Panes can be split and tabbed; scrollback and command history are restored with the pane
+- **R3** Terminals in hidden workspace tabs do not keep a WebGL context. Workspace tabs other than the active one stay mounted but hidden; today every pooled terminal loads a WebglAddon when it is created and keeps it while hidden, and Chromium limits the number of live WebGL contexts. When a tab becomes hidden, the WebGL addon of its terminals is disposed (falling back to the canvas or DOM renderer); when the tab becomes active again, the WebGL renderer is attached again. Scrollback, selection and the PTY size are kept across the switch.
+- **R4** Terminal fit and PTY resize are coalesced: a burst of ResizeObserver callbacks of a terminal pane (dragging a splitter, resizing or maximizing the window) leads to at most one fit and one sessions.resize IPC per animation frame, and a trailing fit after the burst so the final size is applied. A resize that does not change cols or rows does not send sessions.resize again.
+- **R5** The performance changes are covered by offline Vitest tests and described in the developer docs (docs/source/) in English only.
 
 **Acceptance criteria**
 
 - **A1** (covers R1): Workspace save/load paths are covered by desktop tests
 - **A2** (covers R2): Mosaic session ops and layout tests pass
+- **A3** (covers R3): With WebglAddon mocked, hiding the tab of a mounted terminal disposes its WebGL addon, and activating the tab again loads a new WebglAddon on the same Terminal instance; the terminal buffer content is unchanged and term.dispose is not called.
+- **A4** (covers R4): With fake animation frames, ten ResizeObserver callbacks in one frame call fit and sessions.resize at most once for that frame, the last size after the burst is applied, and a callback that leaves cols and rows unchanged sends no sessions.resize.
+- **A5** (covers R5): Typecheck, lint and the full desktop and core test suites pass offline.
 
 **Business objects:** `workspace` (write), `workspace_pane` (write), `session` (read), `mosaic_layout` (write), `mosaic_layout` (read)
 
@@ -1069,40 +1076,6 @@ none
 
 none
 
-## 6. Changes
-
-*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
-
-### PERF-1: Terminal and workspace performance: batched IPC, UTF-8 decoding, WebGL lifecycle, resize coalescing
-
-*approved* · Component: @consoleri/desktop · added 2026-12-18 08:40 UTC · changed 2026-12-18 08:41 UTC
-
-Improve terminal throughput and resource use in Consolieri desktop. Verified bottlenecks in the current code: SessionManager sends every PTY/SSH data chunk as its own session:data IPC message and also sends session data, exit and status to the connection log window, which only listens to session:log; SshSession decodes each chunk with chunk.toString('utf8'), which corrupts multi-byte UTF-8 characters split across chunks; terminals in hidden workspace tabs (kept mounted with hidden) keep their WebGL contexts; TerminalPane fits and sends a PTY resize on every ResizeObserver callback. Scrollback serialization (serializeAll) runs only on beforeunload and workspace layout saves are already debounced, so they are out of scope.
-
-**Feature Open SSH sessions** (`session.ssh.open`) — changed
-
-- Added: `requirements` **R3** SSH output is decoded with a streaming UTF-8 decoder (one StringDecoder('utf8') per stream for stdout and for stderr), so a multi-byte character split across two 'data' chunks is emitted as that character. Today SshSession decodes every chunk with chunk.toString('utf8'), which turns the split bytes into U+FFFD replacement characters. ASCII output and escape sequences are unchanged.
-- Added: `requirements` **R4** SessionManager batches terminal output per session before sending it over IPC: consecutive 'data' chunks of one session that arrive within a short window (at most one animation frame, about 16 ms) are joined and sent as one session:data message, in the original order. Pending output of a session is flushed before that session's exit or disconnected status is sent, and when the session is closed or reconnected, so no output is lost or reordered. A single chunk is delivered without waiting longer than that window.
-- Added: `requirements` **R5** SessionManager sends session events only to windows that use them: session:data, session:exit and session:status are not sent to the connection log window, which listens only to session:log. session:log still reaches the log window. When a session is shown in a separate session or workspace window, its data still reaches the window that displays it, and a window never receives the same session:data message twice.
-- Added: `acceptance` **A3** Feeding an SSH stream the UTF-8 bytes of a multi-byte character (for example the euro sign U+20AC or a Cyrillic letter) split across two data chunks yields the original character with no U+FFFD; a chunk containing only ASCII yields the same string as before.
-  covers: R3
-- Added: `acceptance` **A4** With fake timers, several data chunks emitted by one session within the batching window produce one session:data message whose data is their concatenation in order; output still pending when the session exits is sent before session:exit; chunks of two sessions are not mixed.
-  covers: R4
-- Added: `acceptance` **A5** With a log window set, session data, exit and status are not sent to the log window while session:log still is; data of a session registered to a session window reaches that window and is not delivered twice to the same webContents.
-  covers: R5
-
-**Feature Manage mosaic workspaces** (`workspace.mosaic.manage`) — changed
-
-- Added: `requirements` **R3** Terminals in hidden workspace tabs do not keep a WebGL context. Workspace tabs other than the active one stay mounted but hidden; today every pooled terminal loads a WebglAddon when it is created and keeps it while hidden, and Chromium limits the number of live WebGL contexts. When a tab becomes hidden, the WebGL addon of its terminals is disposed (falling back to the canvas or DOM renderer); when the tab becomes active again, the WebGL renderer is attached again. Scrollback, selection and the PTY size are kept across the switch.
-- Added: `requirements` **R4** Terminal fit and PTY resize are coalesced: a burst of ResizeObserver callbacks of a terminal pane (dragging a splitter, resizing or maximizing the window) leads to at most one fit and one sessions.resize IPC per animation frame, and a trailing fit after the burst so the final size is applied. A resize that does not change cols or rows does not send sessions.resize again.
-- Added: `requirements` **R5** The performance changes are covered by offline Vitest tests and described in the developer docs (docs/source/) in English only.
-- Added: `acceptance` **A3** With WebglAddon mocked, hiding the tab of a mounted terminal disposes its WebGL addon, and activating the tab again loads a new WebglAddon on the same Terminal instance; the terminal buffer content is unchanged and term.dispose is not called.
-  covers: R3
-- Added: `acceptance` **A4** With fake animation frames, ten ResizeObserver callbacks in one frame call fit and sessions.resize at most once for that frame, the last size after the burst is applied, and a callback that leaves cols and rows unchanged sends no sessions.resize.
-  covers: R4
-- Added: `acceptance` **A5** Typecheck, lint and the full desktop and core test suites pass offline.
-  covers: R5
-
-## 7. Problems
+## 6. Problems
 
 The model has no validation problems.
