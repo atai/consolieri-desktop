@@ -1,0 +1,284 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "session.ssh.open",
+    "name": "Open SSH sessions",
+    "bounded_context": "session",
+    "entity": "ssh",
+    "action": "open",
+    "lifecycle": "draft",
+    "emits": [
+      "session.ssh.connect"
+    ],
+    "consumes": [
+      "session.ssh.connected",
+      "session.ssh.data"
+    ],
+    "description": "Opens and maintains SSH sessions with credentials resolved from local or Vault backends",
+    "calls": [
+      "host.profile.manage",
+      "shell.availability.check"
+    ],
+    "source_file": "main/sessions/SshSession.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "session",
+        "access": "write"
+      },
+      {
+        "id": "host",
+        "access": "read"
+      },
+      {
+        "id": "connection_profile",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G1",
+      "G2"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "An SSH session opens for a host profile and streams data until closed or disconnected"
+      },
+      {
+        "id": "R2",
+        "text": "Credentials are resolved through CredentialResolver without writing secrets into session snapshots"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "SessionManager and SSH helper tests cover open and status transitions",
+        "verify": "pnpm --filter @consoleri/desktop test SessionManager"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "CredentialResolver tests resolve auth without returning raw vault payloads in snapshots",
+        "verify": "pnpm --filter @consoleri/desktop test CredentialResolver"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "main/sessions/SshSession.ts",
+        "role": "SSH transport"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "main/sessions/SessionManager.ts",
+        "role": "session manager"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "main/services/CredentialResolver.ts",
+        "role": "credentials"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Reliable multi-session console management"
+    },
+    {
+      "id": "G2",
+      "name": "Responsive terminal and command execution"
+    }
+  ],
+  "objects": [
+    {
+      "id": "session",
+      "access": "write",
+      "name": "Session",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "protocol",
+          "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "hostId",
+          "type": "string?"
+        },
+        {
+          "name": "profileId",
+          "type": "string?"
+        },
+        {
+          "name": "proxyUrl",
+          "type": "string?"
+        },
+        {
+          "name": "rdpDestination",
+          "type": "string?"
+        },
+        {
+          "name": "error",
+          "type": "string?"
+        },
+        {
+          "name": "cwd",
+          "type": "string?"
+        },
+        {
+          "name": "scrollbackSerialized",
+          "type": "string?"
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "access": "read",
+      "name": "Host",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "hostname",
+          "type": "string"
+        },
+        {
+          "name": "port",
+          "type": "number"
+        },
+        {
+          "name": "osType",
+          "type": "enum<windows|linux|macos|unknown>"
+        },
+        {
+          "name": "kind",
+          "type": "enum<remote|local>"
+        },
+        {
+          "name": "tags",
+          "type": "string[]"
+        },
+        {
+          "name": "groupId",
+          "type": "string?"
+        },
+        {
+          "name": "notes",
+          "type": "text?"
+        },
+        {
+          "name": "defaultProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "uxProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "logVerbosity",
+          "type": "string"
+        },
+        {
+          "name": "relatedHostIds",
+          "type": "string[]"
+        },
+        {
+          "name": "gatewayHostId",
+          "type": "string?"
+        },
+        {
+          "name": "httpEndpoint",
+          "type": "string?"
+        },
+        {
+          "name": "homeDir",
+          "type": "string?"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "connection_profile",
+      "access": "read",
+      "name": "Connection profile",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "protocol",
+          "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+        },
+        {
+          "name": "shell",
+          "type": "string?"
+        },
+        {
+          "name": "username",
+          "type": "string?"
+        },
+        {
+          "name": "authMethod",
+          "type": "enum<password|key|none>"
+        },
+        {
+          "name": "credentialRef",
+          "type": "string?",
+          "description": "Opaque ref to a local or Vault secret; never the secret value"
+        },
+        {
+          "name": "jumpHostId",
+          "type": "string?"
+        },
+        {
+          "name": "extra",
+          "type": "json?"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "report.host.run",
+    "workspace.mosaic.manage"
+  ],
+  "workflows": [],
+  "issues": []
+}

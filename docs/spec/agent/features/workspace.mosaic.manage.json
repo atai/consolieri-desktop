@@ -1,0 +1,232 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "workspace.mosaic.manage",
+    "name": "Manage mosaic workspaces",
+    "bounded_context": "workspace",
+    "entity": "mosaic",
+    "action": "manage",
+    "lifecycle": "draft",
+    "description": "Save and restore mosaic workspaces with split panes, tabs, scrollback and command history",
+    "calls": [
+      "workspace.layout.edit",
+      "session.ssh.open",
+      "session.local.open"
+    ],
+    "source_file": "main/hosts/WorkspaceRepository.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "workspace",
+        "access": "write"
+      },
+      {
+        "id": "workspace_pane",
+        "access": "write"
+      },
+      {
+        "id": "session",
+        "access": "read"
+      },
+      {
+        "id": "mosaic_layout",
+        "access": "write"
+      },
+      {
+        "id": "mosaic_layout",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G2",
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Operators can save and load a named workspace including pane session snapshots"
+      },
+      {
+        "id": "R2",
+        "text": "Panes can be split and tabbed; scrollback and command history are restored with the pane"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "Workspace save/load paths are covered by desktop tests",
+        "verify": "pnpm --filter @consoleri/desktop test WorkspaceWindow"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "Mosaic session ops and layout tests pass",
+        "verify": "pnpm --filter @consoleri/desktop test sessionMosaicOps"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "main/hosts/WorkspaceRepository.ts",
+        "role": "persistence"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "renderer/src/components/workspace/MosaicWorkspace.tsx",
+        "role": "UI"
+      }
+    ],
+    "tickets": [
+      "CONSOLIERI-13"
+    ]
+  },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "Responsive terminal and command execution"
+    },
+    {
+      "id": "G4",
+      "name": "Workspaces and profile portability"
+    }
+  ],
+  "objects": [
+    {
+      "id": "workspace",
+      "access": "write",
+      "name": "Workspace",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "layoutJson",
+          "type": "text"
+        },
+        {
+          "name": "isLastActive",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "workspace_pane",
+      "access": "write",
+      "name": "Workspace pane",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "workspaceId",
+          "type": "string"
+        },
+        {
+          "name": "paneId",
+          "type": "string"
+        },
+        {
+          "name": "sessionSnapshotJson",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "access": "read",
+      "name": "Session",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "protocol",
+          "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "hostId",
+          "type": "string?"
+        },
+        {
+          "name": "profileId",
+          "type": "string?"
+        },
+        {
+          "name": "proxyUrl",
+          "type": "string?"
+        },
+        {
+          "name": "rdpDestination",
+          "type": "string?"
+        },
+        {
+          "name": "error",
+          "type": "string?"
+        },
+        {
+          "name": "cwd",
+          "type": "string?"
+        },
+        {
+          "name": "scrollbackSerialized",
+          "type": "string?"
+        }
+      ]
+    },
+    {
+      "id": "mosaic_layout",
+      "access": "write",
+      "name": "Mosaic layout",
+      "fields": [
+        {
+          "name": "root",
+          "type": "json",
+          "description": "MosaicNode tree (pane id, split or tabs)"
+        }
+      ]
+    },
+    {
+      "id": "mosaic_layout",
+      "access": "read",
+      "name": "Mosaic layout",
+      "fields": [
+        {
+          "name": "root",
+          "type": "json",
+          "description": "MosaicNode tree (pane id, split or tabs)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "app.bundle.export",
+    "control.mcp.serve",
+    "workspace.pane.maximize"
+  ],
+  "workflows": [],
+  "issues": []
+}

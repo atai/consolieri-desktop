@@ -1,0 +1,14 @@
+id: design_token
+name: Design token
+owner: atai
+lifecycle: draft
+description: Named color, type, space or motion token consumed by the desktop Tailwind bridge
+active: true
+fields:
+  - name: name
+    type: string
+  - name: value
+    type: string
+  - name: group
+    type: string?
+tables: []

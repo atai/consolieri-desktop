@@ -1,0 +1,74 @@
+{
+  "kind": "feature",
+  "component": "packages-core",
+  "feature": {
+    "id": "shell.availability.check",
+    "name": "Resolve local shell availability",
+    "bounded_context": "shell",
+    "entity": "availability",
+    "action": "check",
+    "lifecycle": "draft",
+    "description": "Detects which local shells are available and resolves remote shell strings for SSH sessions",
+    "source_file": "shell/localShellAvailability/which.ts",
+    "links_check": "agent",
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G2"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Local shell checkers report which shells exist on the machine"
+      },
+      {
+        "id": "R2",
+        "text": "Remote shell resolution picks a usable shell string for SSH profiles"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "which and shell checker unit tests pass",
+        "verify": "pnpm --filter @consoleri/core test which"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "resolveRemoteShell unit tests pass",
+        "verify": "pnpm --filter @consoleri/core test resolveRemoteShell"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "packages-core",
+        "file": "shell/localShellAvailability/which.ts",
+        "role": "discovery"
+      },
+      {
+        "component": "packages-core",
+        "file": "shell/resolveRemoteShell.ts",
+        "role": "remote shell"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "Responsive terminal and command execution"
+    }
+  ],
+  "objects": [],
+  "calledBy": [
+    "session.local.open",
+    "session.ssh.open"
+  ],
+  "workflows": [],
+  "issues": []
+}

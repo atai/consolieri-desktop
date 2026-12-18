@@ -1,0 +1,37 @@
+{
+  "kind": "business_object",
+  "component": "apps-desktop",
+  "object": {
+    "id": "cloud_backup",
+    "name": "Cloud backup",
+    "description": "Encrypted backup stored in Consolieri Cloud (no plaintext secrets)",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "createdAt",
+        "type": "datetime"
+      },
+      {
+        "name": "label",
+        "type": "string?"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "cloud.sync.manage",
+      "access": "write"
+    },
+    {
+      "id": "cloud.sync.manage",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

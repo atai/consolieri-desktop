@@ -1,0 +1,724 @@
+{
+  "format": "product-creator.spec/1",
+  "project": {
+    "id": "ab090630-792f-4730-8d34-1d9d9deee30a",
+    "slug": "consoleri",
+    "name": "Consolieri",
+    "description": "Consolieri — remote host console manager",
+    "vision": "Consolieri is a desktop host console manager for SRE and DevOps engineers: many SSH, local, WSL, VNC and RDP sessions in one place, with mosaic workspaces, a network map, portable profiles, optional Consolieri Cloud sync, and on-prem secrets via HashiCorp Vault — without putting passwords in the cloud.",
+    "goals": [
+      {
+        "id": "G1",
+        "name": "Reliable multi-session console management",
+        "description": "Operators manage many hosts and keep several consoles open at once with clear inventory, profiles, keys and connection state."
+      },
+      {
+        "id": "G2",
+        "name": "Responsive terminal and command execution",
+        "description": "SSH, local and WSL terminals stay responsive: input, resize, scrollback, cwd and command history work as expected for day-to-day operations."
+      },
+      {
+        "id": "G3",
+        "name": "Graphical VNC and RDP sessions",
+        "description": "Operators open VNC and RDP sessions beside text consoles in the same workspace model."
+      },
+      {
+        "id": "G4",
+        "name": "Workspaces and profile portability",
+        "description": "Mosaic layouts, pane maximize, saved workspaces, local backups, import/export and cloud sync let operators move their setup between machines without re-entering hosts and profiles."
+      },
+      {
+        "id": "G5",
+        "name": "Secure secrets and external automation",
+        "description": "Credentials stay in a local vault or Hashicorp Vault; MCP clients can control windows only with an explicit token and operator confirmation where required."
+      }
+    ],
+    "actors": [
+      {
+        "id": "sre",
+        "name": "SRE / DevOps engineer",
+        "description": "Uses Consolieri daily to reach hosts, run shells and keep workspaces."
+      },
+      {
+        "id": "ai_agent",
+        "name": "MCP client",
+        "description": "External agent that calls the Consolieri control MCP server when enabled."
+      }
+    ],
+    "systems": [
+      {
+        "id": "ssh_remote",
+        "name": "SSH remote host",
+        "description": "Remote machines reached over SSH",
+        "emits": [
+          "session.ssh.connected",
+          "session.ssh.data"
+        ],
+        "consumes": [
+          "session.ssh.connect"
+        ]
+      },
+      {
+        "id": "local_shell",
+        "name": "Local shell",
+        "description": "Host OS local PTY shells (bash, zsh, PowerShell, cmd, …)",
+        "emits": [
+          "session.local.started"
+        ],
+        "consumes": [
+          "session.local.start"
+        ]
+      },
+      {
+        "id": "wsl",
+        "name": "Windows Subsystem for Linux",
+        "description": "WSL distributions listed and opened as local sessions on Windows",
+        "emits": [
+          "session.wsl.started"
+        ],
+        "consumes": [
+          "session.wsl.start"
+        ]
+      },
+      {
+        "id": "vnc_server",
+        "name": "VNC server",
+        "description": "Remote framebuffer servers opened through the VNC proxy",
+        "emits": [
+          "session.vnc.ready"
+        ],
+        "consumes": [
+          "session.vnc.connect"
+        ]
+      },
+      {
+        "id": "rdp_host",
+        "name": "RDP host",
+        "description": "Remote Desktop hosts opened through the RDP proxy / IronRDP path",
+        "emits": [
+          "session.rdp.ready"
+        ],
+        "consumes": [
+          "session.rdp.connect"
+        ]
+      },
+      {
+        "id": "consolieri_cloud",
+        "name": "Consolieri Cloud API",
+        "description": "Optional cloud companion for encrypted backups and settings sync (consolieri.app)",
+        "emits": [
+          "cloud.sync.pulled"
+        ],
+        "consumes": [
+          "cloud.sync.push"
+        ]
+      },
+      {
+        "id": "hashicorp_vault",
+        "name": "HashiCorp Vault",
+        "description": "Optional on-prem secret backend for credentials (token, AppRole or OIDC)",
+        "emits": [
+          "vault.secret.returned"
+        ],
+        "consumes": [
+          "vault.secret.request"
+        ]
+      },
+      {
+        "id": "mcp_client",
+        "name": "MCP client",
+        "description": "External Model Context Protocol client talking to the Consolieri control server",
+        "emits": [
+          "control.mcp.invoke"
+        ],
+        "consumes": [
+          "control.mcp.reply"
+        ]
+      }
+    ],
+    "glossary": [
+      {
+        "term": "Host",
+        "definition": "A remote or local machine entry in the inventory (hostname, tags, groups, profiles)."
+      },
+      {
+        "term": "Connection profile",
+        "definition": "How to reach a host (protocol, auth method, credential ref, jump host, shell)."
+      },
+      {
+        "term": "Session",
+        "definition": "A live console (SSH, local PTY, WSL, VNC or RDP) shown in a workspace pane or window."
+      },
+      {
+        "term": "Workspace",
+        "definition": "A named mosaic layout of panes with session snapshots (scrollback, cwd, history)."
+      },
+      {
+        "term": "Pane maximize",
+        "definition": "Temporary fullscreen overlay of one mosaic pane inside the workspace window."
+      },
+      {
+        "term": "Credential ref",
+        "definition": "Opaque reference to a secret stored locally or in HashiCorp Vault — never the secret itself."
+      },
+      {
+        "term": "Control MCP",
+        "definition": "Optional local MCP server that lets agents list and open Consolieri windows with a token."
+      }
+    ],
+    "tracker": {
+      "issueUrl": "https://ecooz.youtrack.cloud/issue/{id}",
+      "kind": "youtrack",
+      "url": "https://ecooz.youtrack.cloud",
+      "project": "CONSOLIERI"
+    }
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Reliable multi-session console management",
+      "description": "Operators manage many hosts and keep several consoles open at once with clear inventory, profiles, keys and connection state.",
+      "features": [
+        "design.tokens.provide",
+        "host.inventory.manage",
+        "host.key.manage",
+        "host.model.normalize",
+        "host.profile.manage",
+        "map.graph.build",
+        "map.network.show",
+        "report.host.run",
+        "report.result.format",
+        "session.local.open",
+        "session.ssh.open"
+      ],
+      "streams": []
+    },
+    {
+      "id": "G2",
+      "name": "Responsive terminal and command execution",
+      "description": "SSH, local and WSL terminals stay responsive: input, resize, scrollback, cwd and command history work as expected for day-to-day operations.",
+      "features": [
+        "session.local.open",
+        "session.ssh.open",
+        "settings.app.edit",
+        "shell.availability.check",
+        "workspace.mosaic.manage"
+      ],
+      "streams": []
+    },
+    {
+      "id": "G3",
+      "name": "Graphical VNC and RDP sessions",
+      "description": "Operators open VNC and RDP sessions beside text consoles in the same workspace model.",
+      "features": [
+        "session.rdp.open",
+        "session.vnc.open"
+      ],
+      "streams": []
+    },
+    {
+      "id": "G4",
+      "name": "Workspaces and profile portability",
+      "description": "Mosaic layouts, pane maximize, saved workspaces, local backups, import/export and cloud sync let operators move their setup between machines without re-entering hosts and profiles.",
+      "features": [
+        "app.bundle.export",
+        "app.update.install",
+        "backup.local.manage",
+        "cloud.sync.manage",
+        "settings.app.edit",
+        "workspace.layout.edit",
+        "workspace.mosaic.manage",
+        "workspace.pane.maximize"
+      ],
+      "streams": []
+    },
+    {
+      "id": "G5",
+      "name": "Secure secrets and external automation",
+      "description": "Credentials stay in a local vault or Hashicorp Vault; MCP clients can control windows only with an explicit token and operator confirmation where required.",
+      "features": [
+        "app.bundle.export",
+        "cloud.sync.manage",
+        "control.mcp.serve",
+        "host.key.manage",
+        "host.profile.manage",
+        "key.credential.ref",
+        "vault.secrets.connect"
+      ],
+      "streams": []
+    }
+  ],
+  "language": "en",
+  "labels": {
+    "language": "en"
+  },
+  "components": [
+    {
+      "id": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20",
+      "slug": "apps-desktop",
+      "name": "@consoleri/desktop",
+      "kind": "service"
+    },
+    {
+      "id": "d5cf79b7-408f-4bc8-b775-22783579fc15",
+      "slug": "design-system",
+      "name": "@consoleri/design-system",
+      "kind": "service"
+    },
+    {
+      "id": "37c23849-2c43-47fe-904e-71d45d7fadca",
+      "slug": "packages-core",
+      "name": "@consoleri/core",
+      "kind": "library"
+    }
+  ],
+  "ready": true,
+  "counts": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0,
+    "features": 25,
+    "objects": 15,
+    "workflows": 0,
+    "streams": 0,
+    "changes": 0
+  },
+  "limits": {
+    "chunk": {
+      "warn": 16000,
+      "block": 64000
+    },
+    "package": {
+      "warn": 30000,
+      "block": 200000
+    },
+    "manifest": {
+      "warn": 64000,
+      "block": 200000
+    }
+  },
+  "screenshotsBase": "..",
+  "entries": [
+    {
+      "kind": "feature",
+      "id": "app.bundle.export",
+      "name": "Export and import app bundles",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/app.bundle.export.json",
+      "bytes": 2888,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "app.update.install",
+      "name": "Install in-app updates",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/app.update.install.json",
+      "bytes": 1477,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "backup.local.manage",
+      "name": "Manage local backups",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/backup.local.manage.json",
+      "bytes": 2990,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "cloud.sync.manage",
+      "name": "Sync with Consolieri Cloud",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/cloud.sync.manage.json",
+      "bytes": 3674,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "control.mcp.serve",
+      "name": "Serve control MCP",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/control.mcp.serve.json",
+      "bytes": 2184,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "design.tokens.provide",
+      "name": "Provide design tokens",
+      "lifecycle": "draft",
+      "component": "design-system",
+      "file": "features/design.tokens.provide.json",
+      "bytes": 1449,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "host.inventory.manage",
+      "name": "Manage host inventory",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/host.inventory.manage.json",
+      "bytes": 2517,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "host.key.manage",
+      "name": "Manage and deploy SSH keys",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/host.key.manage.json",
+      "bytes": 2505,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "host.model.normalize",
+      "name": "Normalize host and profile inputs",
+      "lifecycle": "draft",
+      "component": "packages-core",
+      "file": "features/host.model.normalize.json",
+      "bytes": 2429,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "host.profile.manage",
+      "name": "Manage connection profiles",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/host.profile.manage.json",
+      "bytes": 2750,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "key.credential.ref",
+      "name": "Resolve credential references",
+      "lifecycle": "draft",
+      "component": "packages-core",
+      "file": "features/key.credential.ref.json",
+      "bytes": 1512,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "map.graph.build",
+      "name": "Build host network and logical graphs",
+      "lifecycle": "draft",
+      "component": "packages-core",
+      "file": "features/map.graph.build.json",
+      "bytes": 1804,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "map.network.show",
+      "name": "Show host network map",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/map.network.show.json",
+      "bytes": 1753,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "report.host.run",
+      "name": "Run host reports",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/report.host.run.json",
+      "bytes": 3261,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "report.result.format",
+      "name": "Format report results",
+      "lifecycle": "draft",
+      "component": "packages-core",
+      "file": "features/report.result.format.json",
+      "bytes": 1674,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "session.local.open",
+      "name": "Open local and WSL shells",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/session.local.open.json",
+      "bytes": 1999,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "session.rdp.open",
+      "name": "Open RDP sessions",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/session.rdp.open.json",
+      "bytes": 3243,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "session.ssh.open",
+      "name": "Open SSH sessions",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/session.ssh.open.json",
+      "bytes": 3578,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "session.vnc.open",
+      "name": "Open VNC sessions",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/session.vnc.open.json",
+      "bytes": 3212,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "settings.app.edit",
+      "name": "Edit app settings and UX profiles",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/settings.app.edit.json",
+      "bytes": 1862,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "shell.availability.check",
+      "name": "Resolve local shell availability",
+      "lifecycle": "draft",
+      "component": "packages-core",
+      "file": "features/shell.availability.check.json",
+      "bytes": 1271,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "vault.secrets.connect",
+      "name": "Connect HashiCorp Vault",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/vault.secrets.connect.json",
+      "bytes": 2542,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "workspace.layout.edit",
+      "name": "Edit mosaic layouts",
+      "lifecycle": "draft",
+      "component": "packages-core",
+      "file": "features/workspace.layout.edit.json",
+      "bytes": 1626,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "workspace.mosaic.manage",
+      "name": "Manage mosaic workspaces",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/workspace.mosaic.manage.json",
+      "bytes": 2964,
+      "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "workspace.pane.maximize",
+      "name": "Maximize a workspace pane",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "features/workspace.pane.maximize.json",
+      "bytes": 1659,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "cloud_backup",
+      "name": "Cloud backup",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "objects/cloud_backup.json",
+      "bytes": 462,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "connection_profile",
+      "name": "Connection profile",
+      "lifecycle": "draft",
+      "component": "packages-core",
+      "file": "objects/connection_profile.json",
+      "bytes": 1166,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "control_client",
+      "name": "Control client",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "objects/control_client.json",
+      "bytes": 504,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "design_token",
+      "name": "Design token",
+      "lifecycle": "draft",
+      "component": "design-system",
+      "file": "objects/design_token.json",
+      "bytes": 481,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "host",
+      "name": "Host",
+      "lifecycle": "draft",
+      "component": "packages-core",
+      "file": "objects/host.json",
+      "bytes": 1524,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "host_group",
+      "name": "Host group",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "objects/host_group.json",
+      "bytes": 408,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "local_backup",
+      "name": "Local backup",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "objects/local_backup.json",
+      "bytes": 460,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "mosaic_layout",
+      "name": "Mosaic layout",
+      "lifecycle": "draft",
+      "component": "packages-core",
+      "file": "objects/mosaic_layout.json",
+      "bytes": 548,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "report",
+      "name": "Report",
+      "lifecycle": "draft",
+      "component": "packages-core",
+      "file": "objects/report.json",
+      "bytes": 682,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "session",
+      "name": "Session",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "objects/session.json",
+      "bytes": 943,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "ssh_key",
+      "name": "SSH key",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "objects/ssh_key.json",
+      "bytes": 468,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "ux_profile",
+      "name": "UX profile",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "objects/ux_profile.json",
+      "bytes": 473,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "vault_settings",
+      "name": "Vault settings",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "objects/vault_settings.json",
+      "bytes": 500,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "workspace",
+      "name": "Workspace",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "objects/workspace.json",
+      "bytes": 588,
+      "issues": 0
+    },
+    {
+      "kind": "business_object",
+      "id": "workspace_pane",
+      "name": "Workspace pane",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "objects/workspace_pane.json",
+      "bytes": 519,
+      "issues": 0
+    },
+    {
+      "kind": "diagram",
+      "id": "events",
+      "name": "events",
+      "lifecycle": "implemented",
+      "component": "",
+      "file": "diagrams/events.json",
+      "bytes": 4167,
+      "issues": 0
+    },
+    {
+      "kind": "diagram",
+      "id": "data",
+      "name": "data",
+      "lifecycle": "implemented",
+      "component": "",
+      "file": "diagrams/data.json",
+      "bytes": 9702,
+      "issues": 0
+    }
+  ],
+  "issues": []
+}

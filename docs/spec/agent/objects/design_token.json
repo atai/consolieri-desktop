@@ -1,0 +1,37 @@
+{
+  "kind": "business_object",
+  "component": "design-system",
+  "object": {
+    "id": "design_token",
+    "name": "Design token",
+    "description": "Named color, type, space or motion token consumed by the desktop Tailwind bridge",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "value",
+        "type": "string"
+      },
+      {
+        "name": "group",
+        "type": "string?"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "design.tokens.provide",
+      "access": "write"
+    },
+    {
+      "id": "design.tokens.provide",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

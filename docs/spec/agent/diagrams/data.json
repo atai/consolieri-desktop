@@ -1,0 +1,510 @@
+{
+  "kind": "diagram",
+  "mode": "data",
+  "nodes": [
+    {
+      "id": "feature:app.bundle.export",
+      "kind": "feature",
+      "ref": "app.bundle.export",
+      "label": "Export and import app bundles",
+      "lifecycle": "draft",
+      "bounded_context": "app",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:backup.local.manage",
+      "kind": "feature",
+      "ref": "backup.local.manage",
+      "label": "Manage local backups",
+      "lifecycle": "draft",
+      "bounded_context": "backup",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:cloud.sync.manage",
+      "kind": "feature",
+      "ref": "cloud.sync.manage",
+      "label": "Sync with Consolieri Cloud",
+      "lifecycle": "draft",
+      "bounded_context": "cloud",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:control.mcp.serve",
+      "kind": "feature",
+      "ref": "control.mcp.serve",
+      "label": "Serve control MCP",
+      "lifecycle": "draft",
+      "bounded_context": "control",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:design.tokens.provide",
+      "kind": "feature",
+      "ref": "design.tokens.provide",
+      "label": "Provide design tokens",
+      "lifecycle": "draft",
+      "bounded_context": "design",
+      "component": "d5cf79b7-408f-4bc8-b775-22783579fc15"
+    },
+    {
+      "id": "feature:host.inventory.manage",
+      "kind": "feature",
+      "ref": "host.inventory.manage",
+      "label": "Manage host inventory",
+      "lifecycle": "draft",
+      "bounded_context": "host",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:host.key.manage",
+      "kind": "feature",
+      "ref": "host.key.manage",
+      "label": "Manage and deploy SSH keys",
+      "lifecycle": "draft",
+      "bounded_context": "host",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:report.host.run",
+      "kind": "feature",
+      "ref": "report.host.run",
+      "label": "Run host reports",
+      "lifecycle": "draft",
+      "bounded_context": "report",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:report.result.format",
+      "kind": "feature",
+      "ref": "report.result.format",
+      "label": "Format report results",
+      "lifecycle": "draft",
+      "bounded_context": "report",
+      "component": "37c23849-2c43-47fe-904e-71d45d7fadca"
+    },
+    {
+      "id": "feature:session.local.open",
+      "kind": "feature",
+      "ref": "session.local.open",
+      "label": "Open local and WSL shells",
+      "lifecycle": "draft",
+      "bounded_context": "session",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:session.rdp.open",
+      "kind": "feature",
+      "ref": "session.rdp.open",
+      "label": "Open RDP sessions",
+      "lifecycle": "draft",
+      "bounded_context": "session",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:session.ssh.open",
+      "kind": "feature",
+      "ref": "session.ssh.open",
+      "label": "Open SSH sessions",
+      "lifecycle": "draft",
+      "bounded_context": "session",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:session.vnc.open",
+      "kind": "feature",
+      "ref": "session.vnc.open",
+      "label": "Open VNC sessions",
+      "lifecycle": "draft",
+      "bounded_context": "session",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:settings.app.edit",
+      "kind": "feature",
+      "ref": "settings.app.edit",
+      "label": "Edit app settings and UX profiles",
+      "lifecycle": "draft",
+      "bounded_context": "settings",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:vault.secrets.connect",
+      "kind": "feature",
+      "ref": "vault.secrets.connect",
+      "label": "Connect HashiCorp Vault",
+      "lifecycle": "draft",
+      "bounded_context": "vault",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:workspace.layout.edit",
+      "kind": "feature",
+      "ref": "workspace.layout.edit",
+      "label": "Edit mosaic layouts",
+      "lifecycle": "draft",
+      "bounded_context": "workspace",
+      "component": "37c23849-2c43-47fe-904e-71d45d7fadca"
+    },
+    {
+      "id": "feature:workspace.mosaic.manage",
+      "kind": "feature",
+      "ref": "workspace.mosaic.manage",
+      "label": "Manage mosaic workspaces",
+      "lifecycle": "draft",
+      "bounded_context": "workspace",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:workspace.pane.maximize",
+      "kind": "feature",
+      "ref": "workspace.pane.maximize",
+      "label": "Maximize a workspace pane",
+      "lifecycle": "draft",
+      "bounded_context": "workspace",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "hub:connection_profile",
+      "kind": "hub",
+      "ref": "connection_profile",
+      "label": "Connection profile",
+      "lifecycle": "draft",
+      "component": "37c23849-2c43-47fe-904e-71d45d7fadca",
+      "count": 10
+    },
+    {
+      "id": "hub:host",
+      "kind": "hub",
+      "ref": "host",
+      "label": "Host",
+      "lifecycle": "draft",
+      "component": "37c23849-2c43-47fe-904e-71d45d7fadca",
+      "count": 13
+    },
+    {
+      "id": "object:cloud_backup",
+      "kind": "object",
+      "ref": "cloud_backup",
+      "label": "Cloud backup",
+      "lifecycle": "draft",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "object:control_client",
+      "kind": "object",
+      "ref": "control_client",
+      "label": "Control client",
+      "lifecycle": "draft",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "object:design_token",
+      "kind": "object",
+      "ref": "design_token",
+      "label": "Design token",
+      "lifecycle": "draft",
+      "component": "d5cf79b7-408f-4bc8-b775-22783579fc15"
+    },
+    {
+      "id": "object:host_group",
+      "kind": "object",
+      "ref": "host_group",
+      "label": "Host group",
+      "lifecycle": "draft",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "object:local_backup",
+      "kind": "object",
+      "ref": "local_backup",
+      "label": "Local backup",
+      "lifecycle": "draft",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "object:mosaic_layout",
+      "kind": "object",
+      "ref": "mosaic_layout",
+      "label": "Mosaic layout",
+      "lifecycle": "draft",
+      "component": "37c23849-2c43-47fe-904e-71d45d7fadca"
+    },
+    {
+      "id": "object:report",
+      "kind": "object",
+      "ref": "report",
+      "label": "Report",
+      "lifecycle": "draft",
+      "component": "37c23849-2c43-47fe-904e-71d45d7fadca"
+    },
+    {
+      "id": "object:session",
+      "kind": "object",
+      "ref": "session",
+      "label": "Session",
+      "lifecycle": "draft",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "object:ssh_key",
+      "kind": "object",
+      "ref": "ssh_key",
+      "label": "SSH key",
+      "lifecycle": "draft",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "object:ux_profile",
+      "kind": "object",
+      "ref": "ux_profile",
+      "label": "UX profile",
+      "lifecycle": "draft",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "object:vault_settings",
+      "kind": "object",
+      "ref": "vault_settings",
+      "label": "Vault settings",
+      "lifecycle": "draft",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "object:workspace",
+      "kind": "object",
+      "ref": "workspace",
+      "label": "Workspace",
+      "lifecycle": "draft",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "object:workspace_pane",
+      "kind": "object",
+      "ref": "workspace_pane",
+      "label": "Workspace pane",
+      "lifecycle": "draft",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    }
+  ],
+  "edges": [
+    {
+      "source": "object:cloud_backup",
+      "target": "feature:cloud.sync.manage",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:control_client",
+      "target": "feature:control.mcp.serve",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:design_token",
+      "target": "feature:design.tokens.provide",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:host_group",
+      "target": "feature:host.inventory.manage",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:local_backup",
+      "target": "feature:backup.local.manage",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:mosaic_layout",
+      "target": "feature:workspace.layout.edit",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:mosaic_layout",
+      "target": "feature:workspace.mosaic.manage",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:report",
+      "target": "feature:report.host.run",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:report",
+      "target": "feature:report.result.format",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:session",
+      "target": "feature:report.host.run",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:session",
+      "target": "feature:workspace.mosaic.manage",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:ssh_key",
+      "target": "feature:host.key.manage",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:ux_profile",
+      "target": "feature:settings.app.edit",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:vault_settings",
+      "target": "feature:vault.secrets.connect",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:workspace_pane",
+      "target": "feature:workspace.pane.maximize",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:workspace",
+      "target": "feature:control.mcp.serve",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "object:workspace",
+      "target": "feature:workspace.pane.maximize",
+      "kind": "read",
+      "label": ""
+    },
+    {
+      "source": "feature:app.bundle.export",
+      "target": "object:workspace",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:backup.local.manage",
+      "target": "object:local_backup",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:cloud.sync.manage",
+      "target": "object:cloud_backup",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:control.mcp.serve",
+      "target": "object:control_client",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:design.tokens.provide",
+      "target": "object:design_token",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:host.inventory.manage",
+      "target": "object:host_group",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:host.key.manage",
+      "target": "object:ssh_key",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:report.host.run",
+      "target": "object:report",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:report.result.format",
+      "target": "object:report",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:session.local.open",
+      "target": "object:session",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:session.rdp.open",
+      "target": "object:session",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:session.ssh.open",
+      "target": "object:session",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:session.vnc.open",
+      "target": "object:session",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:settings.app.edit",
+      "target": "object:ux_profile",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:vault.secrets.connect",
+      "target": "object:vault_settings",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:workspace.layout.edit",
+      "target": "object:mosaic_layout",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:workspace.mosaic.manage",
+      "target": "object:mosaic_layout",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:workspace.mosaic.manage",
+      "target": "object:workspace_pane",
+      "kind": "write",
+      "label": ""
+    },
+    {
+      "source": "feature:workspace.mosaic.manage",
+      "target": "object:workspace",
+      "kind": "write",
+      "label": ""
+    }
+  ],
+  "unlinked": [],
+  "notShown": 7
+}

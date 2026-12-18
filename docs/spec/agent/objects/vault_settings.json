@@ -1,0 +1,37 @@
+{
+  "kind": "business_object",
+  "component": "apps-desktop",
+  "object": {
+    "id": "vault_settings",
+    "name": "Vault settings",
+    "description": "HashiCorp Vault connection and auth settings for the secret backend",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "address",
+        "type": "string?"
+      },
+      {
+        "name": "authMethod",
+        "type": "enum<token|approle|oidc>"
+      },
+      {
+        "name": "enabled",
+        "type": "boolean"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "vault.secrets.connect",
+      "access": "write"
+    },
+    {
+      "id": "vault.secrets.connect",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

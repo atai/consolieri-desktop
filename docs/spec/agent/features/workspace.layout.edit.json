@@ -1,0 +1,111 @@
+{
+  "kind": "feature",
+  "component": "packages-core",
+  "feature": {
+    "id": "workspace.layout.edit",
+    "name": "Edit mosaic layouts",
+    "bounded_context": "workspace",
+    "entity": "layout",
+    "action": "edit",
+    "lifecycle": "draft",
+    "description": "Pure insert, split, remove and migrate operations on mosaic layout trees",
+    "source_file": "workspace/layout.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "mosaic_layout",
+        "access": "write"
+      },
+      {
+        "id": "mosaic_layout",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Panes can be inserted, split and removed while keeping a valid mosaic tree"
+      },
+      {
+        "id": "R2",
+        "text": "Older workspace layout JSON migrates to the current mosaic schema"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "layout unit tests cover insert, split and remove",
+        "verify": "pnpm --filter @consoleri/core test layout"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "migrate unit tests accept prior layout shapes",
+        "verify": "pnpm --filter @consoleri/core test migrate"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "packages-core",
+        "file": "workspace/layout.ts",
+        "role": "mosaic ops"
+      },
+      {
+        "component": "packages-core",
+        "file": "workspace/migrate.ts",
+        "role": "migration"
+      }
+    ],
+    "tickets": [
+      "CONSOLIERI-13"
+    ]
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Workspaces and profile portability"
+    }
+  ],
+  "objects": [
+    {
+      "id": "mosaic_layout",
+      "access": "write",
+      "name": "Mosaic layout",
+      "fields": [
+        {
+          "name": "root",
+          "type": "json",
+          "description": "MosaicNode tree (pane id, split or tabs)"
+        }
+      ]
+    },
+    {
+      "id": "mosaic_layout",
+      "access": "read",
+      "name": "Mosaic layout",
+      "fields": [
+        {
+          "name": "root",
+          "type": "json",
+          "description": "MosaicNode tree (pane id, split or tabs)"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "workspace.mosaic.manage"
+  ],
+  "workflows": [],
+  "issues": []
+}

@@ -1,0 +1,170 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "control.mcp.serve",
+    "name": "Serve control MCP",
+    "bounded_context": "control",
+    "entity": "mcp",
+    "action": "serve",
+    "lifecycle": "draft",
+    "emits": [
+      "control.mcp.reply"
+    ],
+    "consumes": [
+      "control.mcp.invoke"
+    ],
+    "description": "Optional local MCP server for listing and opening Consolieri windows with token auth",
+    "calls": [
+      "workspace.mosaic.manage"
+    ],
+    "source_file": "main/control/mcp.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "control_client",
+        "access": "write"
+      },
+      {
+        "id": "control_client",
+        "access": "read"
+      },
+      {
+        "id": "workspace",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "sre",
+      "ai_agent"
+    ],
+    "goals": [
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "When enabled, the control server exposes MCP tools to list and open windows"
+      },
+      {
+        "id": "R2",
+        "text": "Clients authenticate with a token; sensitive actions can require operator confirmation"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "Control recipes and auth unit tests pass",
+        "verify": "pnpm --filter @consoleri/desktop test recipes"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "Confirm and auth helpers enforce token and confirmation rules",
+        "verify": "pnpm --filter @consoleri/desktop test auth"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "main/control/mcp.ts",
+        "role": "MCP tools"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "main/control/server.ts",
+        "role": "HTTP server"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "renderer/src/components/settings/IntegrationsPanel.tsx",
+        "role": "UI"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G5",
+      "name": "Secure secrets and external automation"
+    }
+  ],
+  "objects": [
+    {
+      "id": "control_client",
+      "access": "write",
+      "name": "Control client",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "alwaysAllow",
+          "type": "boolean"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "control_client",
+      "access": "read",
+      "name": "Control client",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string?"
+        },
+        {
+          "name": "alwaysAllow",
+          "type": "boolean"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "access": "read",
+      "name": "Workspace",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "layoutJson",
+          "type": "text"
+        },
+        {
+          "name": "isLastActive",
+          "type": "boolean"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

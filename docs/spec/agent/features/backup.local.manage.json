@@ -1,0 +1,249 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "backup.local.manage",
+    "name": "Manage local backups",
+    "bounded_context": "backup",
+    "entity": "local",
+    "action": "manage",
+    "lifecycle": "draft",
+    "description": "Create, list, restore and delete on-disk backups of hosts and settings",
+    "calls": [
+      "host.inventory.manage"
+    ],
+    "source_file": "main/backup/BackupService.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "local_backup",
+        "access": "write"
+      },
+      {
+        "id": "local_backup",
+        "access": "read"
+      },
+      {
+        "id": "host",
+        "access": "read"
+      },
+      {
+        "id": "connection_profile",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Operators can create a local backup and restore it later from Settings"
+      },
+      {
+        "id": "R2",
+        "text": "Backup settings control schedule and destination folder without storing secrets in plaintext logs"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "Backup service paths are exercised by desktop tests or import/export coverage",
+        "verify": "pnpm --filter @consoleri/desktop test AppImportExportService"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "main/backup/BackupService.ts",
+        "role": "backup service"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "renderer/src/components/settings/BackupSettingsPanel.tsx",
+        "role": "UI"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Workspaces and profile portability"
+    }
+  ],
+  "objects": [
+    {
+      "id": "local_backup",
+      "access": "write",
+      "name": "Local backup",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "path",
+          "type": "string"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "local_backup",
+      "access": "read",
+      "name": "Local backup",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "path",
+          "type": "string"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "access": "read",
+      "name": "Host",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "hostname",
+          "type": "string"
+        },
+        {
+          "name": "port",
+          "type": "number"
+        },
+        {
+          "name": "osType",
+          "type": "enum<windows|linux|macos|unknown>"
+        },
+        {
+          "name": "kind",
+          "type": "enum<remote|local>"
+        },
+        {
+          "name": "tags",
+          "type": "string[]"
+        },
+        {
+          "name": "groupId",
+          "type": "string?"
+        },
+        {
+          "name": "notes",
+          "type": "text?"
+        },
+        {
+          "name": "defaultProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "uxProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "logVerbosity",
+          "type": "string"
+        },
+        {
+          "name": "relatedHostIds",
+          "type": "string[]"
+        },
+        {
+          "name": "gatewayHostId",
+          "type": "string?"
+        },
+        {
+          "name": "httpEndpoint",
+          "type": "string?"
+        },
+        {
+          "name": "homeDir",
+          "type": "string?"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "connection_profile",
+      "access": "read",
+      "name": "Connection profile",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "protocol",
+          "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+        },
+        {
+          "name": "shell",
+          "type": "string?"
+        },
+        {
+          "name": "username",
+          "type": "string?"
+        },
+        {
+          "name": "authMethod",
+          "type": "enum<password|key|none>"
+        },
+        {
+          "name": "credentialRef",
+          "type": "string?",
+          "description": "Opaque ref to a local or Vault secret; never the secret value"
+        },
+        {
+          "name": "jumpHostId",
+          "type": "string?"
+        },
+        {
+          "name": "extra",
+          "type": "json?"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "cloud.sync.manage"
+  ],
+  "workflows": [],
+  "issues": []
+}

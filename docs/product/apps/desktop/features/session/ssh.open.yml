@@ -1,0 +1,54 @@
+id: session.ssh.open
+name: Open SSH sessions
+bounded_context: session
+entity: ssh
+action: open
+owner: atai
+lifecycle: draft
+description: Opens and maintains SSH sessions with credentials resolved from local or Vault backends
+source_file: main/sessions/SshSession.ts
+tags: []
+emits:
+  - session.ssh.connect
+consumes:
+  - session.ssh.connected
+  - session.ssh.data
+apis: []
+objects:
+  - id: session
+    access: write
+  - id: host
+    access: read
+  - id: connection_profile
+    access: read
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: An SSH session opens for a host profile and streams data until closed or disconnected
+  - id: R2
+    text: Credentials are resolved through CredentialResolver without writing secrets into session snapshots
+acceptance:
+  - id: A1
+    covers: [R1]
+    text: SessionManager and SSH helper tests cover open and status transitions
+    verify: pnpm --filter @consoleri/desktop test SessionManager
+  - id: A2
+    covers: [R2]
+    text: CredentialResolver tests resolve auth without returning raw vault payloads in snapshots
+    verify: pnpm --filter @consoleri/desktop test CredentialResolver
+goals: [G1, G2]
+links_check: agent
+calls:
+  - host.profile.manage
+  - shell.availability.check
+code_refs:
+  - component: apps-desktop
+    file: main/sessions/SshSession.ts
+    role: SSH transport
+  - component: apps-desktop
+    file: main/sessions/SessionManager.ts
+    role: session manager
+  - component: apps-desktop
+    file: main/services/CredentialResolver.ts
+    role: credentials

@@ -1,0 +1,7 @@
+id: f1aa5962-6c9b-4de4-a78f-7f9b623fcf20
+slug: apps-desktop
+name: '@consoleri/desktop'
+path: apps/desktop
+dependsOn:
+  - 37c23849-2c43-47fe-904e-71d45d7fadca
+  - d5cf79b7-408f-4bc8-b775-22783579fc15

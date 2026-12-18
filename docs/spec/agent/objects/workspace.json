@@ -1,0 +1,49 @@
+{
+  "kind": "business_object",
+  "component": "apps-desktop",
+  "object": {
+    "id": "workspace",
+    "name": "Workspace",
+    "description": "Named mosaic of panes with session snapshots saved for relaunch",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "layoutJson",
+        "type": "text"
+      },
+      {
+        "name": "isLastActive",
+        "type": "boolean"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "app.bundle.export",
+      "access": "write"
+    },
+    {
+      "id": "control.mcp.serve",
+      "access": "read"
+    },
+    {
+      "id": "workspace.mosaic.manage",
+      "access": "write"
+    },
+    {
+      "id": "workspace.pane.maximize",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

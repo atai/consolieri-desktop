@@ -1,0 +1,94 @@
+{
+  "kind": "business_object",
+  "component": "packages-core",
+  "object": {
+    "id": "connection_profile",
+    "name": "Connection profile",
+    "description": "How Consolieri reaches a host (protocol, auth, jump host, shell)",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "protocol",
+        "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+      },
+      {
+        "name": "shell",
+        "type": "string?"
+      },
+      {
+        "name": "username",
+        "type": "string?"
+      },
+      {
+        "name": "authMethod",
+        "type": "enum<password|key|none>"
+      },
+      {
+        "name": "credentialRef",
+        "type": "string?",
+        "description": "Opaque ref to a local or Vault secret; never the secret value"
+      },
+      {
+        "name": "jumpHostId",
+        "type": "string?"
+      },
+      {
+        "name": "extra",
+        "type": "json?"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "app.bundle.export",
+      "access": "write"
+    },
+    {
+      "id": "backup.local.manage",
+      "access": "read"
+    },
+    {
+      "id": "cloud.sync.manage",
+      "access": "write"
+    },
+    {
+      "id": "host.model.normalize",
+      "access": "write"
+    },
+    {
+      "id": "host.profile.manage",
+      "access": "write"
+    },
+    {
+      "id": "key.credential.ref",
+      "access": "read"
+    },
+    {
+      "id": "session.rdp.open",
+      "access": "read"
+    },
+    {
+      "id": "session.ssh.open",
+      "access": "read"
+    },
+    {
+      "id": "session.vnc.open",
+      "access": "read"
+    },
+    {
+      "id": "vault.secrets.connect",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

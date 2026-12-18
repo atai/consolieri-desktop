@@ -1,0 +1,134 @@
+{
+  "kind": "feature",
+  "component": "packages-core",
+  "feature": {
+    "id": "report.result.format",
+    "name": "Format report results",
+    "bounded_context": "report",
+    "entity": "result",
+    "action": "format",
+    "lifecycle": "draft",
+    "description": "Normalizes and formats connectivity, inventory and custom-test report results for HTML and text",
+    "source_file": "reports/format.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "report",
+        "access": "write"
+      },
+      {
+        "id": "report",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G1"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Report results normalize into stable shapes and render as HTML or text without losing host status"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "report format and normalize unit tests pass",
+        "verify": "pnpm --filter @consoleri/core test format"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "packages-core",
+        "file": "reports/format.ts",
+        "role": "formatting"
+      },
+      {
+        "component": "packages-core",
+        "file": "reports/normalize.ts",
+        "role": "normalization"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Reliable multi-session console management"
+    }
+  ],
+  "objects": [
+    {
+      "id": "report",
+      "access": "write",
+      "name": "Report",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "type": "enum<connectivity_test|inventory|custom_test>"
+        },
+        {
+          "name": "config",
+          "type": "json"
+        },
+        {
+          "name": "result",
+          "type": "json?"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime?"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "access": "read",
+      "name": "Report",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "type": "enum<connectivity_test|inventory|custom_test>"
+        },
+        {
+          "name": "config",
+          "type": "json"
+        },
+        {
+          "name": "result",
+          "type": "json?"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime?"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "report.host.run"
+  ],
+  "workflows": [],
+  "issues": []
+}

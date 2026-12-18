@@ -1,0 +1,287 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "report.host.run",
+    "name": "Run host reports",
+    "bounded_context": "report",
+    "entity": "host",
+    "action": "run",
+    "lifecycle": "draft",
+    "description": "Create and run connectivity, inventory and custom-test reports against selected hosts",
+    "calls": [
+      "report.result.format",
+      "session.ssh.open",
+      "host.inventory.manage"
+    ],
+    "source_file": "main/reports/ReportRunner.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "report",
+        "access": "write"
+      },
+      {
+        "id": "report",
+        "access": "read"
+      },
+      {
+        "id": "host",
+        "access": "read"
+      },
+      {
+        "id": "session",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G1"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Operators can define and run connectivity, inventory and custom-test reports"
+      },
+      {
+        "id": "R2",
+        "text": "Report progress updates the UI and results can be opened in a report window"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "Report-related desktop tests pass",
+        "verify": "pnpm --filter @consoleri/desktop test reports"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "Report window registry tests pass",
+        "verify": "pnpm --filter @consoleri/desktop test ReportWindowRegistry"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "main/reports/ReportRunner.ts",
+        "role": "runner"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "renderer/src/components/reports/ReportsManager.tsx",
+        "role": "UI"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Reliable multi-session console management"
+    }
+  ],
+  "objects": [
+    {
+      "id": "report",
+      "access": "write",
+      "name": "Report",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "type": "enum<connectivity_test|inventory|custom_test>"
+        },
+        {
+          "name": "config",
+          "type": "json"
+        },
+        {
+          "name": "result",
+          "type": "json?"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime?"
+        }
+      ]
+    },
+    {
+      "id": "report",
+      "access": "read",
+      "name": "Report",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "type",
+          "type": "enum<connectivity_test|inventory|custom_test>"
+        },
+        {
+          "name": "config",
+          "type": "json"
+        },
+        {
+          "name": "result",
+          "type": "json?"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime?"
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "access": "read",
+      "name": "Host",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "hostname",
+          "type": "string"
+        },
+        {
+          "name": "port",
+          "type": "number"
+        },
+        {
+          "name": "osType",
+          "type": "enum<windows|linux|macos|unknown>"
+        },
+        {
+          "name": "kind",
+          "type": "enum<remote|local>"
+        },
+        {
+          "name": "tags",
+          "type": "string[]"
+        },
+        {
+          "name": "groupId",
+          "type": "string?"
+        },
+        {
+          "name": "notes",
+          "type": "text?"
+        },
+        {
+          "name": "defaultProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "uxProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "logVerbosity",
+          "type": "string"
+        },
+        {
+          "name": "relatedHostIds",
+          "type": "string[]"
+        },
+        {
+          "name": "gatewayHostId",
+          "type": "string?"
+        },
+        {
+          "name": "httpEndpoint",
+          "type": "string?"
+        },
+        {
+          "name": "homeDir",
+          "type": "string?"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "session",
+      "access": "read",
+      "name": "Session",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "protocol",
+          "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "hostId",
+          "type": "string?"
+        },
+        {
+          "name": "profileId",
+          "type": "string?"
+        },
+        {
+          "name": "proxyUrl",
+          "type": "string?"
+        },
+        {
+          "name": "rdpDestination",
+          "type": "string?"
+        },
+        {
+          "name": "error",
+          "type": "string?"
+        },
+        {
+          "name": "cwd",
+          "type": "string?"
+        },
+        {
+          "name": "scrollbackSerialized",
+          "type": "string?"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

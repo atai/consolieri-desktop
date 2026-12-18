@@ -1,0 +1,141 @@
+{
+  "kind": "business_object",
+  "component": "packages-core",
+  "object": {
+    "id": "host",
+    "name": "Host",
+    "description": "Inventory entry for a remote or local machine operators connect to",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "hostname",
+        "type": "string"
+      },
+      {
+        "name": "port",
+        "type": "number"
+      },
+      {
+        "name": "osType",
+        "type": "enum<windows|linux|macos|unknown>"
+      },
+      {
+        "name": "kind",
+        "type": "enum<remote|local>"
+      },
+      {
+        "name": "tags",
+        "type": "string[]"
+      },
+      {
+        "name": "groupId",
+        "type": "string?"
+      },
+      {
+        "name": "notes",
+        "type": "text?"
+      },
+      {
+        "name": "defaultProfileId",
+        "type": "string?"
+      },
+      {
+        "name": "uxProfileId",
+        "type": "string?"
+      },
+      {
+        "name": "logVerbosity",
+        "type": "string"
+      },
+      {
+        "name": "relatedHostIds",
+        "type": "string[]"
+      },
+      {
+        "name": "gatewayHostId",
+        "type": "string?"
+      },
+      {
+        "name": "httpEndpoint",
+        "type": "string?"
+      },
+      {
+        "name": "homeDir",
+        "type": "string?"
+      },
+      {
+        "name": "createdAt",
+        "type": "datetime"
+      },
+      {
+        "name": "updatedAt",
+        "type": "datetime"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "app.bundle.export",
+      "access": "write"
+    },
+    {
+      "id": "backup.local.manage",
+      "access": "read"
+    },
+    {
+      "id": "cloud.sync.manage",
+      "access": "write"
+    },
+    {
+      "id": "host.inventory.manage",
+      "access": "write"
+    },
+    {
+      "id": "host.key.manage",
+      "access": "read"
+    },
+    {
+      "id": "host.model.normalize",
+      "access": "write"
+    },
+    {
+      "id": "host.profile.manage",
+      "access": "read"
+    },
+    {
+      "id": "map.graph.build",
+      "access": "read"
+    },
+    {
+      "id": "map.network.show",
+      "access": "read"
+    },
+    {
+      "id": "report.host.run",
+      "access": "read"
+    },
+    {
+      "id": "session.rdp.open",
+      "access": "read"
+    },
+    {
+      "id": "session.ssh.open",
+      "access": "read"
+    },
+    {
+      "id": "session.vnc.open",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

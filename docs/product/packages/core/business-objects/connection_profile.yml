@@ -1,0 +1,27 @@
+id: connection_profile
+name: Connection profile
+owner: atai
+lifecycle: draft
+description: How Consolieri reaches a host (protocol, auth, jump host, shell)
+active: true
+fields:
+  - name: id
+    type: string
+  - name: name
+    type: string
+  - name: protocol
+    type: enum<ssh|local_pty|rdp|vnc|wsl>
+  - name: shell
+    type: string?
+  - name: username
+    type: string?
+  - name: authMethod
+    type: enum<password|key|none>
+  - name: credentialRef
+    type: string?
+    description: Opaque ref to a local or Vault secret; never the secret value
+  - name: jumpHostId
+    type: string?
+  - name: extra
+    type: json?
+tables: []

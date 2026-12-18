@@ -1,0 +1,16 @@
+id: ssh_key
+name: SSH key
+owner: atai
+lifecycle: draft
+description: Managed SSH public/private key material and deploy targets
+active: true
+fields:
+  - name: id
+    type: string
+  - name: name
+    type: string
+  - name: publicKey
+    type: text
+  - name: source
+    type: string
+tables: []

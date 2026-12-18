@@ -1,0 +1,223 @@
+{
+  "kind": "diagram",
+  "mode": "events",
+  "nodes": [
+    {
+      "id": "feature:cloud.sync.manage",
+      "kind": "feature",
+      "ref": "cloud.sync.manage",
+      "label": "Sync with Consolieri Cloud",
+      "lifecycle": "draft",
+      "bounded_context": "cloud",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:control.mcp.serve",
+      "kind": "feature",
+      "ref": "control.mcp.serve",
+      "label": "Serve control MCP",
+      "lifecycle": "draft",
+      "bounded_context": "control",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:session.local.open",
+      "kind": "feature",
+      "ref": "session.local.open",
+      "label": "Open local and WSL shells",
+      "lifecycle": "draft",
+      "bounded_context": "session",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:session.rdp.open",
+      "kind": "feature",
+      "ref": "session.rdp.open",
+      "label": "Open RDP sessions",
+      "lifecycle": "draft",
+      "bounded_context": "session",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:session.ssh.open",
+      "kind": "feature",
+      "ref": "session.ssh.open",
+      "label": "Open SSH sessions",
+      "lifecycle": "draft",
+      "bounded_context": "session",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:session.vnc.open",
+      "kind": "feature",
+      "ref": "session.vnc.open",
+      "label": "Open VNC sessions",
+      "lifecycle": "draft",
+      "bounded_context": "session",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "feature:vault.secrets.connect",
+      "kind": "feature",
+      "ref": "vault.secrets.connect",
+      "label": "Connect HashiCorp Vault",
+      "lifecycle": "draft",
+      "bounded_context": "vault",
+      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
+    },
+    {
+      "id": "system:consolieri_cloud",
+      "kind": "system",
+      "ref": "consolieri_cloud",
+      "label": "Consolieri Cloud API"
+    },
+    {
+      "id": "system:hashicorp_vault",
+      "kind": "system",
+      "ref": "hashicorp_vault",
+      "label": "HashiCorp Vault"
+    },
+    {
+      "id": "system:local_shell",
+      "kind": "system",
+      "ref": "local_shell",
+      "label": "Local shell"
+    },
+    {
+      "id": "system:mcp_client",
+      "kind": "system",
+      "ref": "mcp_client",
+      "label": "MCP client"
+    },
+    {
+      "id": "system:rdp_host",
+      "kind": "system",
+      "ref": "rdp_host",
+      "label": "RDP host"
+    },
+    {
+      "id": "system:ssh_remote",
+      "kind": "system",
+      "ref": "ssh_remote",
+      "label": "SSH remote host"
+    },
+    {
+      "id": "system:vnc_server",
+      "kind": "system",
+      "ref": "vnc_server",
+      "label": "VNC server"
+    },
+    {
+      "id": "system:wsl",
+      "kind": "system",
+      "ref": "wsl",
+      "label": "Windows Subsystem for Linux"
+    }
+  ],
+  "edges": [
+    {
+      "source": "feature:cloud.sync.manage",
+      "target": "system:consolieri_cloud",
+      "kind": "event",
+      "label": "cloud.sync.push"
+    },
+    {
+      "source": "feature:control.mcp.serve",
+      "target": "system:mcp_client",
+      "kind": "event",
+      "label": "control.mcp.reply"
+    },
+    {
+      "source": "feature:session.local.open",
+      "target": "system:local_shell",
+      "kind": "event",
+      "label": "session.local.start"
+    },
+    {
+      "source": "feature:session.local.open",
+      "target": "system:wsl",
+      "kind": "event",
+      "label": "session.wsl.start"
+    },
+    {
+      "source": "feature:session.rdp.open",
+      "target": "system:rdp_host",
+      "kind": "event",
+      "label": "session.rdp.connect"
+    },
+    {
+      "source": "feature:session.ssh.open",
+      "target": "system:ssh_remote",
+      "kind": "event",
+      "label": "session.ssh.connect"
+    },
+    {
+      "source": "feature:session.vnc.open",
+      "target": "system:vnc_server",
+      "kind": "event",
+      "label": "session.vnc.connect"
+    },
+    {
+      "source": "feature:vault.secrets.connect",
+      "target": "system:hashicorp_vault",
+      "kind": "event",
+      "label": "vault.secret.request"
+    },
+    {
+      "source": "system:consolieri_cloud",
+      "target": "feature:cloud.sync.manage",
+      "kind": "event",
+      "label": "cloud.sync.pulled"
+    },
+    {
+      "source": "system:hashicorp_vault",
+      "target": "feature:vault.secrets.connect",
+      "kind": "event",
+      "label": "vault.secret.returned"
+    },
+    {
+      "source": "system:local_shell",
+      "target": "feature:session.local.open",
+      "kind": "event",
+      "label": "session.local.started"
+    },
+    {
+      "source": "system:mcp_client",
+      "target": "feature:control.mcp.serve",
+      "kind": "event",
+      "label": "control.mcp.invoke"
+    },
+    {
+      "source": "system:rdp_host",
+      "target": "feature:session.rdp.open",
+      "kind": "event",
+      "label": "session.rdp.ready"
+    },
+    {
+      "source": "system:ssh_remote",
+      "target": "feature:session.ssh.open",
+      "kind": "event",
+      "label": "session.ssh.connected"
+    },
+    {
+      "source": "system:ssh_remote",
+      "target": "feature:session.ssh.open",
+      "kind": "event",
+      "label": "session.ssh.data"
+    },
+    {
+      "source": "system:vnc_server",
+      "target": "feature:session.vnc.open",
+      "kind": "event",
+      "label": "session.vnc.ready"
+    },
+    {
+      "source": "system:wsl",
+      "target": "feature:session.local.open",
+      "kind": "event",
+      "label": "session.wsl.started"
+    }
+  ],
+  "unlinked": [],
+  "notShown": 18
+}

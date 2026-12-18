@@ -1,0 +1,46 @@
+id: settings.app.edit
+name: Edit app settings and UX profiles
+bounded_context: settings
+entity: app
+action: edit
+owner: atai
+lifecycle: draft
+description: Preferences, hotkeys, appearance UX profiles and session open mode
+source_file: main/preferences/AppPreferencesRepository.ts
+tags: []
+emits: []
+consumes: []
+apis: []
+objects:
+  - id: ux_profile
+    access: write
+  - id: ux_profile
+    access: read
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: Operators can change app settings including keybindings and session open mode
+  - id: R2
+    text: UX profiles for terminal and chrome can be created and linked to hosts
+acceptance:
+  - id: A1
+    covers: [R1]
+    text: AppPreferencesRepository tests pass
+    verify: pnpm --filter @consoleri/desktop test AppPreferencesRepository
+  - id: A2
+    covers: [R2]
+    text: Hotkey match defaults include toggleMaximizePane
+    verify: pnpm --filter @consoleri/core test match
+goals: [G2, G4]
+links_check: agent
+calls:
+  - design.tokens.provide
+  - app.update.install
+code_refs:
+  - component: apps-desktop
+    file: main/preferences/AppPreferencesRepository.ts
+    role: preferences
+  - component: apps-desktop
+    file: main/ux/UxProfileRepository.ts
+    role: UX profiles

@@ -1,0 +1,16 @@
+id: ux_profile
+name: UX profile
+owner: atai
+lifecycle: draft
+description: Terminal and chrome appearance profile linkable to hosts
+active: true
+fields:
+  - name: id
+    type: string
+  - name: name
+    type: string
+  - name: terminal
+    type: json
+  - name: chrome
+    type: json
+tables: []

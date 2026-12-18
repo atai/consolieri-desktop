@@ -1,0 +1,85 @@
+{
+  "kind": "business_object",
+  "component": "apps-desktop",
+  "object": {
+    "id": "session",
+    "name": "Session",
+    "description": "Live or snapshotted console (SSH, local, WSL, VNC or RDP)",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "protocol",
+        "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+      },
+      {
+        "name": "title",
+        "type": "string"
+      },
+      {
+        "name": "status",
+        "type": "string"
+      },
+      {
+        "name": "hostId",
+        "type": "string?"
+      },
+      {
+        "name": "profileId",
+        "type": "string?"
+      },
+      {
+        "name": "proxyUrl",
+        "type": "string?"
+      },
+      {
+        "name": "rdpDestination",
+        "type": "string?"
+      },
+      {
+        "name": "error",
+        "type": "string?"
+      },
+      {
+        "name": "cwd",
+        "type": "string?"
+      },
+      {
+        "name": "scrollbackSerialized",
+        "type": "string?"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "report.host.run",
+      "access": "read"
+    },
+    {
+      "id": "session.local.open",
+      "access": "write"
+    },
+    {
+      "id": "session.rdp.open",
+      "access": "write"
+    },
+    {
+      "id": "session.ssh.open",
+      "access": "write"
+    },
+    {
+      "id": "session.vnc.open",
+      "access": "write"
+    },
+    {
+      "id": "workspace.mosaic.manage",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

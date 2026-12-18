@@ -1,0 +1,41 @@
+{
+  "kind": "business_object",
+  "component": "apps-desktop",
+  "object": {
+    "id": "control_client",
+    "name": "Control client",
+    "description": "Registered MCP control client with token metadata and allow rules",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "type": "string?"
+      },
+      {
+        "name": "alwaysAllow",
+        "type": "boolean"
+      },
+      {
+        "name": "createdAt",
+        "type": "datetime"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "control.mcp.serve",
+      "access": "write"
+    },
+    {
+      "id": "control.mcp.serve",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

@@ -84,6 +84,19 @@ cd docs && make html
 
 Then open `docs/build/html/index.html`. Agent and contributor notes: `[docs/source/agent.rst](docs/source/agent.rst)`. Release and CI signing secrets: `[docs/source/release.rst](docs/source/release.rst)`, `[docs/source/ci-secrets.rst](docs/source/ci-secrets.rst)`.
 
+## Product Creator catalog
+
+Product goals and requirements live in the [Product Creator](https://github.com/atai/product-creator) YAML catalog (`product-creator.yml`, `docs/product/`). Generated specs are under `docs/spec/` — do not edit them by hand.
+
+```bash
+# Validate the catalog (warnings included)
+npx --yes @atai-ecooz/product-creator@0.11 lint . --warnings
+
+# Regenerate the spec after catalog changes, then verify it is current
+npx --yes @atai-ecooz/product-creator@0.11 spec .
+npx --yes @atai-ecooz/product-creator@0.11 spec --check .
+```
+
 ## Release
 
 See [Release process](docs/source/release.rst). Short version:

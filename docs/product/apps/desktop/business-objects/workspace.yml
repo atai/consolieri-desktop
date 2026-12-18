@@ -1,0 +1,16 @@
+id: workspace
+name: Workspace
+owner: atai
+lifecycle: draft
+description: Named mosaic of panes with session snapshots saved for relaunch
+active: true
+fields:
+  - name: id
+    type: string
+  - name: name
+    type: string
+  - name: layoutJson
+    type: text
+  - name: isLastActive
+    type: boolean
+tables: []

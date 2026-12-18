@@ -1,0 +1,44 @@
+id: host
+name: Host
+owner: atai
+lifecycle: draft
+description: Inventory entry for a remote or local machine operators connect to
+active: true
+fields:
+  - name: id
+    type: string
+  - name: name
+    type: string
+  - name: hostname
+    type: string
+  - name: port
+    type: number
+  - name: osType
+    type: enum<windows|linux|macos|unknown>
+  - name: kind
+    type: enum<remote|local>
+  - name: tags
+    type: string[]
+  - name: groupId
+    type: string?
+  - name: notes
+    type: text?
+  - name: defaultProfileId
+    type: string?
+  - name: uxProfileId
+    type: string?
+  - name: logVerbosity
+    type: string
+  - name: relatedHostIds
+    type: string[]
+  - name: gatewayHostId
+    type: string?
+  - name: httpEndpoint
+    type: string?
+  - name: homeDir
+    type: string?
+  - name: createdAt
+    type: datetime
+  - name: updatedAt
+    type: datetime
+tables: []

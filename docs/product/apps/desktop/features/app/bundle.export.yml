@@ -1,0 +1,45 @@
+id: app.bundle.export
+name: Export and import app bundles
+bounded_context: app
+entity: bundle
+action: export
+owner: atai
+lifecycle: draft
+description: Portable import/export of hosts, profiles, workspaces and related settings
+source_file: main/settings/AppImportExportService.ts
+tags: []
+emits: []
+consumes: []
+apis: []
+objects:
+  - id: host
+    access: write
+  - id: connection_profile
+    access: write
+  - id: workspace
+    access: write
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: Operators can export and import an app bundle to move inventory between machines
+  - id: R2
+    text: Secret values are not written into export documents; credential refs remain refs
+acceptance:
+  - id: A1
+    covers: [R1, R2]
+    text: AppImportExportService tests cover export/import round-trips
+    verify: pnpm --filter @consoleri/desktop test AppImportExportService
+goals: [G4, G5]
+links_check: agent
+calls:
+  - host.inventory.manage
+  - host.profile.manage
+  - workspace.mosaic.manage
+code_refs:
+  - component: apps-desktop
+    file: main/settings/AppImportExportService.ts
+    role: import/export
+  - component: packages-core
+    file: appBundle/export.ts
+    role: bundle format

@@ -1,0 +1,139 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "settings.app.edit",
+    "name": "Edit app settings and UX profiles",
+    "bounded_context": "settings",
+    "entity": "app",
+    "action": "edit",
+    "lifecycle": "draft",
+    "description": "Preferences, hotkeys, appearance UX profiles and session open mode",
+    "calls": [
+      "design.tokens.provide",
+      "app.update.install"
+    ],
+    "source_file": "main/preferences/AppPreferencesRepository.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "ux_profile",
+        "access": "write"
+      },
+      {
+        "id": "ux_profile",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G2",
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Operators can change app settings including keybindings and session open mode"
+      },
+      {
+        "id": "R2",
+        "text": "UX profiles for terminal and chrome can be created and linked to hosts"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "AppPreferencesRepository tests pass",
+        "verify": "pnpm --filter @consoleri/desktop test AppPreferencesRepository"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "Hotkey match defaults include toggleMaximizePane",
+        "verify": "pnpm --filter @consoleri/core test match"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "main/preferences/AppPreferencesRepository.ts",
+        "role": "preferences"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "main/ux/UxProfileRepository.ts",
+        "role": "UX profiles"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G2",
+      "name": "Responsive terminal and command execution"
+    },
+    {
+      "id": "G4",
+      "name": "Workspaces and profile portability"
+    }
+  ],
+  "objects": [
+    {
+      "id": "ux_profile",
+      "access": "write",
+      "name": "UX profile",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "terminal",
+          "type": "json"
+        },
+        {
+          "name": "chrome",
+          "type": "json"
+        }
+      ]
+    },
+    {
+      "id": "ux_profile",
+      "access": "read",
+      "name": "UX profile",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "terminal",
+          "type": "json"
+        },
+        {
+          "name": "chrome",
+          "type": "json"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "workspace.pane.maximize"
+  ],
+  "workflows": [],
+  "issues": []
+}

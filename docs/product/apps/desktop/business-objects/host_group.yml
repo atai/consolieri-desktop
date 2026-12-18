@@ -1,0 +1,12 @@
+id: host_group
+name: Host group
+owner: atai
+lifecycle: draft
+description: Named group used to organize hosts in the browser
+active: true
+fields:
+  - name: id
+    type: string
+  - name: name
+    type: string
+tables: []

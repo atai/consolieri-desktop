@@ -1,0 +1,41 @@
+{
+  "kind": "business_object",
+  "component": "apps-desktop",
+  "object": {
+    "id": "ssh_key",
+    "name": "SSH key",
+    "description": "Managed SSH public/private key material and deploy targets",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "publicKey",
+        "type": "text"
+      },
+      {
+        "name": "source",
+        "type": "string"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "host.key.manage",
+      "access": "write"
+    },
+    {
+      "id": "host.key.manage",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

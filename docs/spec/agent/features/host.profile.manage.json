@@ -1,0 +1,214 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "host.profile.manage",
+    "name": "Manage connection profiles",
+    "bounded_context": "host",
+    "entity": "profile",
+    "action": "manage",
+    "lifecycle": "draft",
+    "description": "CRUD for connection profiles linked to hosts, including auth method and credential refs",
+    "calls": [
+      "host.model.normalize",
+      "key.credential.ref"
+    ],
+    "source_file": "main/hosts/ProfileRepository.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "connection_profile",
+        "access": "write"
+      },
+      {
+        "id": "host",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G1",
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Operators can create, update, delete, link and unlink connection profiles on hosts"
+      },
+      {
+        "id": "R2",
+        "text": "Profiles store protocol, username, auth method and credentialRef without storing the secret value"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "Profile persistence and link tests pass",
+        "verify": "pnpm --filter @consoleri/desktop test HostRepository"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "main/hosts/ProfileRepository.ts",
+        "role": "persistence"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "renderer/src/components/profiles/ProfileManager.tsx",
+        "role": "UI"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Reliable multi-session console management"
+    },
+    {
+      "id": "G5",
+      "name": "Secure secrets and external automation"
+    }
+  ],
+  "objects": [
+    {
+      "id": "connection_profile",
+      "access": "write",
+      "name": "Connection profile",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "protocol",
+          "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+        },
+        {
+          "name": "shell",
+          "type": "string?"
+        },
+        {
+          "name": "username",
+          "type": "string?"
+        },
+        {
+          "name": "authMethod",
+          "type": "enum<password|key|none>"
+        },
+        {
+          "name": "credentialRef",
+          "type": "string?",
+          "description": "Opaque ref to a local or Vault secret; never the secret value"
+        },
+        {
+          "name": "jumpHostId",
+          "type": "string?"
+        },
+        {
+          "name": "extra",
+          "type": "json?"
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "access": "read",
+      "name": "Host",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "hostname",
+          "type": "string"
+        },
+        {
+          "name": "port",
+          "type": "number"
+        },
+        {
+          "name": "osType",
+          "type": "enum<windows|linux|macos|unknown>"
+        },
+        {
+          "name": "kind",
+          "type": "enum<remote|local>"
+        },
+        {
+          "name": "tags",
+          "type": "string[]"
+        },
+        {
+          "name": "groupId",
+          "type": "string?"
+        },
+        {
+          "name": "notes",
+          "type": "text?"
+        },
+        {
+          "name": "defaultProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "uxProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "logVerbosity",
+          "type": "string"
+        },
+        {
+          "name": "relatedHostIds",
+          "type": "string[]"
+        },
+        {
+          "name": "gatewayHostId",
+          "type": "string?"
+        },
+        {
+          "name": "httpEndpoint",
+          "type": "string?"
+        },
+        {
+          "name": "homeDir",
+          "type": "string?"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "app.bundle.export",
+    "cloud.sync.manage",
+    "session.rdp.open",
+    "session.ssh.open",
+    "session.vnc.open",
+    "vault.secrets.connect"
+  ],
+  "workflows": [],
+  "issues": []
+}

@@ -1,0 +1,14 @@
+id: local_backup
+name: Local backup
+owner: atai
+lifecycle: draft
+description: On-disk backup archive of hosts, profiles and related settings
+active: true
+fields:
+  - name: id
+    type: string
+  - name: path
+    type: string
+  - name: createdAt
+    type: datetime
+tables: []

@@ -1,0 +1,45 @@
+id: workspace.layout.edit
+name: Edit mosaic layouts
+bounded_context: workspace
+entity: layout
+action: edit
+owner: atai
+lifecycle: draft
+description: Pure insert, split, remove and migrate operations on mosaic layout trees
+source_file: workspace/layout.ts
+tags: []
+emits: []
+consumes: []
+apis: []
+objects:
+  - id: mosaic_layout
+    access: write
+  - id: mosaic_layout
+    access: read
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: Panes can be inserted, split and removed while keeping a valid mosaic tree
+  - id: R2
+    text: Older workspace layout JSON migrates to the current mosaic schema
+acceptance:
+  - id: A1
+    covers: [R1]
+    text: layout unit tests cover insert, split and remove
+    verify: pnpm --filter @consoleri/core test layout
+  - id: A2
+    covers: [R2]
+    text: migrate unit tests accept prior layout shapes
+    verify: pnpm --filter @consoleri/core test migrate
+goals: [G4]
+tickets: [CONSOLIERI-13]
+links_check: agent
+calls: []
+code_refs:
+  - component: packages-core
+    file: workspace/layout.ts
+    role: mosaic ops
+  - component: packages-core
+    file: workspace/migrate.ts
+    role: migration
