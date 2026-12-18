@@ -281,7 +281,7 @@
     "objects": 15,
     "workflows": 0,
     "streams": 0,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -463,10 +463,10 @@
       "kind": "feature",
       "id": "session.rdp.open",
       "name": "Open RDP sessions",
-      "lifecycle": "approved",
+      "lifecycle": "implemented",
       "component": "apps-desktop",
       "file": "features/session.rdp.open.json",
-      "bytes": 3312,
+      "bytes": 9678,
       "issues": 0
     },
     {
@@ -700,23 +700,13 @@
       "issues": 0
     },
     {
-      "kind": "change",
-      "id": "CONSOLIERI-20",
-      "name": "Full RDP graphical session and shared session routing fix (GH #14)",
-      "lifecycle": "approved",
-      "component": "apps-desktop",
-      "file": "changes/CONSOLIERI-20.json",
-      "bytes": 14570,
-      "issues": 0
-    },
-    {
       "kind": "diagram",
       "id": "events",
       "name": "events",
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 4191,
+      "bytes": 4194,
       "issues": 0
     },
     {
@@ -726,7 +716,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 9804,
+      "bytes": 9807,
       "issues": 0
     }
   ],
