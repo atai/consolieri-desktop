@@ -468,3 +468,145 @@ describe('VNC invalid target surfaced by SessionManager', () => {
     expect(manager.list().find((s) => s.id === info.id)?.error).toMatch(/port out of range/i)
   })
 })
+
+// ── GitHub #14: host-list open resolves protocol + proxy fields ───────────────
+describe('host-list open resolves graphical session fields (GitHub #14)', () => {
+  it('lists RDP protocol, proxyUrl and rdpDestination after connect when request.protocol is omitted', async () => {
+    const win = makeFakeWindow()
+    manager.setWindow(win as unknown as Electron.BrowserWindow)
+
+    mockCreateTransport.mockResolvedValue(
+      makeTransportResult({
+        protocol: 'rdp',
+        title: 'win (rdp)',
+        proxyUrl: 'ws://127.0.0.1:3390',
+        rdpDestination: '192.168.50.208:3389'
+      })
+    )
+
+    const info = manager.open({ hostId: 'h-rdp', profileId: 'p-rdp', title: 'win' })
+    expect(info.protocol).toBe('local_pty')
+    expect(info.proxyUrl).toBeUndefined()
+
+    await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'connected')
+    const listed = manager.list().find((s) => s.id === info.id)
+    expect(listed?.protocol).toBe('rdp')
+    expect(listed?.proxyUrl).toBe('ws://127.0.0.1:3390')
+    expect(listed?.rdpDestination).toBe('192.168.50.208:3389')
+
+    expect(win.webContents.send).toHaveBeenCalledWith(
+      IPC_CHANNELS.sessionStatus,
+      expect.objectContaining({
+        id: info.id,
+        status: 'connected',
+        protocol: 'rdp',
+        proxyUrl: 'ws://127.0.0.1:3390',
+        rdpDestination: '192.168.50.208:3389'
+      })
+    )
+  })
+
+  it('lists VNC protocol and proxyUrl after connect when request.protocol is omitted', async () => {
+    const win = makeFakeWindow()
+    manager.setWindow(win as unknown as Electron.BrowserWindow)
+
+    mockCreateTransport.mockResolvedValue(
+      makeTransportResult({
+        protocol: 'vnc',
+        title: 'vnc-host (vnc)',
+        proxyUrl: 'ws://127.0.0.1:5901'
+      })
+    )
+
+    const info = manager.open({ hostId: 'h-vnc', profileId: 'p-vnc', title: 'vnc-host' })
+    expect(info.protocol).toBe('local_pty')
+
+    await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'connected')
+    const listed = manager.list().find((s) => s.id === info.id)
+    expect(listed?.protocol).toBe('vnc')
+    expect(listed?.proxyUrl).toBe('ws://127.0.0.1:5901')
+
+    expect(win.webContents.send).toHaveBeenCalledWith(
+      IPC_CHANNELS.sessionStatus,
+      expect.objectContaining({
+        id: info.id,
+        status: 'connected',
+        protocol: 'vnc',
+        proxyUrl: 'ws://127.0.0.1:5901'
+      })
+    )
+  })
+})
+
+// ── RDP credentials (domain + password safety) ────────────────────────────────
+describe('getCredentialsForRdp', () => {
+  it('returns extra.rdpDomain when set', async () => {
+    vi.mocked(profileRepository.getProfile).mockReturnValue({
+      id: 'p-rdp',
+      name: 'RDP',
+      protocol: 'rdp',
+      shell: null,
+      username: 'admin',
+      authMethod: 'password',
+      credentialRef: 'profile:p-rdp:password',
+      jumpHostId: null,
+      extra: { rdpPort: 3389, rdpDomain: 'CORP' }
+    } as never)
+    vi.mocked(credentialResolver.resolvePassword).mockResolvedValue('s3cret-pw')
+
+    const creds = await manager.getCredentialsForRdp('p-rdp')
+    expect(creds).toEqual({ username: 'admin', password: 's3cret-pw', domain: 'CORP' })
+  })
+
+  it('omits domain when extra.rdpDomain is absent', async () => {
+    vi.mocked(profileRepository.getProfile).mockReturnValue({
+      id: 'p-rdp',
+      name: 'RDP',
+      protocol: 'rdp',
+      shell: null,
+      username: 'admin',
+      authMethod: 'password',
+      credentialRef: 'profile:p-rdp:password',
+      jumpHostId: null,
+      extra: { rdpPort: 3389 }
+    } as never)
+    vi.mocked(credentialResolver.resolvePassword).mockResolvedValue('s3cret-pw')
+
+    const creds = await manager.getCredentialsForRdp('p-rdp')
+    expect(creds).toEqual({ username: 'admin', password: 's3cret-pw' })
+    expect(creds).not.toHaveProperty('domain')
+  })
+
+  it('RDP connection log entries do not contain the stored password', async () => {
+    const secret = 'super-secret-rdp-password'
+    vi.mocked(credentialResolver.resolvePassword).mockResolvedValue(secret)
+    vi.mocked(profileRepository.getProfile).mockReturnValue({
+      id: 'p-rdp',
+      name: 'RDP',
+      protocol: 'rdp',
+      shell: null,
+      username: 'admin',
+      authMethod: 'password',
+      credentialRef: 'profile:p-rdp:password',
+      jumpHostId: null,
+      extra: { rdpPort: 3389 }
+    } as never)
+
+    mockCreateTransport.mockResolvedValue(
+      makeTransportResult({
+        protocol: 'rdp',
+        proxyUrl: 'ws://127.0.0.1:3390',
+        rdpDestination: 'host:3389'
+      })
+    )
+
+    const info = manager.open({ hostId: 'h-rdp', profileId: 'p-rdp', protocol: 'rdp' })
+    await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'connected')
+    await manager.getCredentialsForRdp('p-rdp')
+
+    const messages = mockLogAppend.mock.calls.map((call) => String(call[2] ?? ''))
+    expect(messages.some((m) => m.includes(secret))).toBe(false)
+    const session = manager.list().find((s) => s.id === info.id)
+    expect(JSON.stringify(session)).not.toContain(secret)
+  })
+})

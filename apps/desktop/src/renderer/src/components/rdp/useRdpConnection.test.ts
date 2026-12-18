@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import type { SessionInfo } from '@shared/types'
-import { attachInputHandlers } from './useRdpConnection'
+import { attachInputHandlers, sendCtrlAltDel } from './useRdpConnection'
 import type { IronRdpInputApi } from './useRdpConnection'
 
 // ── attachInputHandlers: event registration / cleanup ─────────────────────────
@@ -421,5 +421,62 @@ describe('useRdpConnection: credential fetch', () => {
       useRdpConnection({ session, profileId: null, containerRef: { current: null } })
     )
     expect(result.current.status).toBe('idle')
+  })
+
+  it('exposes reconnect, disconnect and sendCtrlAltDel actions', () => {
+    const session: SessionInfo = {
+      id: 'sess-4',
+      protocol: 'rdp',
+      title: 'rdp',
+      status: 'connected',
+      hostId: null,
+      profileId: null
+    }
+    const { result } = renderHook(() =>
+      useRdpConnection({ session, profileId: null, containerRef: { current: null } })
+    )
+    expect(typeof result.current.reconnect).toBe('function')
+    expect(typeof result.current.disconnect).toBe('function')
+    expect(typeof result.current.sendCtrlAltDel).toBe('function')
+  })
+
+  it('fetches domain from getRdpCredentials when present', async () => {
+    mockGetRdpCredentials.mockResolvedValue({
+      username: 'admin',
+      password: 'pw',
+      domain: 'CORP'
+    })
+
+    const session: SessionInfo = {
+      id: 'sess-5',
+      protocol: 'rdp',
+      title: 'rdp-host',
+      status: 'connected',
+      hostId: null,
+      profileId: 'prof-1',
+      proxyUrl: undefined
+    }
+
+    renderHook(() =>
+      useRdpConnection({ session, profileId: 'prof-1', containerRef: { current: null } })
+    )
+
+    await vi.waitFor(() => expect(mockGetRdpCredentials).toHaveBeenCalledWith('prof-1'))
+    const creds = await mockGetRdpCredentials.mock.results[0]?.value
+    expect(creds).toEqual({ username: 'admin', password: 'pw', domain: 'CORP' })
+  })
+})
+
+describe('sendCtrlAltDel', () => {
+  it('sends Ctrl, Alt and Delete press/release through applyInputs', () => {
+    const api = makeIronRdpApi()
+    const fakeSession = { applyInputs: vi.fn() }
+
+    sendCtrlAltDel(() => fakeSession as never, api)
+
+    expect(api.DeviceEvent.keyPressed).toHaveBeenCalledWith(0x1d)
+    expect(api.DeviceEvent.keyPressed).toHaveBeenCalledWith(0x38)
+    expect(api.DeviceEvent.keyPressed).toHaveBeenCalledWith(0xe053)
+    expect(fakeSession.applyInputs).toHaveBeenCalled()
   })
 })

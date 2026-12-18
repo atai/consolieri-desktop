@@ -255,6 +255,22 @@ describe('ProfileForm RDP protocol fields', () => {
     expect(screen.getAllByText('RDP port').length).toBeGreaterThan(0)
   })
 
+  it('shows RDP domain field and loads extra.rdpDomain', async () => {
+    await act(async () => {
+      render(
+        <ProfileForm
+          profile={makeProfile({ protocol: 'rdp', extra: { rdpPort: 3389, rdpDomain: 'CORP' } })}
+          onSave={noop}
+          onCancel={noop}
+          hosts={[]}
+        />
+      )
+    })
+    expect(screen.getAllByText('RDP domain').length).toBeGreaterThan(0)
+    const input = screen.getByTestId('rdp-domain-input') as HTMLInputElement
+    expect(input.value).toBe('CORP')
+  })
+
   it('does NOT show Shell or Jump host fields for RDP', async () => {
     await act(async () => {
       render(

@@ -9,6 +9,17 @@ disconnect / reconnect states, optional password prompt, viewport scaling on
 pane resize, and toolbar actions (Ctrl+Alt+Del, Reconnect, Disconnect). VNC
 passwords stay in local credentials and are stripped from portable exports.
 
+RDP sessions use a local WebSocket proxy (``RdpProxy`` on ``127.0.0.1``) and the
+IronRDP renderer (``RdpPane``): Connecting / Connected / Disconnected / Error
+states, toolbar actions (Ctrl+Alt+Del, Reconnect, Disconnect), in-pane reconnect,
+canvas scaling that fits the mosaic pane while preserving aspect ratio, and an
+optional RDP domain on the profile (``extra.rdpDomain``). Opening a host from the
+host list without an explicit protocol returns a placeholder session first; when
+the main process resolves the transport, the status update refreshes
+``protocol``, ``proxyUrl`` and ``rdpDestination`` so the pane shows ``RdpPane``
+or ``VncPane`` instead of a terminal (GitHub #14). RDP passwords are never
+written to connection logs or portable exports.
+
 Published site: https://atai.github.io/consolieri-desktop/
 
 Prerequisites

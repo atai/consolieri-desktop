@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 export interface RdpCredentials {
   username: string
   password: string
+  domain?: string
 }
 
 const EMPTY_CREDENTIALS: RdpCredentials = { username: '', password: '' }
@@ -28,7 +29,15 @@ export function useRdpCredentials(
     let cancelled = false
     void window.consoleri.sessions.getRdpCredentials(effectiveProfileId).then((creds) => {
       if (!cancelled) {
-        setFetched(creds ?? EMPTY_CREDENTIALS)
+        if (!creds) {
+          setFetched(EMPTY_CREDENTIALS)
+          return
+        }
+        setFetched({
+          username: creds.username,
+          password: creds.password,
+          ...(creds.domain ? { domain: creds.domain } : {})
+        })
       }
     })
     return () => {

@@ -7,6 +7,29 @@ export interface IronRdpInputApi {
   RotationUnit: typeof import('ironrdp-wasm').RotationUnit
 }
 
+/** PS/2 Set 1 scancodes for Ctrl+Alt+Del. */
+const SCANCODE_CTRL = 0x1d
+const SCANCODE_ALT = 0x38
+const SCANCODE_DELETE = 0xe053
+
+/** Sends Ctrl+Alt+Del through the active IronRDP session. */
+export function sendCtrlAltDel(
+  getSession: () => IronRdpSession | null,
+  api: Pick<IronRdpInputApi, 'DeviceEvent' | 'InputTransaction'>
+): void {
+  const active = getSession()
+  if (!active) return
+  const { DeviceEvent, InputTransaction } = api
+  const tx = new InputTransaction()
+  tx.addEvent(DeviceEvent.keyPressed(SCANCODE_CTRL))
+  tx.addEvent(DeviceEvent.keyPressed(SCANCODE_ALT))
+  tx.addEvent(DeviceEvent.keyPressed(SCANCODE_DELETE))
+  tx.addEvent(DeviceEvent.keyReleased(SCANCODE_DELETE))
+  tx.addEvent(DeviceEvent.keyReleased(SCANCODE_ALT))
+  tx.addEvent(DeviceEvent.keyReleased(SCANCODE_CTRL))
+  active.applyInputs(tx)
+}
+
 /**
  * Attaches keyboard, mouse, and wheel event listeners to the canvas and
  * forwards them as IronRDP DeviceEvents. Returns a cleanup function that

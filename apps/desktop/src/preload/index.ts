@@ -103,7 +103,9 @@ export interface ConsoleriAPI {
       rows: number
       scrollbackSerialized: string | null
     }) => Promise<void>
-    getRdpCredentials: (profileId: string) => Promise<{ username: string; password: string } | null>
+    getRdpCredentials: (
+      profileId: string
+    ) => Promise<{ username: string; password: string; domain?: string } | null>
     getVncPassword: (profileId: string) => Promise<string | null>
     getLog: (sessionId: string) => Promise<LogEntry[]>
     appendLog: (
@@ -117,7 +119,16 @@ export interface ConsoleriAPI {
     getCwd: (sessionId: string) => Promise<string | null>
     onData: (cb: (payload: { id: string; data: string }) => void) => () => void
     onExit: (cb: (payload: { id: string; code: number }) => void) => () => void
-    onStatus: (cb: (payload: { id: string; status: string; error?: string }) => void) => () => void
+    onStatus: (
+      cb: (payload: {
+        id: string
+        status: string
+        error?: string
+        protocol?: string
+        proxyUrl?: string
+        rdpDestination?: string
+      }) => void
+    ) => () => void
     onLog: (cb: (entry: LogEntry) => void) => () => void
   }
   hostPresets: {

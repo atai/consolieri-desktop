@@ -130,7 +130,16 @@ export class SessionManager {
     if (error) session.info.error = error
     else delete session.info.error
     session.connecting = status === 'connecting'
-    this.send(IPC_CHANNELS.sessionStatus, { id, status, error })
+    // Include resolved transport fields so the renderer can switch from the
+    // sessions.open placeholder (local_pty) to RdpPane / VncPane (GitHub #14).
+    this.send(IPC_CHANNELS.sessionStatus, {
+      id,
+      status,
+      error,
+      protocol: session.info.protocol,
+      proxyUrl: session.info.proxyUrl,
+      rdpDestination: session.info.rdpDestination
+    })
   }
 
   private attachTransport(id: string, transport: ITransport): void {
@@ -349,11 +358,18 @@ export class SessionManager {
 
   async getCredentialsForRdp(
     profileId: string
-  ): Promise<{ username: string; password: string } | null> {
+  ): Promise<{ username: string; password: string; domain?: string } | null> {
     const profile = this._profileRepository.getProfile(profileId)
     if (!profile) return null
     const password = await this._credentialResolver.resolvePassword(profile)
-    return { username: profile.username ?? '', password: password ?? '' }
+    const rawDomain = profile.extra?.rdpDomain
+    const domain =
+      typeof rawDomain === 'string' && rawDomain.trim().length > 0 ? rawDomain.trim() : undefined
+    return {
+      username: profile.username ?? '',
+      password: password ?? '',
+      ...(domain ? { domain } : {})
+    }
   }
 
   async getCredentialsForVnc(profileId: string): Promise<string | null> {

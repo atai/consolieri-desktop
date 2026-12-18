@@ -3,8 +3,9 @@ import { normalizeDesktopSize } from '@consoleri/core'
 import type { SessionInfo } from '@shared/types'
 import type { IronRdpSession } from 'ironrdp-wasm'
 import { ensureIronRdpReady, formatIronError } from './ironrdpInit'
+import { fitCanvasToPane } from './rdpFit'
 import { logRdpError } from './rdpErrors'
-import { attachInputHandlers } from './rdpInputHandlers'
+import { attachInputHandlers, sendCtrlAltDel } from './rdpInputHandlers'
 import type { RdpCredentials } from './useRdpCredentials'
 import { reportBestEffortFailure } from '../../../../shared/bestEffort'
 
@@ -18,12 +19,18 @@ export interface UseRdpSessionOptions {
   /** Stable ref for the same canvas (avoids stale closures in async callbacks). */
   canvasRef: React.RefObject<HTMLCanvasElement | null>
   containerRef: React.RefObject<HTMLDivElement | null>
+  /** Bumped by Reconnect to force a new IronRDP connection. */
+  reconnectToken: number
+  /** When false, the hook stays disconnected and does not connect. */
+  enabled: boolean
 }
 
 export interface UseRdpSessionResult {
   status: RdpConnectionStatus
   error: string | null
   desktopSize: { width: number; height: number } | null
+  shutdown: () => void
+  sendCtrlAltDelKeys: () => void
 }
 
 /**
@@ -36,37 +43,45 @@ export function useRdpSession({
   credentials,
   canvasElement,
   canvasRef,
-  containerRef
+  containerRef,
+  reconnectToken,
+  enabled
 }: UseRdpSessionOptions): UseRdpSessionResult {
   const [status, setStatus] = useState<RdpConnectionStatus>('idle')
   const [error, setError] = useState<string | null>(null)
   const [desktopSize, setDesktopSize] = useState<{ width: number; height: number } | null>(null)
 
   const sessionRef = useRef<IronRdpSession | null>(null)
+  const inputApiRef = useRef<{
+    DeviceEvent: typeof import('ironrdp-wasm').DeviceEvent
+    InputTransaction: typeof import('ironrdp-wasm').InputTransaction
+  } | null>(null)
   const inputCleanupRef = useRef<(() => void) | null>(null)
   const resizeObserverRef = useRef<ResizeObserver | null>(null)
 
-  useEffect(() => {
-    if (!session.proxyUrl || !canvasElement || credentials === null) return
+  const cleanupSession = (): void => {
+    inputCleanupRef.current?.()
+    inputCleanupRef.current = null
+    resizeObserverRef.current?.disconnect()
+    resizeObserverRef.current = null
 
-    let cancelled = false
-
-    const cleanupSession = (): void => {
-      inputCleanupRef.current?.()
-      inputCleanupRef.current = null
-      resizeObserverRef.current?.disconnect()
-      resizeObserverRef.current = null
-
-      const active = sessionRef.current
-      sessionRef.current = null
-      if (active) {
-        try {
-          active.shutdown()
-        } catch (error) {
-          reportBestEffortFailure('rdp session shutdown', error)
-        }
+    const active = sessionRef.current
+    sessionRef.current = null
+    if (active) {
+      try {
+        active.shutdown()
+      } catch (err) {
+        reportBestEffortFailure('rdp session shutdown', err)
       }
     }
+  }
+
+  useEffect(() => {
+    if (!enabled || !session.proxyUrl || !canvasElement || credentials === null) {
+      return
+    }
+
+    let cancelled = false
 
     async function connect(): Promise<void> {
       const canvas = canvasRef.current
@@ -87,6 +102,8 @@ export function useRdpSession({
           RotationUnit
         } = ironrdp
 
+        inputApiRef.current = { DeviceEvent, InputTransaction }
+
         const container = containerRef.current ?? canvas
         const rect = container.getBoundingClientRect()
         const size = normalizeDesktopSize(rect.width, rect.height)
@@ -101,6 +118,7 @@ export function useRdpSession({
         const builder = new SessionBuilder()
         if (credentials?.username) builder.username(credentials.username)
         if (credentials?.password) builder.password(credentials.password)
+        if (credentials?.domain) builder.serverDomain(credentials.domain)
         builder.authToken('none')
         builder.destination(destination)
         builder.proxyAddress(session.proxyUrl)
@@ -130,6 +148,14 @@ export function useRdpSession({
         canvas.width = remoteSize.width
         canvas.height = remoteSize.height
         setDesktopSize({ width: remoteSize.width, height: remoteSize.height })
+        const paneRect = (containerRef.current ?? canvas).getBoundingClientRect()
+        fitCanvasToPane(
+          canvas,
+          paneRect.width,
+          paneRect.height,
+          remoteSize.width,
+          remoteSize.height
+        )
         setStatus('connected')
         canvas.focus()
 
@@ -153,15 +179,17 @@ export function useRdpSession({
 
             const nextRect = (containerRef.current ?? currentCanvas).getBoundingClientRect()
             const nextSize = normalizeDesktopSize(nextRect.width, nextRect.height)
-            if (
-              nextSize.width === currentCanvas.width &&
-              nextSize.height === currentCanvas.height
-            ) {
-              return
-            }
-
             currentSession.resize(nextSize.width, nextSize.height)
+            currentCanvas.width = nextSize.width
+            currentCanvas.height = nextSize.height
             setDesktopSize(nextSize)
+            fitCanvasToPane(
+              currentCanvas,
+              nextRect.width,
+              nextRect.height,
+              nextSize.width,
+              nextSize.height
+            )
           })
           resizeObserverRef.current.observe(containerRef.current)
         }
@@ -213,8 +241,22 @@ export function useRdpSession({
     credentials,
     canvasElement,
     canvasRef,
-    containerRef
+    containerRef,
+    reconnectToken,
+    enabled
   ])
 
-  return { status, error, desktopSize }
+  const shutdown = (): void => {
+    cleanupSession()
+    setStatus('disconnected')
+    setError(null)
+  }
+
+  const sendCtrlAltDelKeys = (): void => {
+    const api = inputApiRef.current
+    if (!api) return
+    sendCtrlAltDel(() => sessionRef.current, api)
+  }
+
+  return { status, error, desktopSize, shutdown, sendCtrlAltDelKeys }
 }

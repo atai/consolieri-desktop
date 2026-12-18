@@ -126,7 +126,12 @@ Main process
    * - Module
      - Role
    * - ``SessionManager``
-     - async ``open`` (returns ``{ status: 'connecting' }`` immediately), reconnect with same id, IPC push to renderer
+     - async ``open`` (returns ``{ status: 'connecting' }`` immediately),
+       reconnect with same id, IPC push to renderer; after transport resolve,
+       ``session:status`` carries ``protocol``, ``proxyUrl`` and
+       ``rdpDestination``; renderer ``applySessionStatusUpdate`` refreshes from
+       ``sessions.list()`` so host-list opens (placeholder ``local_pty``)
+       switch to ``RdpPane`` / ``VncPane`` (GitHub #14)
    * - ``SessionFactory``
      - creates transport by protocol
    * - ``SshSession``
@@ -138,8 +143,12 @@ Main process
        forward, stop on session close/reconnect); renderer ``VncPane`` uses
        ``@novnc/novnc`` with connect states, password prompt, scaleViewport,
        and toolbar (Ctrl+Alt+Del / Reconnect / Disconnect)
-   * - ``rdp/RdpProxy``
-     - RDP proxy
+   * - ``rdp/RdpProxy``, ``RdpSession``
+     - Local WebSocket-to-TCP proxy for RDP (binds ``127.0.0.1``, ephemeral
+       port, ``proxyUrl`` ``ws://127.0.0.1:<port>``); renderer ``RdpPane`` uses
+       IronRDP with connection states, toolbar (Ctrl+Alt+Del / Reconnect /
+       Disconnect), in-pane reconnect, canvas fit-to-pane scaling, and optional
+       ``extra.rdpDomain`` via ``getCredentialsForRdp`` / ``serverDomain``
    * - ``ConnectionLog``
      - per-session ring buffer
    * - ``CredentialResolver``
