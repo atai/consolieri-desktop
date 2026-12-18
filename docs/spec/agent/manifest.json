@@ -1,0 +1,89 @@
+{
+  "format": "product-creator.spec/1",
+  "project": {
+    "id": "ab090630-792f-4730-8d34-1d9d9deee30a",
+    "slug": "consoleri",
+    "name": "Consolieri",
+    "description": "Consolieri — remote host console manager",
+    "tracker": {
+      "issueUrl": "https://ecooz.youtrack.cloud/issue/{id}",
+      "kind": "youtrack",
+      "url": "https://ecooz.youtrack.cloud",
+      "project": "CONSOLIERI"
+    }
+  },
+  "goals": [],
+  "language": "en",
+  "labels": {
+    "language": "en"
+  },
+  "components": [
+    {
+      "id": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20",
+      "slug": "apps-desktop",
+      "name": "@consoleri/desktop",
+      "kind": "service"
+    },
+    {
+      "id": "d5cf79b7-408f-4bc8-b775-22783579fc15",
+      "slug": "design-system",
+      "name": "@consoleri/design-system",
+      "kind": "service"
+    },
+    {
+      "id": "37c23849-2c43-47fe-904e-71d45d7fadca",
+      "slug": "packages-core",
+      "name": "@consoleri/core",
+      "kind": "library"
+    }
+  ],
+  "ready": true,
+  "counts": {
+    "errors": 0,
+    "warnings": 0,
+    "infos": 0,
+    "features": 0,
+    "objects": 0,
+    "workflows": 0,
+    "streams": 0,
+    "changes": 0
+  },
+  "limits": {
+    "chunk": {
+      "warn": 16000,
+      "block": 64000
+    },
+    "package": {
+      "warn": 30000,
+      "block": 200000
+    },
+    "manifest": {
+      "warn": 64000,
+      "block": 200000
+    }
+  },
+  "screenshotsBase": "..",
+  "entries": [
+    {
+      "kind": "diagram",
+      "id": "events",
+      "name": "events",
+      "lifecycle": "implemented",
+      "component": "",
+      "file": "diagrams/events.json",
+      "bytes": 83,
+      "issues": 0
+    },
+    {
+      "kind": "diagram",
+      "id": "data",
+      "name": "data",
+      "lifecycle": "implemented",
+      "component": "",
+      "file": "diagrams/data.json",
+      "bytes": 81,
+      "issues": 0
+    }
+  ],
+  "issues": []
+}

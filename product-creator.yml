@@ -1,0 +1,16 @@
+# Product Creator project (https://github.com/atai/product-creator)
+# Components live in <catalogRoot>/**/service.pc.yml and library.pc.yml. Edit in the app.
+version: 2
+id: ab090630-792f-4730-8d34-1d9d9deee30a
+slug: consoleri
+name: Consolieri
+description: Consolieri — remote host console manager
+docs: docs
+catalogRoot: docs/product
+tracker:
+  kind: youtrack
+  url: https://ecooz.youtrack.cloud
+  project: CONSOLIERI
+  issueUrl: https://ecooz.youtrack.cloud/issue/{id}
+languages:
+  - en

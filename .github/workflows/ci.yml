@@ -27,3 +27,18 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm build
+
+  product-creator:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Lint Product Creator catalog
+        run: npx --yes @atai-ecooz/product-creator@0.11 lint . --warnings
+
+      - name: Check Product Creator spec is up to date
+        run: npx --yes @atai-ecooz/product-creator@0.11 spec --check .
