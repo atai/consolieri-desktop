@@ -5,6 +5,56 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-18
+
+### Other
+
+- Bump electron from 42.10.0 to 42.11.16
+
+- Merge pull request #12 from atai/dependabot/npm_and_yarn/electron-42.11.16
+
+- Chore: adopt Product Creator catalog and CI checks
+
+- Ci: skip pnpm cache setup in Product Creator job
+
+- Chore: populate Product Creator catalog from codebase
+
+- Merge pull request #17 from atai/cursor/adopt-product-creator-f0dd
+
+- Bump vite from 7.3.5 to 7.3.8
+
+- Merge pull request #16 from atai/dependabot/npm_and_yarn/vite-7.3.8
+
+- Bump @modelcontextprotocol/sdk from 1.30.0 to 1.32.0
+
+- Merge pull request #10 from atai/dependabot/npm_and_yarn/modelcontextprotocol/sdk-1.32.0
+
+- Chore(deps): bump ws from 8.21.0 to 8.23.0
+
+- Merge pull request #15 from atai/dependabot/npm_and_yarn/ws-8.23.0
+
+- CONSOLIERI-19: approve Product Creator catalog and plan full VNC terminal change
+
+- CONSOLIERI-19: full VNC graphical terminal with proxy and pane tests
+
+- CONSOLIERI-19: mark change implemented and regenerate spec
+
+- CONSOLIERI-20: plan and approve RDP change in Product Creator
+
+- CONSOLIERI-20: fix RDP/VNC session routing and full RDP pane (GH #14)
+
+- CONSOLIERI-20: mark change implemented and regenerate spec
+
+- PERF-1: plan and approve performance change in Product Creator
+
+- PERF-1: keep plan text ASCII-only
+
+- PERF-1: batch session IPC, stream UTF-8, WebGL lifecycle, coalesce resize
+
+- PERF-1: mark change implemented and regenerate spec
+
+- Merge pull request #18 from atai/feat/vnc-rdp-perf
+
 ## [1.1.0] - 2026-10-19
 
 ### Bug Fixes
