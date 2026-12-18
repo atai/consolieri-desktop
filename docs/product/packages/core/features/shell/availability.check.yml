@@ -4,13 +4,13 @@ bounded_context: shell
 entity: availability
 action: check
 owner: atai
-lifecycle: draft
-description: Detects which local shells are available and resolves remote shell strings for SSH sessions
-source_file: shell/localShellAvailability/which.ts
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Detects which local shells are available and resolves remote shell strings for SSH sessions
+source_file: shell/localShellAvailability/which.ts
 actors:
   - sre
 requirements:
@@ -20,14 +20,17 @@ requirements:
     text: Remote shell resolution picks a usable shell string for SSH profiles
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: which and shell checker unit tests pass
     verify: pnpm --filter @consoleri/core test which
   - id: A2
-    covers: [R2]
+    covers:
+      - R2
     text: resolveRemoteShell unit tests pass
     verify: pnpm --filter @consoleri/core test resolveRemoteShell
-goals: [G2]
+goals:
+  - G2
 links_check: agent
 calls: []
 code_refs:
@@ -37,3 +40,5 @@ code_refs:
   - component: packages-core
     file: shell/resolveRemoteShell.ts
     role: remote shell
+created: '2026-12-18T07:49:27Z'
+updated: '2026-12-18T07:49:27Z'

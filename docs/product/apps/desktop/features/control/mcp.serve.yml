@@ -4,15 +4,17 @@ bounded_context: control
 entity: mcp
 action: serve
 owner: atai
-lifecycle: draft
-description: Optional local MCP server for listing and opening Consolieri windows with token auth
-source_file: main/control/mcp.ts
+lifecycle: approved
 tags: []
 emits:
   - control.mcp.reply
 consumes:
   - control.mcp.invoke
 apis: []
+description: Optional local MCP server for listing and opening Consolieri windows with token auth
+source_file: main/control/mcp.ts
+calls:
+  - workspace.mosaic.manage
 objects:
   - id: control_client
     access: write
@@ -30,17 +32,18 @@ requirements:
     text: Clients authenticate with a token; sensitive actions can require operator confirmation
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: Control recipes and auth unit tests pass
     verify: pnpm --filter @consoleri/desktop test recipes
   - id: A2
-    covers: [R2]
+    covers:
+      - R2
     text: Confirm and auth helpers enforce token and confirmation rules
     verify: pnpm --filter @consoleri/desktop test auth
-goals: [G5]
+goals:
+  - G5
 links_check: agent
-calls:
-  - workspace.mosaic.manage
 code_refs:
   - component: apps-desktop
     file: main/control/mcp.ts
@@ -51,3 +54,5 @@ code_refs:
   - component: apps-desktop
     file: renderer/src/components/settings/IntegrationsPanel.tsx
     role: UI
+created: '2026-12-18T07:49:25Z'
+updated: '2026-12-18T07:49:25Z'

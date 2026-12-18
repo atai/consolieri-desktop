@@ -74,6 +74,8 @@ export function ProfileForm({
     setJumpHostId,
     rdpPort,
     setRdpPort,
+    rdpDomain,
+    setRdpDomain,
     vncPort,
     setVncPort,
     isDefault,
@@ -235,7 +237,12 @@ export function ProfileForm({
           )}
 
           {protocol === 'rdp' && (
-            <RdpProfileFields rdpPort={rdpPort} onRdpPortChange={setRdpPort} />
+            <RdpProfileFields
+              rdpPort={rdpPort}
+              onRdpPortChange={setRdpPort}
+              rdpDomain={rdpDomain}
+              onRdpDomainChange={setRdpDomain}
+            />
           )}
 
           {protocol === 'vnc' && (

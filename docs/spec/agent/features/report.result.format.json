@@ -7,7 +7,7 @@
     "bounded_context": "report",
     "entity": "result",
     "action": "format",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Normalizes and formats connectivity, inventory and custom-test report results for HTML and text",
     "source_file": "reports/format.ts",
     "links_check": "agent",
@@ -54,7 +54,9 @@
         "file": "reports/normalize.ts",
         "role": "normalization"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:27Z",
+    "updated": "2026-12-18T07:49:27Z"
   },
   "goals": [
     {

@@ -8,10 +8,31 @@ const termLoadAddon = vi.fn()
 const fitAddonFit = vi.fn()
 const onDataHandlers: Array<(data: string) => void> = []
 
+const mockDisposeWebgl = vi.fn()
+const mockAttachWebgl = vi.fn()
+const mockIsWebglActive = vi.fn(() => true)
+const rendererHandles = new WeakMap<
+  object,
+  {
+    disposeWebgl: () => void
+    attachWebgl: () => void
+    isWebglActive: () => boolean
+  }
+>()
+
 vi.mock('@xterm/xterm/css/xterm.css', () => ({}))
 
 vi.mock('./terminalRenderer', () => ({
-  attachTerminalRenderer: vi.fn()
+  attachTerminalRenderer: vi.fn((term: object) => {
+    const handle = {
+      disposeWebgl: mockDisposeWebgl,
+      attachWebgl: mockAttachWebgl,
+      isWebglActive: mockIsWebglActive
+    }
+    rendererHandles.set(term, handle)
+    return handle
+  }),
+  getTerminalRendererHandle: vi.fn((term: object) => rendererHandles.get(term))
 }))
 
 vi.mock('@xterm/addon-fit', () => ({
@@ -113,6 +134,10 @@ describe('TerminalService', () => {
     termDispose.mockClear()
     termLoadAddon.mockClear()
     fitAddonFit.mockClear()
+    mockDisposeWebgl.mockClear()
+    mockAttachWebgl.mockClear()
+    mockIsWebglActive.mockClear()
+    mockIsWebglActive.mockReturnValue(true)
     onDataHandlers.length = 0
 
     vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => {
@@ -131,10 +156,13 @@ describe('TerminalService', () => {
   })
 
   function flushAnimationFrames(): void {
-    const pending = [...rafCallbacks]
-    rafCallbacks = []
-    for (const cb of pending) {
-      cb(0)
+    // Drain nested rAF schedules (e.g. mount → resizeTerminal → applyResize).
+    for (let guard = 0; guard < 10 && rafCallbacks.length > 0; guard++) {
+      const pending = [...rafCallbacks]
+      rafCallbacks = []
+      for (const cb of pending) {
+        cb(0)
+      }
     }
   }
 
@@ -240,5 +268,66 @@ describe('TerminalService', () => {
     expect(termReset).toHaveBeenCalled()
     expect(termWrite).toHaveBeenCalledWith('restored')
     expect(termWrite).not.toHaveBeenCalledWith('stale')
+  })
+
+  it('disposes WebGL on hide and re-attaches on activate without disposing the terminal', () => {
+    const container = document.createElement('div')
+    service.mountTerminal('session-a', container)
+    termDispose.mockClear()
+
+    service.setWebglActive('session-a', false)
+    expect(mockDisposeWebgl).toHaveBeenCalledTimes(1)
+    expect(termDispose).not.toHaveBeenCalled()
+
+    service.setWebglActive('session-a', true)
+    expect(mockAttachWebgl).toHaveBeenCalledTimes(1)
+    expect(termDispose).not.toHaveBeenCalled()
+    expect(service.getTerminal('session-a')?.term).toBeTruthy()
+  })
+
+  it('coalesces ten resize callbacks in one frame into one fit and one sessions.resize', () => {
+    const api = installConsoleriMock()
+    const container = document.createElement('div')
+    const entry = service.mountTerminal('session-a', container)
+    flushAnimationFrames()
+    fitAddonFit.mockClear()
+    api.resize.mockClear()
+
+    const mutable = entry.term as { cols: number; rows: number }
+    mutable.cols = 100
+    mutable.rows = 40
+
+    for (let i = 0; i < 10; i++) {
+      mutable.cols = 100 + i
+      mutable.rows = 40 + i
+      service.resizeTerminal('session-a')
+    }
+
+    expect(fitAddonFit).not.toHaveBeenCalled()
+    expect(api.resize).not.toHaveBeenCalled()
+
+    flushAnimationFrames()
+
+    expect(fitAddonFit).toHaveBeenCalledTimes(1)
+    expect(api.resize).toHaveBeenCalledTimes(1)
+    expect(api.resize).toHaveBeenCalledWith('session-a', 109, 49)
+  })
+
+  it('does not send sessions.resize when cols and rows are unchanged', () => {
+    const api = installConsoleriMock()
+    const container = document.createElement('div')
+    const entry = service.mountTerminal('session-a', container)
+    const mutable = entry.term as { cols: number; rows: number }
+    mutable.cols = 80
+    mutable.rows = 24
+    flushAnimationFrames()
+    fitAddonFit.mockClear()
+    api.resize.mockClear()
+
+    // Same size as after mount — fit runs, but no sessions.resize IPC.
+    service.resizeTerminal('session-a')
+    flushAnimationFrames()
+    expect(fitAddonFit).toHaveBeenCalledTimes(1)
+    expect(api.resize).not.toHaveBeenCalled()
   })
 })

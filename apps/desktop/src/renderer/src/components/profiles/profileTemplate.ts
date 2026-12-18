@@ -19,10 +19,12 @@ export function applyProfileTemplate(source: ConnectionProfile): {
   shell: string
   jumpHostId: string
   rdpPort: number
+  rdpDomain: string
   vncPort: number
   selectedKeyPath: string | null
   cloneFromProfileId: string
 } {
+  const rawDomain = source.extra?.rdpDomain
   return {
     name: profileTemplateName(source),
     protocol: source.protocol,
@@ -31,6 +33,7 @@ export function applyProfileTemplate(source: ConnectionProfile): {
     shell: source.shell ?? '',
     jumpHostId: source.jumpHostId ?? '',
     rdpPort: resolveRdpPort(source.extra),
+    rdpDomain: typeof rawDomain === 'string' ? rawDomain : '',
     vncPort: (source.extra.vncPort as number) ?? defaultPortForProtocol('vnc'),
     selectedKeyPath:
       source.credentialRef && isKeyFileRef(source.credentialRef)
@@ -43,7 +46,10 @@ export function applyProfileTemplate(source: ConnectionProfile): {
 export function profileInputFromTemplate(source: ConnectionProfile): ProfileInput {
   const template = applyProfileTemplate(source)
   const extra: Record<string, unknown> = {}
-  if (template.protocol === 'rdp') extra.rdpPort = template.rdpPort
+  if (template.protocol === 'rdp') {
+    extra.rdpPort = template.rdpPort
+    if (template.rdpDomain.trim()) extra.rdpDomain = template.rdpDomain.trim()
+  }
   if (template.protocol === 'vnc') extra.vncPort = template.vncPort
 
   const input: ProfileInput = {

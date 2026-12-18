@@ -4,13 +4,17 @@ bounded_context: workspace
 entity: mosaic
 action: manage
 owner: atai
-lifecycle: draft
-description: Save and restore mosaic workspaces with split panes, tabs, scrollback and command history
-source_file: main/hosts/WorkspaceRepository.ts
+lifecycle: implemented
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Save and restore mosaic workspaces with split panes, tabs, scrollback and command history
+source_file: main/hosts/WorkspaceRepository.ts
+calls:
+  - workspace.layout.edit
+  - session.ssh.open
+  - session.local.open
 objects:
   - id: workspace
     access: write
@@ -29,22 +33,44 @@ requirements:
     text: Operators can save and load a named workspace including pane session snapshots
   - id: R2
     text: Panes can be split and tabbed; scrollback and command history are restored with the pane
+  - id: R3
+    text: Terminals in hidden workspace tabs do not keep a WebGL context. Workspace tabs other than the active one stay mounted but hidden; today every pooled terminal loads a WebglAddon when it is created and keeps it while hidden, and Chromium limits the number of live WebGL contexts. When a tab becomes hidden, the WebGL addon of its terminals is disposed (falling back to the canvas or DOM renderer); when the tab becomes active again, the WebGL renderer is attached again. Scrollback, selection and the PTY size are kept across the switch.
+  - id: R4
+    text: 'Terminal fit and PTY resize are coalesced: a burst of ResizeObserver callbacks of a terminal pane (dragging a splitter, resizing or maximizing the window) leads to at most one fit and one sessions.resize IPC per animation frame, and a trailing fit after the burst so the final size is applied. A resize that does not change cols or rows does not send sessions.resize again.'
+  - id: R5
+    text: The performance changes are covered by offline Vitest tests and described in the developer docs (docs/source/) in English only.
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: Workspace save/load paths are covered by desktop tests
     verify: pnpm --filter @consoleri/desktop test WorkspaceWindow
   - id: A2
-    covers: [R2]
+    covers:
+      - R2
     text: Mosaic session ops and layout tests pass
     verify: pnpm --filter @consoleri/desktop test sessionMosaicOps
-goals: [G2, G4]
-tickets: [CONSOLIERI-13]
+  - id: A3
+    covers:
+      - R3
+    text: With WebglAddon mocked, hiding the tab of a mounted terminal disposes its WebGL addon, and activating the tab again loads a new WebglAddon on the same Terminal instance; the terminal buffer content is unchanged and term.dispose is not called.
+    verify: pnpm --filter @consoleri/desktop exec vitest run TerminalService terminalRenderer
+  - id: A4
+    covers:
+      - R4
+    text: With fake animation frames, ten ResizeObserver callbacks in one frame call fit and sessions.resize at most once for that frame, the last size after the burst is applied, and a callback that leaves cols and rows unchanged sends no sessions.resize.
+    verify: pnpm --filter @consoleri/desktop exec vitest run TerminalPane TerminalService
+  - id: A5
+    covers:
+      - R5
+    text: Typecheck, lint and the full desktop and core test suites pass offline.
+    verify: pnpm --filter @consoleri/desktop typecheck && pnpm --filter @consoleri/desktop lint && pnpm --filter @consoleri/desktop test && pnpm --filter @consoleri/core test
+goals:
+  - G2
+  - G4
+tickets:
+  - CONSOLIERI-13
 links_check: agent
-calls:
-  - workspace.layout.edit
-  - session.ssh.open
-  - session.local.open
 code_refs:
   - component: apps-desktop
     file: main/hosts/WorkspaceRepository.ts
@@ -52,3 +78,5 @@ code_refs:
   - component: apps-desktop
     file: renderer/src/components/workspace/MosaicWorkspace.tsx
     role: UI
+created: '2026-12-18T07:49:26Z'
+updated: '2026-12-18T08:49:22Z'

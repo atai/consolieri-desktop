@@ -4,13 +4,13 @@ bounded_context: map
 entity: graph
 action: build
 owner: atai
-lifecycle: draft
-description: Builds layout graphs for the network and logical map views from hosts and relations
-source_file: map/buildGraph.ts
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Builds layout graphs for the network and logical map views from hosts and relations
+source_file: map/buildGraph.ts
 objects:
   - id: host
     access: read
@@ -21,10 +21,12 @@ requirements:
     text: A graph can be built from hosts, gateway links and tag clusters for map rendering
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: buildGraph and logical layout unit tests pass
     verify: pnpm --filter @consoleri/core test buildGraph
-goals: [G1]
+goals:
+  - G1
 links_check: agent
 calls: []
 code_refs:
@@ -34,3 +36,5 @@ code_refs:
   - component: packages-core
     file: map/logical/layoutLogicalGraph.ts
     role: logical layout
+created: '2026-12-18T07:49:27Z'
+updated: '2026-12-18T07:49:27Z'

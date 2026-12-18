@@ -6,7 +6,7 @@
     "name": "Design token",
     "description": "Named color, type, space or motion token consumed by the desktop Tailwind bridge",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -21,7 +21,9 @@
         "name": "group",
         "type": "string?"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:28Z",
+    "updated": "2026-12-18T07:49:28Z"
   },
   "usedBy": [
     {

@@ -1,7 +1,7 @@
 id: local_backup
 name: Local backup
 owner: atai
-lifecycle: draft
+lifecycle: approved
 description: On-disk backup archive of hosts, profiles and related settings
 active: true
 fields:
@@ -12,3 +12,5 @@ fields:
   - name: createdAt
     type: datetime
 tables: []
+created: '2026-12-18T07:49:28Z'
+updated: '2026-12-18T07:49:28Z'

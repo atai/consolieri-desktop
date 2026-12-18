@@ -5,6 +5,7 @@ import {
   restoreScrollback,
   attachTerminalInput,
   resizeTerminal,
+  setTerminalWebglActive,
   applyTerminalAppearance
 } from '../../terminal/TerminalPool'
 import { attachClipboardHandlers } from '../../terminal/clipboard'
@@ -16,6 +17,8 @@ interface TerminalPaneProps {
   scrollback?: string | null
   onReconnect?: () => void
   disconnected?: boolean
+  /** When false (hidden workspace tab), dispose WebGL; when true, re-attach. */
+  active?: boolean
 }
 
 export function TerminalPane({
@@ -23,7 +26,8 @@ export function TerminalPane({
   hostId,
   scrollback,
   onReconnect,
-  disconnected
+  disconnected,
+  active = true
 }: TerminalPaneProps): React.JSX.Element {
   const containerRef = useRef<HTMLDivElement>(null)
   const resolveTerminalForHost = useUxProfileStore((s) => s.resolveTerminalForHost)
@@ -55,6 +59,10 @@ export function TerminalPane({
       unmountTerminal(sessionId)
     }
   }, [sessionId, scrollback, hostId, resolveTerminalForHost])
+
+  useEffect(() => {
+    setTerminalWebglActive(sessionId, active)
+  }, [sessionId, active])
 
   useEffect(() => {
     return useUxProfileStore.subscribe((state, prev) => {

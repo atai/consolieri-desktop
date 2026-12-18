@@ -4,13 +4,13 @@ bounded_context: design
 entity: tokens
 action: provide
 owner: atai
-lifecycle: draft
-description: Canonical Open Design tokens and Consolieri app extensions consumed by the desktop UI
-source_file: tokens.css
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Canonical Open Design tokens and Consolieri app extensions consumed by the desktop UI
+source_file: tokens.css
 objects:
   - id: design_token
     access: write
@@ -23,10 +23,12 @@ requirements:
     text: Token CSS variables stay in sync with hex.json for the colors the app imports
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: Root design-token sync check passes
     verify: pnpm check:design-tokens
-goals: [G1]
+goals:
+  - G1
 links_check: agent
 calls: []
 code_refs:
@@ -39,3 +41,5 @@ code_refs:
   - component: design-system
     file: tailwind-v4.css
     role: Tailwind bridge
+created: '2026-12-18T07:49:26Z'
+updated: '2026-12-18T07:49:26Z'

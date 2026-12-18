@@ -11,8 +11,7 @@ The model has no validation problems.
 3. Data
 4. Workflows
 5. Streams
-6. Drafts
-7. Problems
+6. Problems
 
 ## 1. Product
 
@@ -91,8 +90,6 @@ flowchart TB
   n13 -->|"session.ssh.data"| n5
   n14 -->|"session.vnc.ready"| n6
   n15 -->|"session.wsl.started"| n3
-  classDef draft stroke-dasharray: 4 3
-  class n1,n2,n3,n4,n5,n6,n7 draft
 ```
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
@@ -113,7 +110,640 @@ flowchart TB
 
 ## 2. Features
 
-none
+### app
+
+#### Export and import app bundles (`app.bundle.export`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
+
+Portable import/export of hosts, profiles, workspaces and related settings
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G4 Workspaces and profile portability, G5 Secure secrets and external automation
+
+**Requirements**
+
+- **R1** Operators can export and import an app bundle to move inventory between machines
+- **R2** Secret values are not written into export documents; credential refs remain refs
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): AppImportExportService tests cover export/import round-trips
+
+**Business objects:** `host` (write), `connection_profile` (write), `workspace` (write)
+
+#### Install in-app updates (`app.update.install`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · Tickets: [CONSOLIERI-12](https://ecooz.youtrack.cloud/issue/CONSOLIERI-12)
+
+Roadmap capability for notifying, downloading and installing updates inside the app
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G4 Workspaces and profile portability
+
+**Requirements**
+
+- **R1** Packaged builds will notify about updates and install signed releases in-app
+- **R2** Until implemented, publish configuration remains a placeholder and does not break packaging
+
+**Acceptance criteria**
+
+- **A1** (covers R2): Desktop package still builds with the current electron-builder publish stub
+- **A2** (covers R1): Update installer behavior will be covered by dedicated tests once implemented
+
+**Decisions**
+
+- **D1** Keep electron-builder publish as a placeholder until CONSOLIERI-12 chooses channel and signing — Packaging must keep working before in-app updates ship
+
+### backup
+
+#### Manage local backups (`backup.local.manage`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
+
+Create, list, restore and delete on-disk backups of hosts and settings
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G4 Workspaces and profile portability
+
+**Requirements**
+
+- **R1** Operators can create a local backup and restore it later from Settings
+- **R2** Backup settings control schedule and destination folder without storing secrets in plaintext logs
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): Backup service paths are exercised by desktop tests or import/export coverage
+
+**Business objects:** `local_backup` (write), `local_backup` (read), `host` (read), `connection_profile` (read)
+
+### cloud
+
+#### Sync with Consolieri Cloud (`cloud.sync.manage`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · Tickets: [CONSOLIERI-8](https://ecooz.youtrack.cloud/issue/CONSOLIERI-8)
+
+OAuth login, encrypted cloud backups and settings sync without uploading passwords
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G4 Workspaces and profile portability, G5 Secure secrets and external automation
+
+**Requirements**
+
+- **R1** Operators can sign in to Consolieri Cloud and push or pull encrypted backups
+- **R2** Passwords and Vault tokens never leave the client in cloud backup payloads
+- **R3** Personal subscription gates are enforced when the API requires them
+
+**Acceptance criteria**
+
+- **A1** (covers R1): Sync crypto and coordinator tests cover encrypt/decrypt of portable exports
+- **A2** (covers R2): Portable export omits secret material
+- **A3** (covers R3): Cloud status surfaces PERSONAL_SUBSCRIPTION_REQUIRED when the API requires a personal plan
+
+**Business objects:** `cloud_backup` (write), `cloud_backup` (read), `host` (write), `connection_profile` (write)
+
+**Emits:** `cloud.sync.push`
+
+**Consumes:** `cloud.sync.pulled`
+
+### control
+
+#### Serve control MCP (`control.mcp.serve`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
+
+Optional local MCP server for listing and opening Consolieri windows with token auth
+
+**Actors:** SRE / DevOps engineer, MCP client
+
+**Serves goals:** G5 Secure secrets and external automation
+
+**Requirements**
+
+- **R1** When enabled, the control server exposes MCP tools to list and open windows
+- **R2** Clients authenticate with a token; sensitive actions can require operator confirmation
+
+**Acceptance criteria**
+
+- **A1** (covers R1): Control recipes and auth unit tests pass
+- **A2** (covers R2): Confirm and auth helpers enforce token and confirmation rules
+
+**Business objects:** `control_client` (write), `control_client` (read), `workspace` (read)
+
+**Emits:** `control.mcp.reply`
+
+**Consumes:** `control.mcp.invoke`
+
+### design
+
+#### Provide design tokens (`design.tokens.provide`)
+
+*approved* · Component: @consoleri/design-system · added 2026-12-18 07:49 UTC
+
+Canonical Open Design tokens and Consolieri app extensions consumed by the desktop UI
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G1 Reliable multi-session console management
+
+**Requirements**
+
+- **R1** Token CSS variables stay in sync with hex.json for the colors the app imports
+
+**Acceptance criteria**
+
+- **A1** (covers R1): Root design-token sync check passes
+
+**Business objects:** `design_token` (write), `design_token` (read)
+
+### host
+
+#### Manage host inventory (`host.inventory.manage`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
+
+Create, update, delete and browse hosts, groups and tags in the Host browser
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G1 Reliable multi-session console management
+
+**Requirements**
+
+- **R1** Operators can create, update and delete hosts with hostname, port, OS, tags and group
+- **R2** Host groups can be listed and created for organizing the inventory
+
+**Acceptance criteria**
+
+- **A1** (covers R1): HostRepository CRUD tests create, update and delete hosts
+- **A2** (covers R2): Host groups are persisted and listed with hosts
+
+**Business objects:** `host` (write), `host_group` (write), `host_group` (read)
+
+#### Manage and deploy SSH keys (`host.key.manage`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
+
+Import, list, assign and deploy SSH keys to hosts
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G1 Reliable multi-session console management, G5 Secure secrets and external automation
+
+**Requirements**
+
+- **R1** Operators can add and remove managed SSH keys
+- **R2** A key can be deployed to an assignable host over an existing connection path
+
+**Acceptance criteria**
+
+- **A1** (covers R1): Key service list/add/remove paths are covered by tests
+- **A2** (covers R2): Deploy path is exercised in key tests or documented smoke
+
+**Business objects:** `ssh_key` (write), `ssh_key` (read), `host` (read)
+
+#### Normalize host and profile inputs (`host.model.normalize`)
+
+*approved* · Component: @consoleri/core · added 2026-12-18 07:49 UTC
+
+Pure helpers that map and validate host and profile fields shared by the desktop app
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G1 Reliable multi-session console management
+
+**Requirements**
+
+- **R1** Host and profile inputs are normalized into stable domain shapes before persistence
+
+**Acceptance criteria**
+
+- **A1** (covers R1): normalizeInputs tests cover required fields and invalid combinations
+
+**Business objects:** `host` (write), `connection_profile` (write)
+
+#### Manage connection profiles (`host.profile.manage`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
+
+CRUD for connection profiles linked to hosts, including auth method and credential refs
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G1 Reliable multi-session console management, G5 Secure secrets and external automation
+
+**Requirements**
+
+- **R1** Operators can create, update, delete, link and unlink connection profiles on hosts
+- **R2** Profiles store protocol, username, auth method and credentialRef without storing the secret value
+
+**Acceptance criteria**
+
+- **A1** (covers R1, R2): Profile persistence and link tests pass
+
+**Business objects:** `connection_profile` (write), `host` (read)
+
+### key
+
+#### Resolve credential references (`key.credential.ref`)
+
+*approved* · Component: @consoleri/core · added 2026-12-18 07:49 UTC
+
+Parses and formats opaque credential references used by profiles and key deploy
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G5 Secure secrets and external automation
+
+**Requirements**
+
+- **R1** Credential refs round-trip without exposing secret material in the reference string
+
+**Acceptance criteria**
+
+- **A1** (covers R1): credentialRef unit tests pass
+
+**Business objects:** `connection_profile` (read)
+
+### map
+
+#### Build host network and logical graphs (`map.graph.build`)
+
+*approved* · Component: @consoleri/core · added 2026-12-18 07:49 UTC
+
+Builds layout graphs for the network and logical map views from hosts and relations
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G1 Reliable multi-session console management
+
+**Requirements**
+
+- **R1** A graph can be built from hosts, gateway links and tag clusters for map rendering
+
+**Acceptance criteria**
+
+- **A1** (covers R1): buildGraph and logical layout unit tests pass
+
+**Business objects:** `host` (read)
+
+#### Show host network map (`map.network.show`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
+
+Renders logical and network map views of hosts, gateways and tags
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G1 Reliable multi-session console management
+
+**Requirements**
+
+- **R1** Operators can switch between logical and network map views of the inventory
+
+**Acceptance criteria**
+
+- **A1** (covers R1): Core graph builders used by the map view pass unit tests
+
+**Business objects:** `host` (read)
+
+### report
+
+#### Run host reports (`report.host.run`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
+
+Create and run connectivity, inventory and custom-test reports against selected hosts
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G1 Reliable multi-session console management
+
+**Requirements**
+
+- **R1** Operators can define and run connectivity, inventory and custom-test reports
+- **R2** Report progress updates the UI and results can be opened in a report window
+
+**Acceptance criteria**
+
+- **A1** (covers R1): Report-related desktop tests pass
+- **A2** (covers R2): Report window registry tests pass
+
+**Business objects:** `report` (write), `report` (read), `host` (read), `session` (read)
+
+#### Format report results (`report.result.format`)
+
+*approved* · Component: @consoleri/core · added 2026-12-18 07:49 UTC
+
+Normalizes and formats connectivity, inventory and custom-test report results for HTML and text
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G1 Reliable multi-session console management
+
+**Requirements**
+
+- **R1** Report results normalize into stable shapes and render as HTML or text without losing host status
+
+**Acceptance criteria**
+
+- **A1** (covers R1): report format and normalize unit tests pass
+
+**Business objects:** `report` (write), `report` (read)
+
+### session
+
+#### Open local and WSL shells (`session.local.open`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
+
+Opens local PTY and WSL sessions with shell availability and history support
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G1 Reliable multi-session console management, G2 Responsive terminal and command execution
+
+**Requirements**
+
+- **R1** Operators can open an available local shell as a session pane
+- **R2** On Windows, listed WSL distributions can be opened as sessions
+
+**Acceptance criteria**
+
+- **A1** (covers R1): Local shell availability and PTY session tests pass
+- **A2** (covers R2): WSL list parsing and open paths are covered in core/desktop tests
+
+**Business objects:** `session` (write)
+
+**Emits:** `session.local.start`, `session.wsl.start`
+
+**Consumes:** `session.local.started`, `session.wsl.started`
+
+#### Open RDP sessions (`session.rdp.open`)
+
+*implemented* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · changed 2026-12-18 08:39 UTC · Tickets: [CONSOLIERI-20](https://ecooz.youtrack.cloud/issue/CONSOLIERI-20)
+
+Opens RDP sessions through the local proxy and IronRDP renderer path and renders a full graphical RDP desktop in a mosaic session pane: the resolved protocol, proxyUrl and rdpDestination reach the renderer for RDP and VNC host-list opens (GitHub #14), with connection states, toolbar actions (Ctrl+Alt+Del, Reconnect, Disconnect), in-pane reconnect, canvas scaling on pane resize, optional RDP domain, and credential safety.
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G3 Graphical VNC and RDP sessions
+
+**Requirements**
+
+- **R1** An RDP profile opens a session with destination and credentials supplied to the renderer: the local RDP proxy listens only on 127.0.0.1 on an ephemeral port, proxyUrl is ws://127.0.0.1:<port>, rdpDestination is host.hostname with profile extra.rdpPort (default 3389), and the stored username and password of the profile reach the IronRDP client through sessions:rdp-credentials (getRdpCredentials).
+- **R2** Clean-path and handshake helpers validate RDP destinations before proxying
+- **R3** Shared GitHub #14 fix: when a saved remote host is opened without an explicit protocol (host list, host map, host window, restored pane), the renderer learns the resolved protocol and, for graphical sessions, proxyUrl and rdpDestination once the main process has resolved the transport. The status update carries or refreshes these fields (status event payload, or applySessionStatusUpdate reloads the session from sessions.list()). A host with an RDP profile renders RdpPane and one with a VNC profile renders VncPane, never TerminalPane; local_pty, ssh and wsl sessions still render TerminalPane, and failed sessions keep their error status and message.
+- **R4** RdpPane shows a clear state: Connecting, Connected (with the desktop size), Disconnected or Error with a readable message. When the RDP session ends or fails, the pane stays mounted and offers a Reconnect action inside the pane that starts a new IronRDP connection to the same proxyUrl and destination; it does not leave a blank pane.
+- **R5** RdpPane has a toolbar with Ctrl+Alt+Del (sends the Ctrl, Alt and Delete key sequence to the remote session), Reconnect and Disconnect. Disconnect shuts down the IronRDP session and shows Disconnected with Reconnect. Toolbar buttons do not keep keyboard focus away from the remote desktop.
+- **R6** The RDP canvas fits the pane when the mosaic pane is resized, split or maximized: the remote desktop is scaled to fit while keeping its aspect ratio, without clipping or scrollbars, and the session resize handler is still notified of the new size.
+- **R7** An RDP profile has an optional domain field (profile extra.rdpDomain). getCredentialsForRdp returns it together with username and password, and the renderer passes it to the IronRDP client. When the domain is empty or absent, the connection is made without a domain, as before. A username typed as DOMAIN\\user keeps working.
+- **R8** RDP passwords and credentials are never written to connection logs, session snapshots, workspace files or error messages, and profile passwords stay excluded from portable exports and cloud backups.
+- **R9** Automated tests run offline with mocks and local TCP/WebSocket servers only, without reaching vm-win-rdp or any network host. The developer docs (docs/source/) describe the RDP session, the routing fix and the domain field in English only.
+
+**Acceptance criteria**
+
+- **A1** (covers R1): RDP connection hooks and session manager paths are covered by tests
+- **A2** (covers R2): RdpCleanPathHandler unit tests pass
+- **A3** (covers R3): Renderer regression: a session stored as protocol local_pty without proxyUrl (the value sessions.open returns for a host-list open) receives a connected status update; after the update the store holds protocol rdp with proxyUrl and rdpDestination and SessionView renders RdpPane, and the same holds for protocol vnc with proxyUrl and VncPane. An ssh or local_pty session still renders TerminalPane.
+- **A4** (covers R3): Main-process regression: opening a remote host with an RDP default profile and with a VNC default profile without request.protocol returns a session that, once connected, is listed with the resolved protocol and proxyUrl (and rdpDestination for RDP); the status event lets the renderer learn them.
+- **A5** (covers R4): With IronRDP mocked, RdpPane shows Connecting, then Connected after connect resolves, and after the session ends or fails shows Disconnected or Error with the message and a Reconnect button; clicking it creates a new IronRDP connection to the same proxyUrl.
+- **A6** (covers R5): The toolbar Ctrl+Alt+Del button sends the Ctrl+Alt+Del key sequence through the active IronRDP session, Disconnect shuts it down and shows Disconnected, and Reconnect connects again to the same proxyUrl.
+- **A7** (covers R6): After a ResizeObserver resize of the pane container, the RDP canvas is fitted to the pane with its aspect ratio preserved and the IronRDP session resize is called with the new size.
+- **A8** (covers R7): getCredentialsForRdp returns extra.rdpDomain when set and no domain when it is absent; the RDP profile form edits the domain; the renderer passes the domain to the IronRDP client when present and connects without it when absent.
+- **A9** (covers R8): Connection log entries and error messages produced while connecting RDP with a stored password do not contain the password, and portable export strips profile password credential refs.
+- **A10** (covers R9): Typecheck, lint and the full desktop and core test suites pass offline.
+
+**Business objects:** `session` (write), `host` (read), `connection_profile` (read)
+
+**Emits:** `session.rdp.connect`
+
+**Consumes:** `session.rdp.ready`
+
+#### Open SSH sessions (`session.ssh.open`)
+
+*implemented* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · changed 2026-12-18 08:49 UTC
+
+Opens and maintains SSH sessions with credentials resolved from local or Vault backends
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G1 Reliable multi-session console management, G2 Responsive terminal and command execution
+
+**Requirements**
+
+- **R1** An SSH session opens for a host profile and streams data until closed or disconnected
+- **R2** Credentials are resolved through CredentialResolver without writing secrets into session snapshots
+- **R3** SSH output is decoded with a streaming UTF-8 decoder (one StringDecoder('utf8') per stream for stdout and for stderr), so a multi-byte character split across two 'data' chunks is emitted as that character. Today SshSession decodes every chunk with chunk.toString('utf8'), which turns the split bytes into U+FFFD replacement characters. ASCII output and escape sequences are unchanged.
+- **R4** SessionManager batches terminal output per session before sending it over IPC: consecutive 'data' chunks of one session that arrive within a short window (at most one animation frame, about 16 ms) are joined and sent as one session:data message, in the original order. Pending output of a session is flushed before that session's exit or disconnected status is sent, and when the session is closed or reconnected, so no output is lost or reordered. A single chunk is delivered without waiting longer than that window.
+- **R5** SessionManager sends session events only to windows that use them: session:data, session:exit and session:status are not sent to the connection log window, which listens only to session:log. session:log still reaches the log window. When a session is shown in a separate session or workspace window, its data still reaches the window that displays it, and a window never receives the same session:data message twice.
+
+**Acceptance criteria**
+
+- **A1** (covers R1): SessionManager and SSH helper tests cover open and status transitions
+- **A2** (covers R2): CredentialResolver tests resolve auth without returning raw vault payloads in snapshots
+- **A3** (covers R3): Feeding an SSH stream the UTF-8 bytes of a multi-byte character (for example the euro sign U+20AC or a Cyrillic letter) split across two data chunks yields the original character with no U+FFFD; a chunk containing only ASCII yields the same string as before.
+- **A4** (covers R4): With fake timers, several data chunks emitted by one session within the batching window produce one session:data message whose data is their concatenation in order; output still pending when the session exits is sent before session:exit; chunks of two sessions are not mixed.
+- **A5** (covers R5): With a log window set, session data, exit and status are not sent to the log window while session:log still is; data of a session registered to a session window reaches that window and is not delivered twice to the same webContents.
+
+**Business objects:** `session` (write), `host` (read), `connection_profile` (read)
+
+**Emits:** `session.ssh.connect`
+
+**Consumes:** `session.ssh.connected`, `session.ssh.data`
+
+#### Open VNC sessions (`session.vnc.open`)
+
+*implemented* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · changed 2026-12-18 08:20 UTC · Tickets: [CONSOLIERI-19](https://ecooz.youtrack.cloud/issue/CONSOLIERI-19)
+
+Proxies VNC connections through a local WebSocket-to-TCP proxy and renders a full graphical VNC terminal in a mosaic session pane via noVNC: connection states, password prompt, viewport scaling on pane resize, reconnect and toolbar actions, covered by unit and integration tests.
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G3 Graphical VNC and RDP sessions
+
+**Requirements**
+
+- **R1** A VNC profile opens a session whose local VncProxy listens only on 127.0.0.1 on an ephemeral port and returns proxyUrl ws://127.0.0.1:<port> to the renderer; the target is host.hostname and profile extra.vncPort (default port for vnc, 5900).
+- **R2** For each WebSocket client, VncProxy opens one TCP connection to the target and forwards bytes in both directions unchanged, sending TCP data to the client as binary WebSocket frames and writing client frames (Buffer, ArrayBuffer or fragment arrays) to TCP as bytes.
+- **R3** When the TCP side closes or errors, the paired WebSocket is closed; when the WebSocket closes, the TCP socket is destroyed; a TCP connection failure (unreachable host, refused port, DNS failure) closes only that WebSocket and never produces an unhandled promise rejection or an uncaught error in the main process.
+- **R4** VncProxy.stop() closes all open WebSocket clients and their TCP sockets, closes the WebSocket and HTTP servers and releases the local port; it is called when the session is closed or reconnected (SessionManager close/reconnect, VncSession.disconnect) and is safe to call twice.
+- **R5** VncPane renders the remote desktop with @novnc/novnc inside its mosaic pane and shows the state Connecting, Connected, Disconnected or a readable error; when the RFB connection drops or fails, the pane stays mounted with the error and a Reconnect action instead of a blank pane.
+- **R6** The stored VNC password is read through sessions:vnc-password IPC (getVncPassword) and passed to noVNC as credentials; the RFB client is created only after that lookup finishes (or the session has no profile), so the first connection attempt already has the stored password. When noVNC raises credentialsrequired, the pane shows a password input and sends the entered password with sendCredentials; a password typed in the pane is kept only in memory.
+- **R7** VNC passwords are never written to logs, session snapshots or workspace files, and profile passwords stay excluded from portable exports and cloud backups (credential refs profile:* are stripped on export).
+- **R8** The framebuffer is scaled to the pane (scaleViewport) and follows pane resizes: when the mosaic pane is resized, split or maximized, the canvas refits the pane without scrollbars or clipped areas.
+- **R9** Keyboard and mouse input of the focused pane go to the remote desktop through noVNC; a pane toolbar offers Ctrl+Alt+Del (sendCtrlAltDel), Reconnect and Disconnect, and toolbar buttons do not steal keyboard focus permanently from the remote desktop.
+- **R10** Boundary and negative cases are handled visibly: an empty hostname or a port outside 1-65535 fails the session with an error status and message; an unreachable VNC server ends in Disconnected/error with Reconnect; a wrong password or security failure shows an authentication error and lets the operator retry with another password; closing the pane disconnects the RFB client and stops the proxy.
+
+**Acceptance criteria**
+
+- **A1** (covers R1): VncProxy.start binds 127.0.0.1 on a free port, returns ws://127.0.0.1:<port>, and a VNC session created by SessionFactory exposes that proxyUrl using extra.vncPort or 5900.
+- **A2** (covers R2): Against a local mock TCP server, bytes sent by a WebSocket client arrive at the TCP server unchanged and bytes written by the TCP server arrive at the client as a binary frame with the same content, including binary data with bytes above 0x7f.
+- **A3** (covers R3): When the mock TCP server closes the connection, the WebSocket client is closed; when the client closes, the TCP connection ends; when the target refuses the connection, the client WebSocket is closed and no unhandledRejection is emitted.
+- **A4** (covers R4): After stop(), connected clients and their TCP sockets are closed and a new connection to the proxy port is refused; calling stop() twice does not throw; closing or reconnecting a VNC session stops its proxy.
+- **A5** (covers R5, R10): With @novnc/novnc mocked, VncPane shows Connecting, then Connected after the connect event, and after a disconnect or securityfailure event shows Disconnected or an authentication error with a Reconnect button; clicking Reconnect creates a new RFB for the same proxyUrl.
+- **A6** (covers R6): VncPane calls getVncPassword with the session profileId and constructs RFB only after it resolves, passing the password as credentials; when the mock RFB emits credentialsrequired, a password field appears and submitting it calls sendCredentials with the entered password.
+- **A7** (covers R7): sessions:vnc-password is served by sessionManager.getCredentialsForVnc, and portable export strips profile password credential refs.
+- **A8** (covers R8): The RFB created by VncPane has scaleViewport enabled, and a resize of the pane container (ResizeObserver) keeps the canvas fitted to the pane.
+- **A9** (covers R9): The toolbar Ctrl+Alt+Del button calls sendCtrlAltDel on the active RFB, Disconnect calls rfb.disconnect(), and Reconnect reconnects to the same proxyUrl.
+- **A10** (covers R10): Unmounting VncPane disconnects the RFB client; an invalid VNC target (empty host or port outside 1-65535) makes the session end with status error and a message.
+- **A11** (covers R1, R5, R9): Typecheck, lint and the full desktop test suite pass.
+
+**Business objects:** `session` (write), `host` (read), `connection_profile` (read)
+
+**Emits:** `session.vnc.connect`
+
+**Consumes:** `session.vnc.ready`
+
+### settings
+
+#### Edit app settings and UX profiles (`settings.app.edit`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
+
+Preferences, hotkeys, appearance UX profiles and session open mode
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G2 Responsive terminal and command execution, G4 Workspaces and profile portability
+
+**Requirements**
+
+- **R1** Operators can change app settings including keybindings and session open mode
+- **R2** UX profiles for terminal and chrome can be created and linked to hosts
+
+**Acceptance criteria**
+
+- **A1** (covers R1): AppPreferencesRepository tests pass
+- **A2** (covers R2): Hotkey match defaults include toggleMaximizePane
+
+**Business objects:** `ux_profile` (write), `ux_profile` (read)
+
+### shell
+
+#### Resolve local shell availability (`shell.availability.check`)
+
+*approved* · Component: @consoleri/core · added 2026-12-18 07:49 UTC
+
+Detects which local shells are available and resolves remote shell strings for SSH sessions
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G2 Responsive terminal and command execution
+
+**Requirements**
+
+- **R1** Local shell checkers report which shells exist on the machine
+- **R2** Remote shell resolution picks a usable shell string for SSH profiles
+
+**Acceptance criteria**
+
+- **A1** (covers R1): which and shell checker unit tests pass
+- **A2** (covers R2): resolveRemoteShell unit tests pass
+
+### vault
+
+#### Connect HashiCorp Vault (`vault.secrets.connect`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
+
+Configure Vault as a secret backend and resolve credentials for profiles
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G5 Secure secrets and external automation
+
+**Requirements**
+
+- **R1** Operators can configure Vault address and auth method and test the connection
+- **R2** CredentialResolver can read secrets from Vault when the backend is vault
+
+**Acceptance criteria**
+
+- **A1** (covers R1): vaultClient and preflight tests cover connection checks
+- **A2** (covers R2): SecretBackendService selects local or vault backends
+
+**Business objects:** `vault_settings` (write), `vault_settings` (read), `connection_profile` (read)
+
+**Emits:** `vault.secret.request`
+
+**Consumes:** `vault.secret.returned`
+
+### workspace
+
+#### Edit mosaic layouts (`workspace.layout.edit`)
+
+*approved* · Component: @consoleri/core · added 2026-12-18 07:49 UTC · Tickets: [CONSOLIERI-13](https://ecooz.youtrack.cloud/issue/CONSOLIERI-13)
+
+Pure insert, split, remove and migrate operations on mosaic layout trees
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G4 Workspaces and profile portability
+
+**Requirements**
+
+- **R1** Panes can be inserted, split and removed while keeping a valid mosaic tree
+- **R2** Older workspace layout JSON migrates to the current mosaic schema
+
+**Acceptance criteria**
+
+- **A1** (covers R1): layout unit tests cover insert, split and remove
+- **A2** (covers R2): migrate unit tests accept prior layout shapes
+
+**Business objects:** `mosaic_layout` (write), `mosaic_layout` (read)
+
+#### Manage mosaic workspaces (`workspace.mosaic.manage`)
+
+*implemented* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · changed 2026-12-18 08:49 UTC · Tickets: [CONSOLIERI-13](https://ecooz.youtrack.cloud/issue/CONSOLIERI-13)
+
+Save and restore mosaic workspaces with split panes, tabs, scrollback and command history
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G2 Responsive terminal and command execution, G4 Workspaces and profile portability
+
+**Requirements**
+
+- **R1** Operators can save and load a named workspace including pane session snapshots
+- **R2** Panes can be split and tabbed; scrollback and command history are restored with the pane
+- **R3** Terminals in hidden workspace tabs do not keep a WebGL context. Workspace tabs other than the active one stay mounted but hidden; today every pooled terminal loads a WebglAddon when it is created and keeps it while hidden, and Chromium limits the number of live WebGL contexts. When a tab becomes hidden, the WebGL addon of its terminals is disposed (falling back to the canvas or DOM renderer); when the tab becomes active again, the WebGL renderer is attached again. Scrollback, selection and the PTY size are kept across the switch.
+- **R4** Terminal fit and PTY resize are coalesced: a burst of ResizeObserver callbacks of a terminal pane (dragging a splitter, resizing or maximizing the window) leads to at most one fit and one sessions.resize IPC per animation frame, and a trailing fit after the burst so the final size is applied. A resize that does not change cols or rows does not send sessions.resize again.
+- **R5** The performance changes are covered by offline Vitest tests and described in the developer docs (docs/source/) in English only.
+
+**Acceptance criteria**
+
+- **A1** (covers R1): Workspace save/load paths are covered by desktop tests
+- **A2** (covers R2): Mosaic session ops and layout tests pass
+- **A3** (covers R3): With WebglAddon mocked, hiding the tab of a mounted terminal disposes its WebGL addon, and activating the tab again loads a new WebglAddon on the same Terminal instance; the terminal buffer content is unchanged and term.dispose is not called.
+- **A4** (covers R4): With fake animation frames, ten ResizeObserver callbacks in one frame call fit and sessions.resize at most once for that frame, the last size after the burst is applied, and a callback that leaves cols and rows unchanged sends no sessions.resize.
+- **A5** (covers R5): Typecheck, lint and the full desktop and core test suites pass offline.
+
+**Business objects:** `workspace` (write), `workspace_pane` (write), `session` (read), `mosaic_layout` (write), `mosaic_layout` (read)
+
+#### Maximize a workspace pane (`workspace.pane.maximize`)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · Tickets: [CONSOLIERI-14](https://ecooz.youtrack.cloud/issue/CONSOLIERI-14)
+
+Toggle a single mosaic pane to a fullscreen overlay inside the workspace window
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G4 Workspaces and profile portability
+
+**Requirements**
+
+- **R1** Operators can maximize and restore the focused pane via UI or the toggleMaximizePane hotkey
+
+**Acceptance criteria**
+
+- **A1** (covers R1): Mosaic toolbar/maximize behavior is covered by component tests
+
+**Business objects:** `workspace` (read), `workspace_pane` (read)
 
 ## 3. Data
 
@@ -190,15 +820,13 @@ flowchart TB
   n17 ==> n26
   n17 ==> n33
   n17 ==> n32
-  classDef draft stroke-dasharray: 4 3
-  class n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,n11,n12,n13,n14,n15,n16,n17,n18,n19,n20,n21,n22,n23,n24,n25,n26,n27,n28,n29,n30,n31,n32,n33 draft
 ```
 
 *Thick arrow: the feature writes the object · dotted arrow: the feature reads it · (n): an object used by n features, folded*
 
 ### Cloud backup (`cloud_backup`)
 
-*draft* · stored entity · Component: @consoleri/desktop
+*approved* · stored entity · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
 
 Encrypted backup stored in Consolieri Cloud (no plaintext secrets)
 
@@ -212,7 +840,7 @@ Encrypted backup stored in Consolieri Cloud (no plaintext secrets)
 
 ### Connection profile (`connection_profile`)
 
-*draft* · stored entity · Component: @consoleri/core
+*approved* · stored entity · Component: @consoleri/core · added 2026-12-18 07:49 UTC
 
 How Consolieri reaches a host (protocol, auth, jump host, shell)
 
@@ -232,7 +860,7 @@ How Consolieri reaches a host (protocol, auth, jump host, shell)
 
 ### Control client (`control_client`)
 
-*draft* · stored entity · Component: @consoleri/desktop
+*approved* · stored entity · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
 
 Registered MCP control client with token metadata and allow rules
 
@@ -247,7 +875,7 @@ Registered MCP control client with token metadata and allow rules
 
 ### Design token (`design_token`)
 
-*draft* · stored entity · Component: @consoleri/design-system
+*approved* · stored entity · Component: @consoleri/design-system · added 2026-12-18 07:49 UTC
 
 Named color, type, space or motion token consumed by the desktop Tailwind bridge
 
@@ -261,7 +889,7 @@ Named color, type, space or motion token consumed by the desktop Tailwind bridge
 
 ### Host (`host`)
 
-*draft* · stored entity · Component: @consoleri/core
+*approved* · stored entity · Component: @consoleri/core · added 2026-12-18 07:49 UTC
 
 Inventory entry for a remote or local machine operators connect to
 
@@ -290,7 +918,7 @@ Inventory entry for a remote or local machine operators connect to
 
 ### Host group (`host_group`)
 
-*draft* · stored entity · Component: @consoleri/desktop
+*approved* · stored entity · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
 
 Named group used to organize hosts in the browser
 
@@ -303,7 +931,7 @@ Named group used to organize hosts in the browser
 
 ### Local backup (`local_backup`)
 
-*draft* · stored entity · Component: @consoleri/desktop
+*approved* · stored entity · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
 
 On-disk backup archive of hosts, profiles and related settings
 
@@ -317,7 +945,7 @@ On-disk backup archive of hosts, profiles and related settings
 
 ### Mosaic layout (`mosaic_layout`)
 
-*draft* · stored entity · Component: @consoleri/core
+*approved* · stored entity · Component: @consoleri/core · added 2026-12-18 07:49 UTC
 
 Pure mosaic tree (splits and tabs) used by workspace panes
 
@@ -329,7 +957,7 @@ Pure mosaic tree (splits and tabs) used by workspace panes
 
 ### Report (`report`)
 
-*draft* · stored entity · Component: @consoleri/core
+*approved* · stored entity · Component: @consoleri/core · added 2026-12-18 07:49 UTC
 
 Saved connectivity, inventory or custom-test report definition and result
 
@@ -346,7 +974,7 @@ Saved connectivity, inventory or custom-test report definition and result
 
 ### Session (`session`)
 
-*draft* · stored entity · Component: @consoleri/desktop
+*approved* · stored entity · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
 
 Live or snapshotted console (SSH, local, WSL, VNC or RDP)
 
@@ -368,7 +996,7 @@ Live or snapshotted console (SSH, local, WSL, VNC or RDP)
 
 ### SSH key (`ssh_key`)
 
-*draft* · stored entity · Component: @consoleri/desktop
+*approved* · stored entity · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
 
 Managed SSH public/private key material and deploy targets
 
@@ -383,7 +1011,7 @@ Managed SSH public/private key material and deploy targets
 
 ### UX profile (`ux_profile`)
 
-*draft* · stored entity · Component: @consoleri/desktop
+*approved* · stored entity · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
 
 Terminal and chrome appearance profile linkable to hosts
 
@@ -398,7 +1026,7 @@ Terminal and chrome appearance profile linkable to hosts
 
 ### Vault settings (`vault_settings`)
 
-*draft* · stored entity · Component: @consoleri/desktop
+*approved* · stored entity · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
 
 HashiCorp Vault connection and auth settings for the secret backend
 
@@ -412,7 +1040,7 @@ HashiCorp Vault connection and auth settings for the secret backend
 
 ### Workspace (`workspace`)
 
-*draft* · stored entity · Component: @consoleri/desktop
+*approved* · stored entity · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
 
 Named mosaic of panes with session snapshots saved for relaunch
 
@@ -427,7 +1055,7 @@ Named mosaic of panes with session snapshots saved for relaunch
 
 ### Workspace pane (`workspace_pane`)
 
-*draft* · stored entity · Component: @consoleri/desktop
+*approved* · stored entity · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC
 
 One mosaic pane bound to a session snapshot inside a workspace
 
@@ -448,601 +1076,6 @@ none
 
 none
 
-## 6. Drafts
-
-*Not agreed yet: these features may still change.*
-
-### app
-
-#### Export and import app bundles (`app.bundle.export`)
-
-*draft* · Component: @consoleri/desktop
-
-Portable import/export of hosts, profiles, workspaces and related settings
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G4 Workspaces and profile portability, G5 Secure secrets and external automation
-
-**Requirements**
-
-- **R1** Operators can export and import an app bundle to move inventory between machines
-- **R2** Secret values are not written into export documents; credential refs remain refs
-
-**Acceptance criteria**
-
-- **A1** (covers R1, R2): AppImportExportService tests cover export/import round-trips
-
-**Business objects:** `host` (write), `connection_profile` (write), `workspace` (write)
-
-#### Install in-app updates (`app.update.install`)
-
-*draft* · Component: @consoleri/desktop · Tickets: [CONSOLIERI-12](https://ecooz.youtrack.cloud/issue/CONSOLIERI-12)
-
-Roadmap capability for notifying, downloading and installing updates inside the app
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G4 Workspaces and profile portability
-
-**Requirements**
-
-- **R1** Packaged builds will notify about updates and install signed releases in-app
-- **R2** Until implemented, publish configuration remains a placeholder and does not break packaging
-
-**Acceptance criteria**
-
-- **A1** (covers R2): Desktop package still builds with the current electron-builder publish stub
-- **A2** (covers R1): Update installer behavior will be covered by dedicated tests once implemented
-
-**Decisions**
-
-- **D1** Keep electron-builder publish as a placeholder until CONSOLIERI-12 chooses channel and signing — Packaging must keep working before in-app updates ship
-
-### backup
-
-#### Manage local backups (`backup.local.manage`)
-
-*draft* · Component: @consoleri/desktop
-
-Create, list, restore and delete on-disk backups of hosts and settings
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G4 Workspaces and profile portability
-
-**Requirements**
-
-- **R1** Operators can create a local backup and restore it later from Settings
-- **R2** Backup settings control schedule and destination folder without storing secrets in plaintext logs
-
-**Acceptance criteria**
-
-- **A1** (covers R1, R2): Backup service paths are exercised by desktop tests or import/export coverage
-
-**Business objects:** `local_backup` (write), `local_backup` (read), `host` (read), `connection_profile` (read)
-
-### cloud
-
-#### Sync with Consolieri Cloud (`cloud.sync.manage`)
-
-*draft* · Component: @consoleri/desktop · Tickets: [CONSOLIERI-8](https://ecooz.youtrack.cloud/issue/CONSOLIERI-8)
-
-OAuth login, encrypted cloud backups and settings sync without uploading passwords
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G4 Workspaces and profile portability, G5 Secure secrets and external automation
-
-**Requirements**
-
-- **R1** Operators can sign in to Consolieri Cloud and push or pull encrypted backups
-- **R2** Passwords and Vault tokens never leave the client in cloud backup payloads
-- **R3** Personal subscription gates are enforced when the API requires them
-
-**Acceptance criteria**
-
-- **A1** (covers R1): Sync crypto and coordinator tests cover encrypt/decrypt of portable exports
-- **A2** (covers R2): Portable export omits secret material
-- **A3** (covers R3): Cloud status surfaces PERSONAL_SUBSCRIPTION_REQUIRED when the API requires a personal plan
-
-**Business objects:** `cloud_backup` (write), `cloud_backup` (read), `host` (write), `connection_profile` (write)
-
-**Emits:** `cloud.sync.push`
-
-**Consumes:** `cloud.sync.pulled`
-
-### control
-
-#### Serve control MCP (`control.mcp.serve`)
-
-*draft* · Component: @consoleri/desktop
-
-Optional local MCP server for listing and opening Consolieri windows with token auth
-
-**Actors:** SRE / DevOps engineer, MCP client
-
-**Serves goals:** G5 Secure secrets and external automation
-
-**Requirements**
-
-- **R1** When enabled, the control server exposes MCP tools to list and open windows
-- **R2** Clients authenticate with a token; sensitive actions can require operator confirmation
-
-**Acceptance criteria**
-
-- **A1** (covers R1): Control recipes and auth unit tests pass
-- **A2** (covers R2): Confirm and auth helpers enforce token and confirmation rules
-
-**Business objects:** `control_client` (write), `control_client` (read), `workspace` (read)
-
-**Emits:** `control.mcp.reply`
-
-**Consumes:** `control.mcp.invoke`
-
-### design
-
-#### Provide design tokens (`design.tokens.provide`)
-
-*draft* · Component: @consoleri/design-system
-
-Canonical Open Design tokens and Consolieri app extensions consumed by the desktop UI
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G1 Reliable multi-session console management
-
-**Requirements**
-
-- **R1** Token CSS variables stay in sync with hex.json for the colors the app imports
-
-**Acceptance criteria**
-
-- **A1** (covers R1): Root design-token sync check passes
-
-**Business objects:** `design_token` (write), `design_token` (read)
-
-### host
-
-#### Manage host inventory (`host.inventory.manage`)
-
-*draft* · Component: @consoleri/desktop
-
-Create, update, delete and browse hosts, groups and tags in the Host browser
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G1 Reliable multi-session console management
-
-**Requirements**
-
-- **R1** Operators can create, update and delete hosts with hostname, port, OS, tags and group
-- **R2** Host groups can be listed and created for organizing the inventory
-
-**Acceptance criteria**
-
-- **A1** (covers R1): HostRepository CRUD tests create, update and delete hosts
-- **A2** (covers R2): Host groups are persisted and listed with hosts
-
-**Business objects:** `host` (write), `host_group` (write), `host_group` (read)
-
-#### Manage and deploy SSH keys (`host.key.manage`)
-
-*draft* · Component: @consoleri/desktop
-
-Import, list, assign and deploy SSH keys to hosts
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G1 Reliable multi-session console management, G5 Secure secrets and external automation
-
-**Requirements**
-
-- **R1** Operators can add and remove managed SSH keys
-- **R2** A key can be deployed to an assignable host over an existing connection path
-
-**Acceptance criteria**
-
-- **A1** (covers R1): Key service list/add/remove paths are covered by tests
-- **A2** (covers R2): Deploy path is exercised in key tests or documented smoke
-
-**Business objects:** `ssh_key` (write), `ssh_key` (read), `host` (read)
-
-#### Normalize host and profile inputs (`host.model.normalize`)
-
-*draft* · Component: @consoleri/core
-
-Pure helpers that map and validate host and profile fields shared by the desktop app
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G1 Reliable multi-session console management
-
-**Requirements**
-
-- **R1** Host and profile inputs are normalized into stable domain shapes before persistence
-
-**Acceptance criteria**
-
-- **A1** (covers R1): normalizeInputs tests cover required fields and invalid combinations
-
-**Business objects:** `host` (write), `connection_profile` (write)
-
-#### Manage connection profiles (`host.profile.manage`)
-
-*draft* · Component: @consoleri/desktop
-
-CRUD for connection profiles linked to hosts, including auth method and credential refs
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G1 Reliable multi-session console management, G5 Secure secrets and external automation
-
-**Requirements**
-
-- **R1** Operators can create, update, delete, link and unlink connection profiles on hosts
-- **R2** Profiles store protocol, username, auth method and credentialRef without storing the secret value
-
-**Acceptance criteria**
-
-- **A1** (covers R1, R2): Profile persistence and link tests pass
-
-**Business objects:** `connection_profile` (write), `host` (read)
-
-### key
-
-#### Resolve credential references (`key.credential.ref`)
-
-*draft* · Component: @consoleri/core
-
-Parses and formats opaque credential references used by profiles and key deploy
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G5 Secure secrets and external automation
-
-**Requirements**
-
-- **R1** Credential refs round-trip without exposing secret material in the reference string
-
-**Acceptance criteria**
-
-- **A1** (covers R1): credentialRef unit tests pass
-
-**Business objects:** `connection_profile` (read)
-
-### map
-
-#### Build host network and logical graphs (`map.graph.build`)
-
-*draft* · Component: @consoleri/core
-
-Builds layout graphs for the network and logical map views from hosts and relations
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G1 Reliable multi-session console management
-
-**Requirements**
-
-- **R1** A graph can be built from hosts, gateway links and tag clusters for map rendering
-
-**Acceptance criteria**
-
-- **A1** (covers R1): buildGraph and logical layout unit tests pass
-
-**Business objects:** `host` (read)
-
-#### Show host network map (`map.network.show`)
-
-*draft* · Component: @consoleri/desktop
-
-Renders logical and network map views of hosts, gateways and tags
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G1 Reliable multi-session console management
-
-**Requirements**
-
-- **R1** Operators can switch between logical and network map views of the inventory
-
-**Acceptance criteria**
-
-- **A1** (covers R1): Core graph builders used by the map view pass unit tests
-
-**Business objects:** `host` (read)
-
-### report
-
-#### Run host reports (`report.host.run`)
-
-*draft* · Component: @consoleri/desktop
-
-Create and run connectivity, inventory and custom-test reports against selected hosts
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G1 Reliable multi-session console management
-
-**Requirements**
-
-- **R1** Operators can define and run connectivity, inventory and custom-test reports
-- **R2** Report progress updates the UI and results can be opened in a report window
-
-**Acceptance criteria**
-
-- **A1** (covers R1): Report-related desktop tests pass
-- **A2** (covers R2): Report window registry tests pass
-
-**Business objects:** `report` (write), `report` (read), `host` (read), `session` (read)
-
-#### Format report results (`report.result.format`)
-
-*draft* · Component: @consoleri/core
-
-Normalizes and formats connectivity, inventory and custom-test report results for HTML and text
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G1 Reliable multi-session console management
-
-**Requirements**
-
-- **R1** Report results normalize into stable shapes and render as HTML or text without losing host status
-
-**Acceptance criteria**
-
-- **A1** (covers R1): report format and normalize unit tests pass
-
-**Business objects:** `report` (write), `report` (read)
-
-### session
-
-#### Open local and WSL shells (`session.local.open`)
-
-*draft* · Component: @consoleri/desktop
-
-Opens local PTY and WSL sessions with shell availability and history support
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G1 Reliable multi-session console management, G2 Responsive terminal and command execution
-
-**Requirements**
-
-- **R1** Operators can open an available local shell as a session pane
-- **R2** On Windows, listed WSL distributions can be opened as sessions
-
-**Acceptance criteria**
-
-- **A1** (covers R1): Local shell availability and PTY session tests pass
-- **A2** (covers R2): WSL list parsing and open paths are covered in core/desktop tests
-
-**Business objects:** `session` (write)
-
-**Emits:** `session.local.start`, `session.wsl.start`
-
-**Consumes:** `session.local.started`, `session.wsl.started`
-
-#### Open RDP sessions (`session.rdp.open`)
-
-*draft* · Component: @consoleri/desktop · Tickets: [CONSOLIERI-20](https://ecooz.youtrack.cloud/issue/CONSOLIERI-20)
-
-Opens RDP sessions through the local proxy and IronRDP renderer path
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G3 Graphical VNC and RDP sessions
-
-**Requirements**
-
-- **R1** An RDP profile opens a session with destination and credentials supplied to the renderer
-- **R2** Clean-path and handshake helpers validate RDP destinations before proxying
-
-**Acceptance criteria**
-
-- **A1** (covers R1): RDP connection hooks and session manager paths are covered by tests
-- **A2** (covers R2): RdpCleanPathHandler unit tests pass
-
-**Business objects:** `session` (write), `host` (read), `connection_profile` (read)
-
-**Emits:** `session.rdp.connect`
-
-**Consumes:** `session.rdp.ready`
-
-#### Open SSH sessions (`session.ssh.open`)
-
-*draft* · Component: @consoleri/desktop
-
-Opens and maintains SSH sessions with credentials resolved from local or Vault backends
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G1 Reliable multi-session console management, G2 Responsive terminal and command execution
-
-**Requirements**
-
-- **R1** An SSH session opens for a host profile and streams data until closed or disconnected
-- **R2** Credentials are resolved through CredentialResolver without writing secrets into session snapshots
-
-**Acceptance criteria**
-
-- **A1** (covers R1): SessionManager and SSH helper tests cover open and status transitions
-- **A2** (covers R2): CredentialResolver tests resolve auth without returning raw vault payloads in snapshots
-
-**Business objects:** `session` (write), `host` (read), `connection_profile` (read)
-
-**Emits:** `session.ssh.connect`
-
-**Consumes:** `session.ssh.connected`, `session.ssh.data`
-
-#### Open VNC sessions (`session.vnc.open`)
-
-*draft* · Component: @consoleri/desktop · Tickets: [CONSOLIERI-19](https://ecooz.youtrack.cloud/issue/CONSOLIERI-19)
-
-Proxies VNC connections and renders them in a session pane via noVNC
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G3 Graphical VNC and RDP sessions
-
-**Requirements**
-
-- **R1** A VNC profile opens a session with a local proxy URL for the renderer
-- **R2** VNC passwords are requested through IPC and not stored in cloud backups
-
-**Acceptance criteria**
-
-- **A1** (covers R1): VNC proxy constructs a session proxy URL for the pane
-- **A2** (covers R2): sessions:vnc-password IPC is registered for the renderer pane
-
-**Business objects:** `session` (write), `host` (read), `connection_profile` (read)
-
-**Emits:** `session.vnc.connect`
-
-**Consumes:** `session.vnc.ready`
-
-### settings
-
-#### Edit app settings and UX profiles (`settings.app.edit`)
-
-*draft* · Component: @consoleri/desktop
-
-Preferences, hotkeys, appearance UX profiles and session open mode
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G2 Responsive terminal and command execution, G4 Workspaces and profile portability
-
-**Requirements**
-
-- **R1** Operators can change app settings including keybindings and session open mode
-- **R2** UX profiles for terminal and chrome can be created and linked to hosts
-
-**Acceptance criteria**
-
-- **A1** (covers R1): AppPreferencesRepository tests pass
-- **A2** (covers R2): Hotkey match defaults include toggleMaximizePane
-
-**Business objects:** `ux_profile` (write), `ux_profile` (read)
-
-### shell
-
-#### Resolve local shell availability (`shell.availability.check`)
-
-*draft* · Component: @consoleri/core
-
-Detects which local shells are available and resolves remote shell strings for SSH sessions
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G2 Responsive terminal and command execution
-
-**Requirements**
-
-- **R1** Local shell checkers report which shells exist on the machine
-- **R2** Remote shell resolution picks a usable shell string for SSH profiles
-
-**Acceptance criteria**
-
-- **A1** (covers R1): which and shell checker unit tests pass
-- **A2** (covers R2): resolveRemoteShell unit tests pass
-
-### vault
-
-#### Connect HashiCorp Vault (`vault.secrets.connect`)
-
-*draft* · Component: @consoleri/desktop
-
-Configure Vault as a secret backend and resolve credentials for profiles
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G5 Secure secrets and external automation
-
-**Requirements**
-
-- **R1** Operators can configure Vault address and auth method and test the connection
-- **R2** CredentialResolver can read secrets from Vault when the backend is vault
-
-**Acceptance criteria**
-
-- **A1** (covers R1): vaultClient and preflight tests cover connection checks
-- **A2** (covers R2): SecretBackendService selects local or vault backends
-
-**Business objects:** `vault_settings` (write), `vault_settings` (read), `connection_profile` (read)
-
-**Emits:** `vault.secret.request`
-
-**Consumes:** `vault.secret.returned`
-
-### workspace
-
-#### Edit mosaic layouts (`workspace.layout.edit`)
-
-*draft* · Component: @consoleri/core · Tickets: [CONSOLIERI-13](https://ecooz.youtrack.cloud/issue/CONSOLIERI-13)
-
-Pure insert, split, remove and migrate operations on mosaic layout trees
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G4 Workspaces and profile portability
-
-**Requirements**
-
-- **R1** Panes can be inserted, split and removed while keeping a valid mosaic tree
-- **R2** Older workspace layout JSON migrates to the current mosaic schema
-
-**Acceptance criteria**
-
-- **A1** (covers R1): layout unit tests cover insert, split and remove
-- **A2** (covers R2): migrate unit tests accept prior layout shapes
-
-**Business objects:** `mosaic_layout` (write), `mosaic_layout` (read)
-
-#### Manage mosaic workspaces (`workspace.mosaic.manage`)
-
-*draft* · Component: @consoleri/desktop · Tickets: [CONSOLIERI-13](https://ecooz.youtrack.cloud/issue/CONSOLIERI-13)
-
-Save and restore mosaic workspaces with split panes, tabs, scrollback and command history
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G2 Responsive terminal and command execution, G4 Workspaces and profile portability
-
-**Requirements**
-
-- **R1** Operators can save and load a named workspace including pane session snapshots
-- **R2** Panes can be split and tabbed; scrollback and command history are restored with the pane
-
-**Acceptance criteria**
-
-- **A1** (covers R1): Workspace save/load paths are covered by desktop tests
-- **A2** (covers R2): Mosaic session ops and layout tests pass
-
-**Business objects:** `workspace` (write), `workspace_pane` (write), `session` (read), `mosaic_layout` (write), `mosaic_layout` (read)
-
-#### Maximize a workspace pane (`workspace.pane.maximize`)
-
-*draft* · Component: @consoleri/desktop · Tickets: [CONSOLIERI-14](https://ecooz.youtrack.cloud/issue/CONSOLIERI-14)
-
-Toggle a single mosaic pane to a fullscreen overlay inside the workspace window
-
-**Actors:** SRE / DevOps engineer
-
-**Serves goals:** G4 Workspaces and profile portability
-
-**Requirements**
-
-- **R1** Operators can maximize and restore the focused pane via UI or the toggleMaximizePane hotkey
-
-**Acceptance criteria**
-
-- **A1** (covers R1): Mosaic toolbar/maximize behavior is covered by component tests
-
-**Business objects:** `workspace` (read), `workspace_pane` (read)
-
-## 7. Problems
+## 6. Problems
 
 The model has no validation problems.

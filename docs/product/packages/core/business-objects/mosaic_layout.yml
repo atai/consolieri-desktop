@@ -1,7 +1,7 @@
 id: mosaic_layout
 name: Mosaic layout
 owner: atai
-lifecycle: draft
+lifecycle: approved
 description: Pure mosaic tree (splits and tabs) used by workspace panes
 active: true
 fields:
@@ -9,3 +9,5 @@ fields:
     type: json
     description: MosaicNode tree (pane id, split or tabs)
 tables: []
+created: '2026-12-18T07:49:29Z'
+updated: '2026-12-18T07:49:29Z'

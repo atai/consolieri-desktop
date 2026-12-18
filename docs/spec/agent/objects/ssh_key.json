@@ -6,7 +6,7 @@
     "name": "SSH key",
     "description": "Managed SSH public/private key material and deploy targets",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -25,7 +25,9 @@
         "name": "source",
         "type": "string"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:28Z",
+    "updated": "2026-12-18T07:49:28Z"
   },
   "usedBy": [
     {

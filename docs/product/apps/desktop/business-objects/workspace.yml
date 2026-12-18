@@ -1,7 +1,7 @@
 id: workspace
 name: Workspace
 owner: atai
-lifecycle: draft
+lifecycle: approved
 description: Named mosaic of panes with session snapshots saved for relaunch
 active: true
 fields:
@@ -14,3 +14,5 @@ fields:
   - name: isLastActive
     type: boolean
 tables: []
+created: '2026-12-18T07:49:28Z'
+updated: '2026-12-18T07:49:28Z'

@@ -7,7 +7,7 @@
     "bounded_context": "design",
     "entity": "tokens",
     "action": "provide",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Canonical Open Design tokens and Consolieri app extensions consumed by the desktop UI",
     "source_file": "tokens.css",
     "links_check": "agent",
@@ -59,7 +59,9 @@
         "file": "tailwind-v4.css",
         "role": "Tailwind bridge"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:26Z",
+    "updated": "2026-12-18T07:49:26Z"
   },
   "goals": [
     {

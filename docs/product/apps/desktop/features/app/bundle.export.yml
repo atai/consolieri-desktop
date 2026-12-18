@@ -4,13 +4,17 @@ bounded_context: app
 entity: bundle
 action: export
 owner: atai
-lifecycle: draft
-description: Portable import/export of hosts, profiles, workspaces and related settings
-source_file: main/settings/AppImportExportService.ts
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Portable import/export of hosts, profiles, workspaces and related settings
+source_file: main/settings/AppImportExportService.ts
+calls:
+  - host.inventory.manage
+  - host.profile.manage
+  - workspace.mosaic.manage
 objects:
   - id: host
     access: write
@@ -27,15 +31,15 @@ requirements:
     text: Secret values are not written into export documents; credential refs remain refs
 acceptance:
   - id: A1
-    covers: [R1, R2]
+    covers:
+      - R1
+      - R2
     text: AppImportExportService tests cover export/import round-trips
     verify: pnpm --filter @consoleri/desktop test AppImportExportService
-goals: [G4, G5]
+goals:
+  - G4
+  - G5
 links_check: agent
-calls:
-  - host.inventory.manage
-  - host.profile.manage
-  - workspace.mosaic.manage
 code_refs:
   - component: apps-desktop
     file: main/settings/AppImportExportService.ts
@@ -43,3 +47,5 @@ code_refs:
   - component: packages-core
     file: appBundle/export.ts
     role: bundle format
+created: '2026-12-18T07:49:24Z'
+updated: '2026-12-18T07:49:24Z'

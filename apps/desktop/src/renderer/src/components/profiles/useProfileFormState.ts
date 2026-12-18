@@ -46,6 +46,7 @@ export interface ProfileFormState {
   shell: string
   jumpHostId: string
   rdpPort: number
+  rdpDomain: string
   vncPort: number
   isDefault: boolean
   cloneFromProfileId: string | null
@@ -65,6 +66,7 @@ export interface ProfileFormState {
   setShell: (v: string) => void
   setJumpHostId: (v: string) => void
   setRdpPort: (v: number) => void
+  setRdpDomain: (v: string) => void
   setVncPort: (v: number) => void
   setIsDefault: (v: boolean) => void
   setShowPickDialog: (v: boolean) => void
@@ -105,6 +107,10 @@ export function useProfileFormState(options: UseProfileFormStateOptions): Profil
   const [shell, setShell] = useState(profile?.shell ?? '')
   const [jumpHostId, setJumpHostId] = useState(profile?.jumpHostId ?? '')
   const [rdpPort, setRdpPort] = useState(resolveRdpPort(profile?.extra))
+  const [rdpDomain, setRdpDomain] = useState(() => {
+    const raw = profile?.extra?.rdpDomain
+    return typeof raw === 'string' ? raw : ''
+  })
   const [vncPort, setVncPort] = useState(
     (profile?.extra?.vncPort as number) ?? defaultPortForProtocol('vnc')
   )
@@ -197,6 +203,7 @@ export function useProfileFormState(options: UseProfileFormStateOptions): Profil
       setShell(template.shell)
       setJumpHostId(template.jumpHostId)
       setRdpPort(template.rdpPort)
+      setRdpDomain(template.rdpDomain)
       setVncPort(template.vncPort)
       setSelectedKeyPath(template.selectedKeyPath)
       setPassword('')
@@ -240,7 +247,12 @@ export function useProfileFormState(options: UseProfileFormStateOptions): Profil
     setSaving(true)
     try {
       const extra: Record<string, unknown> = { ...(profile?.extra ?? {}) }
-      if (protocol === 'rdp') extra.rdpPort = rdpPort
+      if (protocol === 'rdp') {
+        extra.rdpPort = rdpPort
+        const trimmedDomain = rdpDomain.trim()
+        if (trimmedDomain) extra.rdpDomain = trimmedDomain
+        else delete extra.rdpDomain
+      }
       if (protocol === 'vnc') extra.vncPort = vncPort
 
       const rawInput: ProfileFormInput = {
@@ -355,6 +367,7 @@ export function useProfileFormState(options: UseProfileFormStateOptions): Profil
     shell,
     jumpHostId,
     rdpPort,
+    rdpDomain,
     vncPort,
     isDefault,
     cloneFromProfileId,
@@ -375,6 +388,7 @@ export function useProfileFormState(options: UseProfileFormStateOptions): Profil
     setShell,
     setJumpHostId,
     setRdpPort,
+    setRdpDomain,
     setVncPort,
     setIsDefault,
     setShowPickDialog,

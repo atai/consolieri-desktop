@@ -4,15 +4,19 @@ bounded_context: cloud
 entity: sync
 action: manage
 owner: atai
-lifecycle: draft
-description: OAuth login, encrypted cloud backups and settings sync without uploading passwords
-source_file: main/cloud/CloudSyncCoordinator.ts
+lifecycle: approved
 tags: []
 emits:
   - cloud.sync.push
 consumes:
   - cloud.sync.pulled
 apis: []
+description: OAuth login, encrypted cloud backups and settings sync without uploading passwords
+source_file: main/cloud/CloudSyncCoordinator.ts
+calls:
+  - backup.local.manage
+  - host.inventory.manage
+  - host.profile.manage
 objects:
   - id: cloud_backup
     access: write
@@ -33,24 +37,26 @@ requirements:
     text: Personal subscription gates are enforced when the API requires them
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: Sync crypto and coordinator tests cover encrypt/decrypt of portable exports
     verify: pnpm --filter @consoleri/desktop test SyncCrypto
   - id: A2
-    covers: [R2]
+    covers:
+      - R2
     text: Portable export omits secret material
     verify: pnpm --filter @consoleri/desktop test AppImportExportService
   - id: A3
-    covers: [R3]
+    covers:
+      - R3
     text: Cloud status surfaces PERSONAL_SUBSCRIPTION_REQUIRED when the API requires a personal plan
     verify: pnpm --filter @consoleri/desktop test SyncCrypto
-goals: [G4, G5]
-tickets: [CONSOLIERI-8]
+goals:
+  - G4
+  - G5
+tickets:
+  - CONSOLIERI-8
 links_check: agent
-calls:
-  - backup.local.manage
-  - host.inventory.manage
-  - host.profile.manage
 code_refs:
   - component: apps-desktop
     file: main/cloud/CloudSyncCoordinator.ts
@@ -61,3 +67,5 @@ code_refs:
   - component: apps-desktop
     file: renderer/src/components/settings/CloudSettingsPanel.tsx
     role: UI
+created: '2026-12-18T07:49:25Z'
+updated: '2026-12-18T07:49:25Z'

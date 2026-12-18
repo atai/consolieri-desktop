@@ -7,7 +7,7 @@
     "bounded_context": "workspace",
     "entity": "layout",
     "action": "edit",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Pure insert, split, remove and migrate operations on mosaic layout trees",
     "source_file": "workspace/layout.ts",
     "links_check": "agent",
@@ -69,7 +69,9 @@
     ],
     "tickets": [
       "CONSOLIERI-13"
-    ]
+    ],
+    "created": "2026-12-18T07:49:27Z",
+    "updated": "2026-12-18T07:49:27Z"
   },
   "goals": [
     {

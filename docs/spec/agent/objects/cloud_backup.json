@@ -6,7 +6,7 @@
     "name": "Cloud backup",
     "description": "Encrypted backup stored in Consolieri Cloud (no plaintext secrets)",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -21,7 +21,9 @@
         "name": "label",
         "type": "string?"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:27Z",
+    "updated": "2026-12-18T07:49:27Z"
   },
   "usedBy": [
     {

@@ -1,4 +1,6 @@
 import net from 'node:net'
+import { StringDecoder } from 'node:string_decoder'
+import { EventEmitter } from 'node:events'
 import { Client, type ConnectConfig } from 'ssh2'
 import { defaultPortForProtocol, resolveRemoteShellInvoke, sshDebugEnabled } from '@consoleri/core'
 import type { ShellPromptMode } from '@consoleri/core'
@@ -6,6 +8,27 @@ import type { ConnectionProfile, Host } from '../../shared/types'
 import type { ResolvedCredentials } from '../services/CredentialResolver'
 import { BaseTransport } from './Transport'
 import type { ConnectionLog } from './ConnectionLog'
+
+/**
+ * Attach streaming UTF-8 decoders to an SSH channel (stdout + stderr).
+ * Multi-byte characters split across chunks are reassembled without U+FFFD.
+ * Exported for unit tests.
+ */
+export function bindUtf8StreamData(
+  stream: EventEmitter & { stderr?: EventEmitter | null },
+  onData: (text: string) => void
+): void {
+  const stdoutDecoder = new StringDecoder('utf8')
+  const stderrDecoder = new StringDecoder('utf8')
+  stream.on('data', (data: Buffer) => {
+    const text = stdoutDecoder.write(data)
+    if (text) onData(text)
+  })
+  stream.stderr?.on('data', (data: Buffer) => {
+    const text = stderrDecoder.write(data)
+    if (text) onData(text)
+  })
+}
 
 export interface SshConnectOptions {
   host: Host
@@ -244,9 +267,8 @@ export class SshSession extends BaseTransport {
 
     this.stream = stream
     log.append(sessionId, 'info', 'Shell channel open')
-    stream.on('data', (data: Buffer) => this.emit('data', data.toString('utf8')))
+    bindUtf8StreamData(stream, (text) => this.emit('data', text))
     stream.on('close', (code: number) => this.emit('exit', code ?? 0))
-    stream.stderr?.on('data', (data: Buffer) => this.emit('data', data.toString('utf8')))
   }
 
   write(data: string): void {

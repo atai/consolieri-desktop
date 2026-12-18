@@ -6,7 +6,7 @@
     "name": "Workspace pane",
     "description": "One mosaic pane bound to a session snapshot inside a workspace",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -25,7 +25,9 @@
         "name": "sessionSnapshotJson",
         "type": "text"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:28Z",
+    "updated": "2026-12-18T07:49:28Z"
   },
   "usedBy": [
     {

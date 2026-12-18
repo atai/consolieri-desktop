@@ -7,7 +7,7 @@
       "kind": "feature",
       "ref": "app.bundle.export",
       "label": "Export and import app bundles",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "app",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -16,7 +16,7 @@
       "kind": "feature",
       "ref": "backup.local.manage",
       "label": "Manage local backups",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "backup",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -25,7 +25,7 @@
       "kind": "feature",
       "ref": "cloud.sync.manage",
       "label": "Sync with Consolieri Cloud",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "cloud",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -34,7 +34,7 @@
       "kind": "feature",
       "ref": "control.mcp.serve",
       "label": "Serve control MCP",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "control",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -43,7 +43,7 @@
       "kind": "feature",
       "ref": "design.tokens.provide",
       "label": "Provide design tokens",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "design",
       "component": "d5cf79b7-408f-4bc8-b775-22783579fc15"
     },
@@ -52,7 +52,7 @@
       "kind": "feature",
       "ref": "host.inventory.manage",
       "label": "Manage host inventory",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "host",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -61,7 +61,7 @@
       "kind": "feature",
       "ref": "host.key.manage",
       "label": "Manage and deploy SSH keys",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "host",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -70,7 +70,7 @@
       "kind": "feature",
       "ref": "report.host.run",
       "label": "Run host reports",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "report",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -79,7 +79,7 @@
       "kind": "feature",
       "ref": "report.result.format",
       "label": "Format report results",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "report",
       "component": "37c23849-2c43-47fe-904e-71d45d7fadca"
     },
@@ -88,7 +88,7 @@
       "kind": "feature",
       "ref": "session.local.open",
       "label": "Open local and WSL shells",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "session",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -97,7 +97,7 @@
       "kind": "feature",
       "ref": "session.rdp.open",
       "label": "Open RDP sessions",
-      "lifecycle": "draft",
+      "lifecycle": "implemented",
       "bounded_context": "session",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -106,7 +106,7 @@
       "kind": "feature",
       "ref": "session.ssh.open",
       "label": "Open SSH sessions",
-      "lifecycle": "draft",
+      "lifecycle": "implemented",
       "bounded_context": "session",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -115,7 +115,7 @@
       "kind": "feature",
       "ref": "session.vnc.open",
       "label": "Open VNC sessions",
-      "lifecycle": "draft",
+      "lifecycle": "implemented",
       "bounded_context": "session",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -124,7 +124,7 @@
       "kind": "feature",
       "ref": "settings.app.edit",
       "label": "Edit app settings and UX profiles",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "settings",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -133,7 +133,7 @@
       "kind": "feature",
       "ref": "vault.secrets.connect",
       "label": "Connect HashiCorp Vault",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "vault",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -142,7 +142,7 @@
       "kind": "feature",
       "ref": "workspace.layout.edit",
       "label": "Edit mosaic layouts",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "workspace",
       "component": "37c23849-2c43-47fe-904e-71d45d7fadca"
     },
@@ -151,7 +151,7 @@
       "kind": "feature",
       "ref": "workspace.mosaic.manage",
       "label": "Manage mosaic workspaces",
-      "lifecycle": "draft",
+      "lifecycle": "implemented",
       "bounded_context": "workspace",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -160,7 +160,7 @@
       "kind": "feature",
       "ref": "workspace.pane.maximize",
       "label": "Maximize a workspace pane",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "workspace",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -169,7 +169,7 @@
       "kind": "hub",
       "ref": "connection_profile",
       "label": "Connection profile",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "37c23849-2c43-47fe-904e-71d45d7fadca",
       "count": 10
     },
@@ -178,7 +178,7 @@
       "kind": "hub",
       "ref": "host",
       "label": "Host",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "37c23849-2c43-47fe-904e-71d45d7fadca",
       "count": 13
     },
@@ -187,7 +187,7 @@
       "kind": "object",
       "ref": "cloud_backup",
       "label": "Cloud backup",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
     {
@@ -195,7 +195,7 @@
       "kind": "object",
       "ref": "control_client",
       "label": "Control client",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
     {
@@ -203,7 +203,7 @@
       "kind": "object",
       "ref": "design_token",
       "label": "Design token",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "d5cf79b7-408f-4bc8-b775-22783579fc15"
     },
     {
@@ -211,7 +211,7 @@
       "kind": "object",
       "ref": "host_group",
       "label": "Host group",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
     {
@@ -219,7 +219,7 @@
       "kind": "object",
       "ref": "local_backup",
       "label": "Local backup",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
     {
@@ -227,7 +227,7 @@
       "kind": "object",
       "ref": "mosaic_layout",
       "label": "Mosaic layout",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "37c23849-2c43-47fe-904e-71d45d7fadca"
     },
     {
@@ -235,7 +235,7 @@
       "kind": "object",
       "ref": "report",
       "label": "Report",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "37c23849-2c43-47fe-904e-71d45d7fadca"
     },
     {
@@ -243,7 +243,7 @@
       "kind": "object",
       "ref": "session",
       "label": "Session",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
     {
@@ -251,7 +251,7 @@
       "kind": "object",
       "ref": "ssh_key",
       "label": "SSH key",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
     {
@@ -259,7 +259,7 @@
       "kind": "object",
       "ref": "ux_profile",
       "label": "UX profile",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
     {
@@ -267,7 +267,7 @@
       "kind": "object",
       "ref": "vault_settings",
       "label": "Vault settings",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
     {
@@ -275,7 +275,7 @@
       "kind": "object",
       "ref": "workspace",
       "label": "Workspace",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
     {
@@ -283,7 +283,7 @@
       "kind": "object",
       "ref": "workspace_pane",
       "label": "Workspace pane",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     }
   ],

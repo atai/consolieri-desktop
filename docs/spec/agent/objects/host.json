@@ -6,7 +6,7 @@
     "name": "Host",
     "description": "Inventory entry for a remote or local machine operators connect to",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -81,7 +81,9 @@
         "name": "updatedAt",
         "type": "datetime"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:29Z",
+    "updated": "2026-12-18T07:49:29Z"
   },
   "usedBy": [
     {

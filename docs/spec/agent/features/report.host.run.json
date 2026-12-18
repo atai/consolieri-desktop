@@ -7,7 +7,7 @@
     "bounded_context": "report",
     "entity": "host",
     "action": "run",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Create and run connectivity, inventory and custom-test reports against selected hosts",
     "calls": [
       "report.result.format",
@@ -79,7 +79,9 @@
         "file": "renderer/src/components/reports/ReportsManager.tsx",
         "role": "UI"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:25Z",
+    "updated": "2026-12-18T07:49:25Z"
   },
   "goals": [
     {

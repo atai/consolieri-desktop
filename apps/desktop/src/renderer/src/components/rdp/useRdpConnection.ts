@@ -7,7 +7,7 @@ import { useRdpSession } from './useRdpSession'
 // Re-export so existing imports from this module continue to work.
 export type { RdpCredentials } from './useRdpCredentials'
 export type { RdpConnectionStatus } from './useRdpSession'
-export { attachInputHandlers } from './rdpInputHandlers'
+export { attachInputHandlers, sendCtrlAltDel } from './rdpInputHandlers'
 export type { IronRdpInputApi } from './rdpInputHandlers'
 
 export interface UseRdpConnectionOptions {
@@ -21,6 +21,9 @@ export interface UseRdpConnectionResult {
   error: string | null
   statusLabel: string
   setCanvasElement: (element: HTMLCanvasElement | null) => void
+  reconnect: () => void
+  disconnect: () => void
+  sendCtrlAltDel: () => void
 }
 
 function formatStatusLabel(
@@ -31,7 +34,7 @@ function formatStatusLabel(
     case 'idle':
       return 'Waiting…'
     case 'connecting':
-      return 'Connecting…'
+      return 'Connecting'
     case 'connected':
       return desktop ? `Connected (${desktop.width}×${desktop.height})` : 'Connected'
     case 'disconnected':
@@ -55,24 +58,41 @@ export function useRdpConnection({
 
   const [canvasElement, setCanvasElementState] = useState<HTMLCanvasElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const [reconnectToken, setReconnectToken] = useState(0)
+  const [enabled, setEnabled] = useState(true)
 
   const setCanvasElement = useCallback((element: HTMLCanvasElement | null) => {
     canvasRef.current = element
     setCanvasElementState(element)
   }, [])
 
-  const { status, error, desktopSize } = useRdpSession({
+  const { status, error, desktopSize, shutdown, sendCtrlAltDelKeys } = useRdpSession({
     session,
     credentials,
     canvasElement,
     canvasRef,
-    containerRef
+    containerRef,
+    reconnectToken,
+    enabled
   })
+
+  const reconnect = useCallback((): void => {
+    setEnabled(true)
+    setReconnectToken((n) => n + 1)
+  }, [])
+
+  const disconnect = useCallback((): void => {
+    shutdown()
+    setEnabled(false)
+  }, [shutdown])
 
   return {
     status,
     error,
     statusLabel: formatStatusLabel(status, desktopSize ?? undefined),
-    setCanvasElement
+    setCanvasElement,
+    reconnect,
+    disconnect,
+    sendCtrlAltDel: sendCtrlAltDelKeys
   }
 }

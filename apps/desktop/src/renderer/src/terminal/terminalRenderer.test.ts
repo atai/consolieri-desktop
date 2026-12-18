@@ -65,10 +65,11 @@ describe('attachTerminalRenderer', () => {
   it('loads WebGL renderer when available', () => {
     const term = createTerm()
 
-    attachTerminalRenderer(term, 'session-a')
+    const handle = attachTerminalRenderer(term, 'session-a')
 
     expect(term.loadAddon).toHaveBeenCalledTimes(1)
     expect(term.loadAddon).toHaveBeenCalledWith(expect.any(WebglAddon))
+    expect(handle.isWebglActive()).toBe(true)
     expect(appendLog).not.toHaveBeenCalled()
   })
 
@@ -76,7 +77,7 @@ describe('attachTerminalRenderer', () => {
     webglCtorShouldThrow = true
     const term = createTerm()
 
-    attachTerminalRenderer(term, 'session-a')
+    const handle = attachTerminalRenderer(term, 'session-a')
 
     expect(warnSpy).toHaveBeenCalledWith(
       'Terminal renderer: WebGL unavailable, falling back to canvas',
@@ -89,6 +90,7 @@ describe('attachTerminalRenderer', () => {
     )
     expect(term.loadAddon).toHaveBeenCalledTimes(1)
     expect(term.loadAddon).toHaveBeenCalledWith(expect.any(CanvasAddon))
+    expect(handle.isWebglActive()).toBe(false)
   })
 
   it('logs and falls back to canvas on WebGL context loss', () => {
@@ -128,5 +130,20 @@ describe('attachTerminalRenderer', () => {
       'Terminal renderer: canvas unavailable, using DOM renderer'
     )
     expect(term.loadAddon).not.toHaveBeenCalled()
+  })
+
+  it('disposeWebgl releases the addon and attachWebgl loads a new one', () => {
+    const term = createTerm()
+    const handle = attachTerminalRenderer(term, 'session-a')
+    expect(handle.isWebglActive()).toBe(true)
+
+    handle.disposeWebgl()
+    expect(mockWebglDispose).toHaveBeenCalledTimes(1)
+    expect(handle.isWebglActive()).toBe(false)
+    ;(term.loadAddon as ReturnType<typeof vi.fn>).mockClear()
+    handle.attachWebgl()
+    expect(term.loadAddon).toHaveBeenCalledTimes(1)
+    expect(term.loadAddon).toHaveBeenCalledWith(expect.any(WebglAddon))
+    expect(handle.isWebglActive()).toBe(true)
   })
 })

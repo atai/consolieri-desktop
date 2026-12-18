@@ -7,7 +7,7 @@
     "bounded_context": "cloud",
     "entity": "sync",
     "action": "manage",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "emits": [
       "cloud.sync.push"
     ],
@@ -106,7 +106,9 @@
     ],
     "tickets": [
       "CONSOLIERI-8"
-    ]
+    ],
+    "created": "2026-12-18T07:49:25Z",
+    "updated": "2026-12-18T07:49:25Z"
   },
   "goals": [
     {

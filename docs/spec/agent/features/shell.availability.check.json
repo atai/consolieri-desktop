@@ -7,7 +7,7 @@
     "bounded_context": "shell",
     "entity": "availability",
     "action": "check",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Detects which local shells are available and resolves remote shell strings for SSH sessions",
     "source_file": "shell/localShellAvailability/which.ts",
     "links_check": "agent",
@@ -56,7 +56,9 @@
         "file": "shell/resolveRemoteShell.ts",
         "role": "remote shell"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:27Z",
+    "updated": "2026-12-18T07:49:27Z"
   },
   "goals": [
     {

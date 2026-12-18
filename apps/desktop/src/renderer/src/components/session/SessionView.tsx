@@ -18,6 +18,8 @@ export interface SessionViewProps {
   title?: string
   onReconnect: (sessionId: string) => void
   onConnect: () => void
+  /** When false, terminal panes dispose WebGL (hidden workspace tab). */
+  active?: boolean
 }
 
 // ── sub-components ─────────────────────────────────────────────────────────────
@@ -193,7 +195,8 @@ export function SessionView({
   binding,
   title,
   onReconnect,
-  onConnect
+  onConnect,
+  active = true
 }: SessionViewProps): React.JSX.Element {
   // Hook must live at this level so state survives error → connecting → error cycles
   const ar = useAutoReconnect(session, onConnect)
@@ -242,6 +245,7 @@ export function SessionView({
           sessionId={session.id}
           hostId={session.hostId}
           disconnected={false}
+          active={active}
           onReconnect={() => onReconnect(session.id)}
         />
       </Suspense>

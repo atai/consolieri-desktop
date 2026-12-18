@@ -7,14 +7,14 @@
     "bounded_context": "session",
     "entity": "rdp",
     "action": "open",
-    "lifecycle": "draft",
+    "lifecycle": "implemented",
     "emits": [
       "session.rdp.connect"
     ],
     "consumes": [
       "session.rdp.ready"
     ],
-    "description": "Opens RDP sessions through the local proxy and IronRDP renderer path",
+    "description": "Opens RDP sessions through the local proxy and IronRDP renderer path and renders a full graphical RDP desktop in a mosaic session pane: the resolved protocol, proxyUrl and rdpDestination reach the renderer for RDP and VNC host-list opens (GitHub #14), with connection states, toolbar actions (Ctrl+Alt+Del, Reconnect, Disconnect), in-pane reconnect, canvas scaling on pane resize, optional RDP domain, and credential safety.",
     "calls": [
       "host.profile.manage"
     ],
@@ -43,11 +43,39 @@
     "requirements": [
       {
         "id": "R1",
-        "text": "An RDP profile opens a session with destination and credentials supplied to the renderer"
+        "text": "An RDP profile opens a session with destination and credentials supplied to the renderer: the local RDP proxy listens only on 127.0.0.1 on an ephemeral port, proxyUrl is ws://127.0.0.1:<port>, rdpDestination is host.hostname with profile extra.rdpPort (default 3389), and the stored username and password of the profile reach the IronRDP client through sessions:rdp-credentials (getRdpCredentials)."
       },
       {
         "id": "R2",
         "text": "Clean-path and handshake helpers validate RDP destinations before proxying"
+      },
+      {
+        "id": "R3",
+        "text": "Shared GitHub #14 fix: when a saved remote host is opened without an explicit protocol (host list, host map, host window, restored pane), the renderer learns the resolved protocol and, for graphical sessions, proxyUrl and rdpDestination once the main process has resolved the transport. The status update carries or refreshes these fields (status event payload, or applySessionStatusUpdate reloads the session from sessions.list()). A host with an RDP profile renders RdpPane and one with a VNC profile renders VncPane, never TerminalPane; local_pty, ssh and wsl sessions still render TerminalPane, and failed sessions keep their error status and message."
+      },
+      {
+        "id": "R4",
+        "text": "RdpPane shows a clear state: Connecting, Connected (with the desktop size), Disconnected or Error with a readable message. When the RDP session ends or fails, the pane stays mounted and offers a Reconnect action inside the pane that starts a new IronRDP connection to the same proxyUrl and destination; it does not leave a blank pane."
+      },
+      {
+        "id": "R5",
+        "text": "RdpPane has a toolbar with Ctrl+Alt+Del (sends the Ctrl, Alt and Delete key sequence to the remote session), Reconnect and Disconnect. Disconnect shuts down the IronRDP session and shows Disconnected with Reconnect. Toolbar buttons do not keep keyboard focus away from the remote desktop."
+      },
+      {
+        "id": "R6",
+        "text": "The RDP canvas fits the pane when the mosaic pane is resized, split or maximized: the remote desktop is scaled to fit while keeping its aspect ratio, without clipping or scrollbars, and the session resize handler is still notified of the new size."
+      },
+      {
+        "id": "R7",
+        "text": "An RDP profile has an optional domain field (profile extra.rdpDomain). getCredentialsForRdp returns it together with username and password, and the renderer passes it to the IronRDP client. When the domain is empty or absent, the connection is made without a domain, as before. A username typed as DOMAIN\\\\user keeps working."
+      },
+      {
+        "id": "R8",
+        "text": "RDP passwords and credentials are never written to connection logs, session snapshots, workspace files or error messages, and profile passwords stay excluded from portable exports and cloud backups."
+      },
+      {
+        "id": "R9",
+        "text": "Automated tests run offline with mocks and local TCP/WebSocket servers only, without reaching vm-win-rdp or any network host. The developer docs (docs/source/) describe the RDP session, the routing fix and the domain field in English only."
       }
     ],
     "acceptance": [
@@ -66,6 +94,70 @@
         ],
         "text": "RdpCleanPathHandler unit tests pass",
         "verify": "pnpm --filter @consoleri/desktop test RdpCleanPathHandler"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3"
+        ],
+        "text": "Renderer regression: a session stored as protocol local_pty without proxyUrl (the value sessions.open returns for a host-list open) receives a connected status update; after the update the store holds protocol rdp with proxyUrl and rdpDestination and SessionView renders RdpPane, and the same holds for protocol vnc with proxyUrl and VncPane. An ssh or local_pty session still renders TerminalPane.",
+        "verify": "pnpm --filter @consoleri/desktop exec vitest run applySessionStatus SessionView"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R3"
+        ],
+        "text": "Main-process regression: opening a remote host with an RDP default profile and with a VNC default profile without request.protocol returns a session that, once connected, is listed with the resolved protocol and proxyUrl (and rdpDestination for RDP); the status event lets the renderer learn them.",
+        "verify": "pnpm --filter @consoleri/desktop exec vitest run --config vitest.main.config.ts SessionManager"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R4"
+        ],
+        "text": "With IronRDP mocked, RdpPane shows Connecting, then Connected after connect resolves, and after the session ends or fails shows Disconnected or Error with the message and a Reconnect button; clicking it creates a new IronRDP connection to the same proxyUrl.",
+        "verify": "pnpm --filter @consoleri/desktop exec vitest run RdpPane"
+      },
+      {
+        "id": "A6",
+        "covers": [
+          "R5"
+        ],
+        "text": "The toolbar Ctrl+Alt+Del button sends the Ctrl+Alt+Del key sequence through the active IronRDP session, Disconnect shuts it down and shows Disconnected, and Reconnect connects again to the same proxyUrl.",
+        "verify": "pnpm --filter @consoleri/desktop exec vitest run RdpPane"
+      },
+      {
+        "id": "A7",
+        "covers": [
+          "R6"
+        ],
+        "text": "After a ResizeObserver resize of the pane container, the RDP canvas is fitted to the pane with its aspect ratio preserved and the IronRDP session resize is called with the new size.",
+        "verify": "pnpm --filter @consoleri/desktop exec vitest run RdpPane"
+      },
+      {
+        "id": "A8",
+        "covers": [
+          "R7"
+        ],
+        "text": "getCredentialsForRdp returns extra.rdpDomain when set and no domain when it is absent; the RDP profile form edits the domain; the renderer passes the domain to the IronRDP client when present and connects without it when absent.",
+        "verify": "pnpm --filter @consoleri/desktop exec vitest run --config vitest.main.config.ts SessionManager && pnpm --filter @consoleri/desktop exec vitest run useRdpConnection ProfileForm"
+      },
+      {
+        "id": "A9",
+        "covers": [
+          "R8"
+        ],
+        "text": "Connection log entries and error messages produced while connecting RDP with a stored password do not contain the password, and portable export strips profile password credential refs.",
+        "verify": "pnpm --filter @consoleri/desktop exec vitest run --config vitest.main.config.ts SessionManager && pnpm --filter @consoleri/core test export"
+      },
+      {
+        "id": "A10",
+        "covers": [
+          "R9"
+        ],
+        "text": "Typecheck, lint and the full desktop and core test suites pass offline.",
+        "verify": "pnpm --filter @consoleri/desktop typecheck && pnpm --filter @consoleri/desktop lint && pnpm --filter @consoleri/desktop test && pnpm --filter @consoleri/core test"
       }
     ],
     "code_refs": [
@@ -78,11 +170,23 @@
         "component": "apps-desktop",
         "file": "renderer/src/components/rdp/RdpPane.tsx",
         "role": "UI"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "renderer/src/session/applySessionStatus.ts",
+        "role": "Renderer session status update"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "main/sessions/SessionManager.ts",
+        "role": "Session lifecycle"
       }
     ],
     "tickets": [
       "CONSOLIERI-20"
-    ]
+    ],
+    "created": "2026-12-18T07:49:25Z",
+    "updated": "2026-12-18T08:39:00Z"
   },
   "goals": [
     {

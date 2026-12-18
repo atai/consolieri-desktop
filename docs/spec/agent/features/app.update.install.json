@@ -7,7 +7,7 @@
     "bounded_context": "app",
     "entity": "update",
     "action": "install",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Roadmap capability for notifying, downloading and installing updates inside the app",
     "source_file": "apps/desktop/electron-builder.yml",
     "links_check": "agent",
@@ -62,7 +62,9 @@
     ],
     "tickets": [
       "CONSOLIERI-12"
-    ]
+    ],
+    "created": "2026-12-18T07:49:24Z",
+    "updated": "2026-12-18T07:49:24Z"
   },
   "goals": [
     {

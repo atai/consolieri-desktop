@@ -4,13 +4,17 @@ bounded_context: report
 entity: host
 action: run
 owner: atai
-lifecycle: draft
-description: Create and run connectivity, inventory and custom-test reports against selected hosts
-source_file: main/reports/ReportRunner.ts
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Create and run connectivity, inventory and custom-test reports against selected hosts
+source_file: main/reports/ReportRunner.ts
+calls:
+  - report.result.format
+  - session.ssh.open
+  - host.inventory.manage
 objects:
   - id: report
     access: write
@@ -29,19 +33,18 @@ requirements:
     text: Report progress updates the UI and results can be opened in a report window
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: Report-related desktop tests pass
     verify: pnpm --filter @consoleri/desktop test reports
   - id: A2
-    covers: [R2]
+    covers:
+      - R2
     text: Report window registry tests pass
     verify: pnpm --filter @consoleri/desktop test ReportWindowRegistry
-goals: [G1]
+goals:
+  - G1
 links_check: agent
-calls:
-  - report.result.format
-  - session.ssh.open
-  - host.inventory.manage
 code_refs:
   - component: apps-desktop
     file: main/reports/ReportRunner.ts
@@ -49,3 +52,5 @@ code_refs:
   - component: apps-desktop
     file: renderer/src/components/reports/ReportsManager.tsx
     role: UI
+created: '2026-12-18T07:49:25Z'
+updated: '2026-12-18T07:49:25Z'

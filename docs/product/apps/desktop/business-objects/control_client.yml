@@ -1,7 +1,7 @@
 id: control_client
 name: Control client
 owner: atai
-lifecycle: draft
+lifecycle: approved
 description: Registered MCP control client with token metadata and allow rules
 active: true
 fields:
@@ -14,3 +14,5 @@ fields:
   - name: createdAt
     type: datetime
 tables: []
+created: '2026-12-18T07:49:27Z'
+updated: '2026-12-18T07:49:27Z'

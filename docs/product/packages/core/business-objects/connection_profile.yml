@@ -1,7 +1,7 @@
 id: connection_profile
 name: Connection profile
 owner: atai
-lifecycle: draft
+lifecycle: approved
 description: How Consolieri reaches a host (protocol, auth, jump host, shell)
 active: true
 fields:
@@ -25,3 +25,5 @@ fields:
   - name: extra
     type: json?
 tables: []
+created: '2026-12-18T07:49:28Z'
+updated: '2026-12-18T07:49:28Z'

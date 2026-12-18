@@ -7,7 +7,7 @@
     "bounded_context": "session",
     "entity": "ssh",
     "action": "open",
-    "lifecycle": "draft",
+    "lifecycle": "implemented",
     "emits": [
       "session.ssh.connect"
     ],
@@ -51,6 +51,18 @@
       {
         "id": "R2",
         "text": "Credentials are resolved through CredentialResolver without writing secrets into session snapshots"
+      },
+      {
+        "id": "R3",
+        "text": "SSH output is decoded with a streaming UTF-8 decoder (one StringDecoder('utf8') per stream for stdout and for stderr), so a multi-byte character split across two 'data' chunks is emitted as that character. Today SshSession decodes every chunk with chunk.toString('utf8'), which turns the split bytes into U+FFFD replacement characters. ASCII output and escape sequences are unchanged."
+      },
+      {
+        "id": "R4",
+        "text": "SessionManager batches terminal output per session before sending it over IPC: consecutive 'data' chunks of one session that arrive within a short window (at most one animation frame, about 16 ms) are joined and sent as one session:data message, in the original order. Pending output of a session is flushed before that session's exit or disconnected status is sent, and when the session is closed or reconnected, so no output is lost or reordered. A single chunk is delivered without waiting longer than that window."
+      },
+      {
+        "id": "R5",
+        "text": "SessionManager sends session events only to windows that use them: session:data, session:exit and session:status are not sent to the connection log window, which listens only to session:log. session:log still reaches the log window. When a session is shown in a separate session or workspace window, its data still reaches the window that displays it, and a window never receives the same session:data message twice."
       }
     ],
     "acceptance": [
@@ -69,6 +81,30 @@
         ],
         "text": "CredentialResolver tests resolve auth without returning raw vault payloads in snapshots",
         "verify": "pnpm --filter @consoleri/desktop test CredentialResolver"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3"
+        ],
+        "text": "Feeding an SSH stream the UTF-8 bytes of a multi-byte character (for example the euro sign U+20AC or a Cyrillic letter) split across two data chunks yields the original character with no U+FFFD; a chunk containing only ASCII yields the same string as before.",
+        "verify": "pnpm --filter @consoleri/desktop exec vitest run --config vitest.main.config.ts SshSession"
+      },
+      {
+        "id": "A4",
+        "covers": [
+          "R4"
+        ],
+        "text": "With fake timers, several data chunks emitted by one session within the batching window produce one session:data message whose data is their concatenation in order; output still pending when the session exits is sent before session:exit; chunks of two sessions are not mixed.",
+        "verify": "pnpm --filter @consoleri/desktop exec vitest run --config vitest.main.config.ts SessionManager"
+      },
+      {
+        "id": "A5",
+        "covers": [
+          "R5"
+        ],
+        "text": "With a log window set, session data, exit and status are not sent to the log window while session:log still is; data of a session registered to a session window reaches that window and is not delivered twice to the same webContents.",
+        "verify": "pnpm --filter @consoleri/desktop exec vitest run --config vitest.main.config.ts SessionManager"
       }
     ],
     "code_refs": [
@@ -87,7 +123,9 @@
         "file": "main/services/CredentialResolver.ts",
         "role": "credentials"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:26Z",
+    "updated": "2026-12-18T08:49:22Z"
   },
   "goals": [
     {

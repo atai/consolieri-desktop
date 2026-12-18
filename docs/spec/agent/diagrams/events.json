@@ -7,7 +7,7 @@
       "kind": "feature",
       "ref": "cloud.sync.manage",
       "label": "Sync with Consolieri Cloud",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "cloud",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -16,7 +16,7 @@
       "kind": "feature",
       "ref": "control.mcp.serve",
       "label": "Serve control MCP",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "control",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -25,7 +25,7 @@
       "kind": "feature",
       "ref": "session.local.open",
       "label": "Open local and WSL shells",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "session",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -34,7 +34,7 @@
       "kind": "feature",
       "ref": "session.rdp.open",
       "label": "Open RDP sessions",
-      "lifecycle": "draft",
+      "lifecycle": "implemented",
       "bounded_context": "session",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -43,7 +43,7 @@
       "kind": "feature",
       "ref": "session.ssh.open",
       "label": "Open SSH sessions",
-      "lifecycle": "draft",
+      "lifecycle": "implemented",
       "bounded_context": "session",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -52,7 +52,7 @@
       "kind": "feature",
       "ref": "session.vnc.open",
       "label": "Open VNC sessions",
-      "lifecycle": "draft",
+      "lifecycle": "implemented",
       "bounded_context": "session",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },
@@ -61,7 +61,7 @@
       "kind": "feature",
       "ref": "vault.secrets.connect",
       "label": "Connect HashiCorp Vault",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "bounded_context": "vault",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     },

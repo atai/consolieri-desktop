@@ -43,6 +43,7 @@ declare module 'ironrdp-wasm' {
   export class SessionBuilder {
     username(value: string): this
     password(value: string): this
+    serverDomain(value: string): this
     destination(value: string): this
     proxyAddress(value: string): this
     authToken(value: string): this

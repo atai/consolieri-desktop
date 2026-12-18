@@ -1,7 +1,7 @@
 id: host
 name: Host
 owner: atai
-lifecycle: draft
+lifecycle: approved
 description: Inventory entry for a remote or local machine operators connect to
 active: true
 fields:
@@ -42,3 +42,5 @@ fields:
   - name: updatedAt
     type: datetime
 tables: []
+created: '2026-12-18T07:49:29Z'
+updated: '2026-12-18T07:49:29Z'

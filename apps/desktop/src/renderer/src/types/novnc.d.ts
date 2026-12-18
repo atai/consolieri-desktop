@@ -15,7 +15,10 @@ declare module '@novnc/novnc' {
     viewOnly: boolean
     scaleViewport: boolean
     background: string
-    addEventListener(type: string, listener: () => void): void
+    addEventListener(type: string, listener: (event?: Event) => void): void
+    removeEventListener(type: string, listener: (event?: Event) => void): void
     disconnect(): void
+    sendCredentials(creds: RfbCredentials): void
+    sendCtrlAltDel(): void
   }
 }
