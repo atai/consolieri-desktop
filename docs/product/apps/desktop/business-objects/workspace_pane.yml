@@ -1,0 +1,16 @@
+id: workspace_pane
+name: Workspace pane
+owner: atai
+lifecycle: draft
+description: One mosaic pane bound to a session snapshot inside a workspace
+active: true
+fields:
+  - name: id
+    type: string
+  - name: workspaceId
+    type: string
+  - name: paneId
+    type: string
+  - name: sessionSnapshotJson
+    type: text
+tables: []

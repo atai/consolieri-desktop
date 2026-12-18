@@ -1,0 +1,51 @@
+id: report.host.run
+name: Run host reports
+bounded_context: report
+entity: host
+action: run
+owner: atai
+lifecycle: draft
+description: Create and run connectivity, inventory and custom-test reports against selected hosts
+source_file: main/reports/ReportRunner.ts
+tags: []
+emits: []
+consumes: []
+apis: []
+objects:
+  - id: report
+    access: write
+  - id: report
+    access: read
+  - id: host
+    access: read
+  - id: session
+    access: read
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: Operators can define and run connectivity, inventory and custom-test reports
+  - id: R2
+    text: Report progress updates the UI and results can be opened in a report window
+acceptance:
+  - id: A1
+    covers: [R1]
+    text: Report-related desktop tests pass
+    verify: pnpm --filter @consoleri/desktop test reports
+  - id: A2
+    covers: [R2]
+    text: Report window registry tests pass
+    verify: pnpm --filter @consoleri/desktop test ReportWindowRegistry
+goals: [G1]
+links_check: agent
+calls:
+  - report.result.format
+  - session.ssh.open
+  - host.inventory.manage
+code_refs:
+  - component: apps-desktop
+    file: main/reports/ReportRunner.ts
+    role: runner
+  - component: apps-desktop
+    file: renderer/src/components/reports/ReportsManager.tsx
+    role: UI

@@ -7,6 +7,116 @@ name: Consolieri
 description: Consolieri — remote host console manager
 docs: docs
 catalogRoot: docs/product
+vision: >-
+  Consolieri is a desktop host console manager for SRE and DevOps engineers: many SSH, local,
+  WSL, VNC and RDP sessions in one place, with mosaic workspaces, a network map, portable
+  profiles, optional Consolieri Cloud sync, and on-prem secrets via HashiCorp Vault — without
+  putting passwords in the cloud.
+goals:
+  - id: G1
+    name: Reliable multi-session console management
+    description: >-
+      Operators manage many hosts and keep several consoles open at once with clear inventory,
+      profiles, keys and connection state.
+  - id: G2
+    name: Responsive terminal and command execution
+    description: >-
+      SSH, local and WSL terminals stay responsive: input, resize, scrollback, cwd and command
+      history work as expected for day-to-day operations.
+  - id: G3
+    name: Graphical VNC and RDP sessions
+    description: >-
+      Operators open VNC and RDP sessions beside text consoles in the same workspace model.
+  - id: G4
+    name: Workspaces and profile portability
+    description: >-
+      Mosaic layouts, pane maximize, saved workspaces, local backups, import/export and cloud
+      sync let operators move their setup between machines without re-entering hosts and profiles.
+  - id: G5
+    name: Secure secrets and external automation
+    description: >-
+      Credentials stay in a local vault or Hashicorp Vault; MCP clients can control windows only
+      with an explicit token and operator confirmation where required.
+actors:
+  - id: sre
+    name: SRE / DevOps engineer
+    description: Uses Consolieri daily to reach hosts, run shells and keep workspaces.
+  - id: ai_agent
+    name: MCP client
+    description: External agent that calls the Consolieri control MCP server when enabled.
+systems:
+  - id: ssh_remote
+    name: SSH remote host
+    description: Remote machines reached over SSH
+    emits:
+      - session.ssh.connected
+      - session.ssh.data
+    consumes:
+      - session.ssh.connect
+  - id: local_shell
+    name: Local shell
+    description: Host OS local PTY shells (bash, zsh, PowerShell, cmd, …)
+    emits:
+      - session.local.started
+    consumes:
+      - session.local.start
+  - id: wsl
+    name: Windows Subsystem for Linux
+    description: WSL distributions listed and opened as local sessions on Windows
+    emits:
+      - session.wsl.started
+    consumes:
+      - session.wsl.start
+  - id: vnc_server
+    name: VNC server
+    description: Remote framebuffer servers opened through the VNC proxy
+    emits:
+      - session.vnc.ready
+    consumes:
+      - session.vnc.connect
+  - id: rdp_host
+    name: RDP host
+    description: Remote Desktop hosts opened through the RDP proxy / IronRDP path
+    emits:
+      - session.rdp.ready
+    consumes:
+      - session.rdp.connect
+  - id: consolieri_cloud
+    name: Consolieri Cloud API
+    description: Optional cloud companion for encrypted backups and settings sync (consolieri.app)
+    emits:
+      - cloud.sync.pulled
+    consumes:
+      - cloud.sync.push
+  - id: hashicorp_vault
+    name: HashiCorp Vault
+    description: Optional on-prem secret backend for credentials (token, AppRole or OIDC)
+    emits:
+      - vault.secret.returned
+    consumes:
+      - vault.secret.request
+  - id: mcp_client
+    name: MCP client
+    description: External Model Context Protocol client talking to the Consolieri control server
+    emits:
+      - control.mcp.invoke
+    consumes:
+      - control.mcp.reply
+glossary:
+  - term: Host
+    definition: A remote or local machine entry in the inventory (hostname, tags, groups, profiles).
+  - term: Connection profile
+    definition: How to reach a host (protocol, auth method, credential ref, jump host, shell).
+  - term: Session
+    definition: A live console (SSH, local PTY, WSL, VNC or RDP) shown in a workspace pane or window.
+  - term: Workspace
+    definition: A named mosaic layout of panes with session snapshots (scrollback, cwd, history).
+  - term: Pane maximize
+    definition: Temporary fullscreen overlay of one mosaic pane inside the workspace window.
+  - term: Credential ref
+    definition: Opaque reference to a secret stored locally or in HashiCorp Vault — never the secret itself.
+  - term: Control MCP
+    definition: Optional local MCP server that lets agents list and open Consolieri windows with a token.
 tracker:
   kind: youtrack
   url: https://ecooz.youtrack.cloud

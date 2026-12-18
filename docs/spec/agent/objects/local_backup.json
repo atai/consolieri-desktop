@@ -1,0 +1,37 @@
+{
+  "kind": "business_object",
+  "component": "apps-desktop",
+  "object": {
+    "id": "local_backup",
+    "name": "Local backup",
+    "description": "On-disk backup archive of hosts, profiles and related settings",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "path",
+        "type": "string"
+      },
+      {
+        "name": "createdAt",
+        "type": "datetime"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "backup.local.manage",
+      "access": "write"
+    },
+    {
+      "id": "backup.local.manage",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

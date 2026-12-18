@@ -1,0 +1,47 @@
+id: host.key.manage
+name: Manage and deploy SSH keys
+bounded_context: host
+entity: key
+action: manage
+owner: atai
+lifecycle: draft
+description: Import, list, assign and deploy SSH keys to hosts
+source_file: main/keys/SshKeyService.ts
+tags: []
+emits: []
+consumes: []
+apis: []
+objects:
+  - id: ssh_key
+    access: write
+  - id: ssh_key
+    access: read
+  - id: host
+    access: read
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: Operators can add and remove managed SSH keys
+  - id: R2
+    text: A key can be deployed to an assignable host over an existing connection path
+acceptance:
+  - id: A1
+    covers: [R1]
+    text: Key service list/add/remove paths are covered by tests
+    verify: pnpm --filter @consoleri/desktop test keys
+  - id: A2
+    covers: [R2]
+    text: Deploy path is exercised in key tests or documented smoke
+    verify: pnpm --filter @consoleri/desktop test keys
+goals: [G1, G5]
+links_check: agent
+calls:
+  - key.credential.ref
+code_refs:
+  - component: apps-desktop
+    file: main/keys/SshKeyService.ts
+    role: key service
+  - component: apps-desktop
+    file: main/keys/SshKeyDeployer.ts
+    role: deploy

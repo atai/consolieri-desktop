@@ -1,0 +1,38 @@
+id: report.result.format
+name: Format report results
+bounded_context: report
+entity: result
+action: format
+owner: atai
+lifecycle: draft
+description: Normalizes and formats connectivity, inventory and custom-test report results for HTML and text
+source_file: reports/format.ts
+tags: []
+emits: []
+consumes: []
+apis: []
+objects:
+  - id: report
+    access: write
+  - id: report
+    access: read
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: Report results normalize into stable shapes and render as HTML or text without losing host status
+acceptance:
+  - id: A1
+    covers: [R1]
+    text: report format and normalize unit tests pass
+    verify: pnpm --filter @consoleri/core test format
+goals: [G1]
+links_check: agent
+calls: []
+code_refs:
+  - component: packages-core
+    file: reports/format.ts
+    role: formatting
+  - component: packages-core
+    file: reports/normalize.ts
+    role: normalization

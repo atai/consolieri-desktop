@@ -1,0 +1,63 @@
+id: cloud.sync.manage
+name: Sync with Consolieri Cloud
+bounded_context: cloud
+entity: sync
+action: manage
+owner: atai
+lifecycle: draft
+description: OAuth login, encrypted cloud backups and settings sync without uploading passwords
+source_file: main/cloud/CloudSyncCoordinator.ts
+tags: []
+emits:
+  - cloud.sync.push
+consumes:
+  - cloud.sync.pulled
+apis: []
+objects:
+  - id: cloud_backup
+    access: write
+  - id: cloud_backup
+    access: read
+  - id: host
+    access: write
+  - id: connection_profile
+    access: write
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: Operators can sign in to Consolieri Cloud and push or pull encrypted backups
+  - id: R2
+    text: Passwords and Vault tokens never leave the client in cloud backup payloads
+  - id: R3
+    text: Personal subscription gates are enforced when the API requires them
+acceptance:
+  - id: A1
+    covers: [R1]
+    text: Sync crypto and coordinator tests cover encrypt/decrypt of portable exports
+    verify: pnpm --filter @consoleri/desktop test SyncCrypto
+  - id: A2
+    covers: [R2]
+    text: Portable export omits secret material
+    verify: pnpm --filter @consoleri/desktop test AppImportExportService
+  - id: A3
+    covers: [R3]
+    text: Cloud status surfaces PERSONAL_SUBSCRIPTION_REQUIRED when the API requires a personal plan
+    verify: pnpm --filter @consoleri/desktop test SyncCrypto
+goals: [G4, G5]
+tickets: [CONSOLIERI-8]
+links_check: agent
+calls:
+  - backup.local.manage
+  - host.inventory.manage
+  - host.profile.manage
+code_refs:
+  - component: apps-desktop
+    file: main/cloud/CloudSyncCoordinator.ts
+    role: sync coordinator
+  - component: apps-desktop
+    file: main/cloud/SyncCrypto.ts
+    role: encryption
+  - component: apps-desktop
+    file: renderer/src/components/settings/CloudSettingsPanel.tsx
+    role: UI

@@ -1,0 +1,147 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "session.local.open",
+    "name": "Open local and WSL shells",
+    "bounded_context": "session",
+    "entity": "local",
+    "action": "open",
+    "lifecycle": "draft",
+    "emits": [
+      "session.local.start",
+      "session.wsl.start"
+    ],
+    "consumes": [
+      "session.local.started",
+      "session.wsl.started"
+    ],
+    "description": "Opens local PTY and WSL sessions with shell availability and history support",
+    "calls": [
+      "shell.availability.check"
+    ],
+    "source_file": "main/sessions/PtySession.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "session",
+        "access": "write"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G1",
+      "G2"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Operators can open an available local shell as a session pane"
+      },
+      {
+        "id": "R2",
+        "text": "On Windows, listed WSL distributions can be opened as sessions"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "Local shell availability and PTY session tests pass",
+        "verify": "pnpm --filter @consoleri/desktop test shellHistory"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "WSL list parsing and open paths are covered in core/desktop tests",
+        "verify": "pnpm --filter @consoleri/core test parseWslList"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "main/sessions/PtySession.ts",
+        "role": "local PTY"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "main/sessions/localShellsService.ts",
+        "role": "shell listing"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Reliable multi-session console management"
+    },
+    {
+      "id": "G2",
+      "name": "Responsive terminal and command execution"
+    }
+  ],
+  "objects": [
+    {
+      "id": "session",
+      "access": "write",
+      "name": "Session",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "protocol",
+          "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+        },
+        {
+          "name": "title",
+          "type": "string"
+        },
+        {
+          "name": "status",
+          "type": "string"
+        },
+        {
+          "name": "hostId",
+          "type": "string?"
+        },
+        {
+          "name": "profileId",
+          "type": "string?"
+        },
+        {
+          "name": "proxyUrl",
+          "type": "string?"
+        },
+        {
+          "name": "rdpDestination",
+          "type": "string?"
+        },
+        {
+          "name": "error",
+          "type": "string?"
+        },
+        {
+          "name": "cwd",
+          "type": "string?"
+        },
+        {
+          "name": "scrollbackSerialized",
+          "type": "string?"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "workspace.mosaic.manage"
+  ],
+  "workflows": [],
+  "issues": []
+}

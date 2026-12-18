@@ -1,0 +1,30 @@
+id: session
+name: Session
+owner: atai
+lifecycle: draft
+description: Live or snapshotted console (SSH, local, WSL, VNC or RDP)
+active: true
+fields:
+  - name: id
+    type: string
+  - name: protocol
+    type: enum<ssh|local_pty|rdp|vnc|wsl>
+  - name: title
+    type: string
+  - name: status
+    type: string
+  - name: hostId
+    type: string?
+  - name: profileId
+    type: string?
+  - name: proxyUrl
+    type: string?
+  - name: rdpDestination
+    type: string?
+  - name: error
+    type: string?
+  - name: cwd
+    type: string?
+  - name: scrollbackSerialized
+    type: string?
+tables: []

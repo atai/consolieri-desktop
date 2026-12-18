@@ -1,0 +1,14 @@
+id: vault_settings
+name: Vault settings
+owner: atai
+lifecycle: draft
+description: HashiCorp Vault connection and auth settings for the secret backend
+active: true
+fields:
+  - name: address
+    type: string?
+  - name: authMethod
+    type: enum<token|approle|oidc>
+  - name: enabled
+    type: boolean
+tables: []

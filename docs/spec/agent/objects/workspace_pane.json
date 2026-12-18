@@ -1,0 +1,41 @@
+{
+  "kind": "business_object",
+  "component": "apps-desktop",
+  "object": {
+    "id": "workspace_pane",
+    "name": "Workspace pane",
+    "description": "One mosaic pane bound to a session snapshot inside a workspace",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "workspaceId",
+        "type": "string"
+      },
+      {
+        "name": "paneId",
+        "type": "string"
+      },
+      {
+        "name": "sessionSnapshotJson",
+        "type": "text"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "workspace.mosaic.manage",
+      "access": "write"
+    },
+    {
+      "id": "workspace.pane.maximize",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

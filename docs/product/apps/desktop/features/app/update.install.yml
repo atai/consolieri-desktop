@@ -1,0 +1,42 @@
+id: app.update.install
+name: Install in-app updates
+bounded_context: app
+entity: update
+action: install
+owner: atai
+lifecycle: draft
+description: Roadmap capability for notifying, downloading and installing updates inside the app
+source_file: apps/desktop/electron-builder.yml
+tags: []
+emits: []
+consumes: []
+apis: []
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: Packaged builds will notify about updates and install signed releases in-app
+  - id: R2
+    text: Until implemented, publish configuration remains a placeholder and does not break packaging
+acceptance:
+  - id: A1
+    covers: [R2]
+    text: Desktop package still builds with the current electron-builder publish stub
+    verify: pnpm --filter @consoleri/desktop test bootSequence
+  - id: A2
+    covers: [R1]
+    text: Update installer behavior will be covered by dedicated tests once implemented
+    verify: pnpm --filter @consoleri/desktop test bootSequence
+goals: [G4]
+tickets: [CONSOLIERI-12]
+decisions:
+  - id: D1
+    decision: Keep electron-builder publish as a placeholder until CONSOLIERI-12 chooses channel and signing
+    reason: Packaging must keep working before in-app updates ship
+    status: accepted
+links_check: agent
+calls: []
+code_refs:
+  - component: apps-desktop
+    file: electron-builder.yml
+    role: publish stub

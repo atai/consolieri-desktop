@@ -1,0 +1,123 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "workspace.pane.maximize",
+    "name": "Maximize a workspace pane",
+    "bounded_context": "workspace",
+    "entity": "pane",
+    "action": "maximize",
+    "lifecycle": "draft",
+    "description": "Toggle a single mosaic pane to a fullscreen overlay inside the workspace window",
+    "calls": [
+      "workspace.mosaic.manage",
+      "settings.app.edit"
+    ],
+    "source_file": "renderer/src/components/workspace/MosaicWorkspace.tsx",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "workspace",
+        "access": "read"
+      },
+      {
+        "id": "workspace_pane",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G4"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Operators can maximize and restore the focused pane via UI or the toggleMaximizePane hotkey"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "Mosaic toolbar/maximize behavior is covered by component tests",
+        "verify": "pnpm --filter @consoleri/desktop test MosaicToolbarMenu"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "renderer/src/components/workspace/MosaicWorkspace.tsx",
+        "role": "UI"
+      },
+      {
+        "component": "packages-core",
+        "file": "hotkeys/defaults.ts",
+        "role": "default hotkey"
+      }
+    ],
+    "tickets": [
+      "CONSOLIERI-14"
+    ]
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Workspaces and profile portability"
+    }
+  ],
+  "objects": [
+    {
+      "id": "workspace",
+      "access": "read",
+      "name": "Workspace",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "layoutJson",
+          "type": "text"
+        },
+        {
+          "name": "isLastActive",
+          "type": "boolean"
+        }
+      ]
+    },
+    {
+      "id": "workspace_pane",
+      "access": "read",
+      "name": "Workspace pane",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "workspaceId",
+          "type": "string"
+        },
+        {
+          "name": "paneId",
+          "type": "string"
+        },
+        {
+          "name": "sessionSnapshotJson",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

@@ -1,0 +1,20 @@
+id: report
+name: Report
+owner: atai
+lifecycle: draft
+description: Saved connectivity, inventory or custom-test report definition and result
+active: true
+fields:
+  - name: id
+    type: string
+  - name: name
+    type: string
+  - name: type
+    type: enum<connectivity_test|inventory|custom_test>
+  - name: config
+    type: json
+  - name: result
+    type: json?
+  - name: updatedAt
+    type: datetime?
+tables: []

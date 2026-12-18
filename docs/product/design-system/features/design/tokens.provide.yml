@@ -1,0 +1,41 @@
+id: design.tokens.provide
+name: Provide design tokens
+bounded_context: design
+entity: tokens
+action: provide
+owner: atai
+lifecycle: draft
+description: Canonical Open Design tokens and Consolieri app extensions consumed by the desktop UI
+source_file: tokens.css
+tags: []
+emits: []
+consumes: []
+apis: []
+objects:
+  - id: design_token
+    access: write
+  - id: design_token
+    access: read
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: Token CSS variables stay in sync with hex.json for the colors the app imports
+acceptance:
+  - id: A1
+    covers: [R1]
+    text: Root design-token sync check passes
+    verify: pnpm check:design-tokens
+goals: [G1]
+links_check: agent
+calls: []
+code_refs:
+  - component: design-system
+    file: tokens.css
+    role: tokens
+  - component: design-system
+    file: tokens.app-extensions.css
+    role: app extensions
+  - component: design-system
+    file: tailwind-v4.css
+    role: Tailwind bridge

@@ -1,0 +1,14 @@
+id: cloud_backup
+name: Cloud backup
+owner: atai
+lifecycle: draft
+description: Encrypted backup stored in Consolieri Cloud (no plaintext secrets)
+active: true
+fields:
+  - name: id
+    type: string
+  - name: createdAt
+    type: datetime
+  - name: label
+    type: string?
+tables: []

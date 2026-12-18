@@ -1,0 +1,33 @@
+{
+  "kind": "business_object",
+  "component": "apps-desktop",
+  "object": {
+    "id": "host_group",
+    "name": "Host group",
+    "description": "Named group used to organize hosts in the browser",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "host.inventory.manage",
+      "access": "write"
+    },
+    {
+      "id": "host.inventory.manage",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

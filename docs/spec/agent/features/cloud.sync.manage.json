@@ -1,0 +1,287 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "cloud.sync.manage",
+    "name": "Sync with Consolieri Cloud",
+    "bounded_context": "cloud",
+    "entity": "sync",
+    "action": "manage",
+    "lifecycle": "draft",
+    "emits": [
+      "cloud.sync.push"
+    ],
+    "consumes": [
+      "cloud.sync.pulled"
+    ],
+    "description": "OAuth login, encrypted cloud backups and settings sync without uploading passwords",
+    "calls": [
+      "backup.local.manage",
+      "host.inventory.manage",
+      "host.profile.manage"
+    ],
+    "source_file": "main/cloud/CloudSyncCoordinator.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "cloud_backup",
+        "access": "write"
+      },
+      {
+        "id": "cloud_backup",
+        "access": "read"
+      },
+      {
+        "id": "host",
+        "access": "write"
+      },
+      {
+        "id": "connection_profile",
+        "access": "write"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G4",
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Operators can sign in to Consolieri Cloud and push or pull encrypted backups"
+      },
+      {
+        "id": "R2",
+        "text": "Passwords and Vault tokens never leave the client in cloud backup payloads"
+      },
+      {
+        "id": "R3",
+        "text": "Personal subscription gates are enforced when the API requires them"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "Sync crypto and coordinator tests cover encrypt/decrypt of portable exports",
+        "verify": "pnpm --filter @consoleri/desktop test SyncCrypto"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "Portable export omits secret material",
+        "verify": "pnpm --filter @consoleri/desktop test AppImportExportService"
+      },
+      {
+        "id": "A3",
+        "covers": [
+          "R3"
+        ],
+        "text": "Cloud status surfaces PERSONAL_SUBSCRIPTION_REQUIRED when the API requires a personal plan",
+        "verify": "pnpm --filter @consoleri/desktop test SyncCrypto"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "main/cloud/CloudSyncCoordinator.ts",
+        "role": "sync coordinator"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "main/cloud/SyncCrypto.ts",
+        "role": "encryption"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "renderer/src/components/settings/CloudSettingsPanel.tsx",
+        "role": "UI"
+      }
+    ],
+    "tickets": [
+      "CONSOLIERI-8"
+    ]
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Workspaces and profile portability"
+    },
+    {
+      "id": "G5",
+      "name": "Secure secrets and external automation"
+    }
+  ],
+  "objects": [
+    {
+      "id": "cloud_backup",
+      "access": "write",
+      "name": "Cloud backup",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "name": "label",
+          "type": "string?"
+        }
+      ]
+    },
+    {
+      "id": "cloud_backup",
+      "access": "read",
+      "name": "Cloud backup",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "name": "label",
+          "type": "string?"
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "access": "write",
+      "name": "Host",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "hostname",
+          "type": "string"
+        },
+        {
+          "name": "port",
+          "type": "number"
+        },
+        {
+          "name": "osType",
+          "type": "enum<windows|linux|macos|unknown>"
+        },
+        {
+          "name": "kind",
+          "type": "enum<remote|local>"
+        },
+        {
+          "name": "tags",
+          "type": "string[]"
+        },
+        {
+          "name": "groupId",
+          "type": "string?"
+        },
+        {
+          "name": "notes",
+          "type": "text?"
+        },
+        {
+          "name": "defaultProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "uxProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "logVerbosity",
+          "type": "string"
+        },
+        {
+          "name": "relatedHostIds",
+          "type": "string[]"
+        },
+        {
+          "name": "gatewayHostId",
+          "type": "string?"
+        },
+        {
+          "name": "httpEndpoint",
+          "type": "string?"
+        },
+        {
+          "name": "homeDir",
+          "type": "string?"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "connection_profile",
+      "access": "write",
+      "name": "Connection profile",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "protocol",
+          "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+        },
+        {
+          "name": "shell",
+          "type": "string?"
+        },
+        {
+          "name": "username",
+          "type": "string?"
+        },
+        {
+          "name": "authMethod",
+          "type": "enum<password|key|none>"
+        },
+        {
+          "name": "credentialRef",
+          "type": "string?",
+          "description": "Opaque ref to a local or Vault secret; never the secret value"
+        },
+        {
+          "name": "jumpHostId",
+          "type": "string?"
+        },
+        {
+          "name": "extra",
+          "type": "json?"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

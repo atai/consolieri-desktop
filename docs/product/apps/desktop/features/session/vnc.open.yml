@@ -1,0 +1,50 @@
+id: session.vnc.open
+name: Open VNC sessions
+bounded_context: session
+entity: vnc
+action: open
+owner: atai
+lifecycle: draft
+description: Proxies VNC connections and renders them in a session pane via noVNC
+source_file: main/sessions/VncProxy.ts
+tags: []
+emits:
+  - session.vnc.connect
+consumes:
+  - session.vnc.ready
+apis: []
+objects:
+  - id: session
+    access: write
+  - id: host
+    access: read
+  - id: connection_profile
+    access: read
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: A VNC profile opens a session with a local proxy URL for the renderer
+  - id: R2
+    text: VNC passwords are requested through IPC and not stored in cloud backups
+acceptance:
+  - id: A1
+    covers: [R1]
+    text: VNC proxy constructs a session proxy URL for the pane
+    verify: pnpm --filter @consoleri/desktop test SessionManager
+  - id: A2
+    covers: [R2]
+    text: sessions:vnc-password IPC is registered for the renderer pane
+    verify: pnpm --filter @consoleri/desktop test register
+goals: [G3]
+tickets: [CONSOLIERI-19]
+links_check: agent
+calls:
+  - host.profile.manage
+code_refs:
+  - component: apps-desktop
+    file: main/sessions/VncProxy.ts
+    role: VNC proxy
+  - component: apps-desktop
+    file: renderer/src/components/vnc/VncPane.tsx
+    role: UI

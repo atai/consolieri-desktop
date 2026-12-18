@@ -1,0 +1,38 @@
+{
+  "kind": "business_object",
+  "component": "packages-core",
+  "object": {
+    "id": "mosaic_layout",
+    "name": "Mosaic layout",
+    "description": "Pure mosaic tree (splits and tabs) used by workspace panes",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "root",
+        "type": "json",
+        "description": "MosaicNode tree (pane id, split or tabs)"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "workspace.layout.edit",
+      "access": "write"
+    },
+    {
+      "id": "workspace.layout.edit",
+      "access": "read"
+    },
+    {
+      "id": "workspace.mosaic.manage",
+      "access": "write"
+    },
+    {
+      "id": "workspace.mosaic.manage",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

@@ -1,0 +1,196 @@
+{
+  "kind": "feature",
+  "component": "packages-core",
+  "feature": {
+    "id": "host.model.normalize",
+    "name": "Normalize host and profile inputs",
+    "bounded_context": "host",
+    "entity": "model",
+    "action": "normalize",
+    "lifecycle": "draft",
+    "description": "Pure helpers that map and validate host and profile fields shared by the desktop app",
+    "source_file": "hosts/normalizeInputs.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "host",
+        "access": "write"
+      },
+      {
+        "id": "connection_profile",
+        "access": "write"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G1"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Host and profile inputs are normalized into stable domain shapes before persistence"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "normalizeInputs tests cover required fields and invalid combinations",
+        "verify": "pnpm --filter @consoleri/core test normalizeInputs"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "packages-core",
+        "file": "hosts/normalizeInputs.ts",
+        "role": "normalization"
+      },
+      {
+        "component": "packages-core",
+        "file": "hosts/mappers.ts",
+        "role": "mappers"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Reliable multi-session console management"
+    }
+  ],
+  "objects": [
+    {
+      "id": "host",
+      "access": "write",
+      "name": "Host",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "hostname",
+          "type": "string"
+        },
+        {
+          "name": "port",
+          "type": "number"
+        },
+        {
+          "name": "osType",
+          "type": "enum<windows|linux|macos|unknown>"
+        },
+        {
+          "name": "kind",
+          "type": "enum<remote|local>"
+        },
+        {
+          "name": "tags",
+          "type": "string[]"
+        },
+        {
+          "name": "groupId",
+          "type": "string?"
+        },
+        {
+          "name": "notes",
+          "type": "text?"
+        },
+        {
+          "name": "defaultProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "uxProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "logVerbosity",
+          "type": "string"
+        },
+        {
+          "name": "relatedHostIds",
+          "type": "string[]"
+        },
+        {
+          "name": "gatewayHostId",
+          "type": "string?"
+        },
+        {
+          "name": "httpEndpoint",
+          "type": "string?"
+        },
+        {
+          "name": "homeDir",
+          "type": "string?"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "connection_profile",
+      "access": "write",
+      "name": "Connection profile",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "protocol",
+          "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+        },
+        {
+          "name": "shell",
+          "type": "string?"
+        },
+        {
+          "name": "username",
+          "type": "string?"
+        },
+        {
+          "name": "authMethod",
+          "type": "enum<password|key|none>"
+        },
+        {
+          "name": "credentialRef",
+          "type": "string?",
+          "description": "Opaque ref to a local or Vault secret; never the secret value"
+        },
+        {
+          "name": "jumpHostId",
+          "type": "string?"
+        },
+        {
+          "name": "extra",
+          "type": "json?"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "host.inventory.manage",
+    "host.profile.manage"
+  ],
+  "workflows": [],
+  "issues": []
+}

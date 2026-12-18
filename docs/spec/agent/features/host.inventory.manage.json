@@ -1,0 +1,204 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "host.inventory.manage",
+    "name": "Manage host inventory",
+    "bounded_context": "host",
+    "entity": "inventory",
+    "action": "manage",
+    "lifecycle": "draft",
+    "description": "Create, update, delete and browse hosts, groups and tags in the Host browser",
+    "calls": [
+      "host.model.normalize"
+    ],
+    "source_file": "main/hosts/HostRepository.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "host",
+        "access": "write"
+      },
+      {
+        "id": "host_group",
+        "access": "write"
+      },
+      {
+        "id": "host_group",
+        "access": "read"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G1"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Operators can create, update and delete hosts with hostname, port, OS, tags and group"
+      },
+      {
+        "id": "R2",
+        "text": "Host groups can be listed and created for organizing the inventory"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1"
+        ],
+        "text": "HostRepository CRUD tests create, update and delete hosts",
+        "verify": "pnpm --filter @consoleri/desktop test HostRepository"
+      },
+      {
+        "id": "A2",
+        "covers": [
+          "R2"
+        ],
+        "text": "Host groups are persisted and listed with hosts",
+        "verify": "pnpm --filter @consoleri/desktop test HostRepository"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "main/hosts/HostRepository.ts",
+        "role": "persistence"
+      },
+      {
+        "component": "apps-desktop",
+        "file": "renderer/src/components/hosts/HostBrowser.tsx",
+        "role": "UI"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Reliable multi-session console management"
+    }
+  ],
+  "objects": [
+    {
+      "id": "host",
+      "access": "write",
+      "name": "Host",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "hostname",
+          "type": "string"
+        },
+        {
+          "name": "port",
+          "type": "number"
+        },
+        {
+          "name": "osType",
+          "type": "enum<windows|linux|macos|unknown>"
+        },
+        {
+          "name": "kind",
+          "type": "enum<remote|local>"
+        },
+        {
+          "name": "tags",
+          "type": "string[]"
+        },
+        {
+          "name": "groupId",
+          "type": "string?"
+        },
+        {
+          "name": "notes",
+          "type": "text?"
+        },
+        {
+          "name": "defaultProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "uxProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "logVerbosity",
+          "type": "string"
+        },
+        {
+          "name": "relatedHostIds",
+          "type": "string[]"
+        },
+        {
+          "name": "gatewayHostId",
+          "type": "string?"
+        },
+        {
+          "name": "httpEndpoint",
+          "type": "string?"
+        },
+        {
+          "name": "homeDir",
+          "type": "string?"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "host_group",
+      "access": "write",
+      "name": "Host group",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "id": "host_group",
+      "access": "read",
+      "name": "Host group",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "calledBy": [
+    "app.bundle.export",
+    "backup.local.manage",
+    "cloud.sync.manage",
+    "map.network.show",
+    "report.host.run"
+  ],
+  "workflows": [],
+  "issues": []
+}

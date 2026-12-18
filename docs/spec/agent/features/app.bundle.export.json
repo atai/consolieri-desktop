@@ -1,0 +1,235 @@
+{
+  "kind": "feature",
+  "component": "apps-desktop",
+  "feature": {
+    "id": "app.bundle.export",
+    "name": "Export and import app bundles",
+    "bounded_context": "app",
+    "entity": "bundle",
+    "action": "export",
+    "lifecycle": "draft",
+    "description": "Portable import/export of hosts, profiles, workspaces and related settings",
+    "calls": [
+      "host.inventory.manage",
+      "host.profile.manage",
+      "workspace.mosaic.manage"
+    ],
+    "source_file": "main/settings/AppImportExportService.ts",
+    "links_check": "agent",
+    "objects": [
+      {
+        "id": "host",
+        "access": "write"
+      },
+      {
+        "id": "connection_profile",
+        "access": "write"
+      },
+      {
+        "id": "workspace",
+        "access": "write"
+      }
+    ],
+    "actors": [
+      "sre"
+    ],
+    "goals": [
+      "G4",
+      "G5"
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "text": "Operators can export and import an app bundle to move inventory between machines"
+      },
+      {
+        "id": "R2",
+        "text": "Secret values are not written into export documents; credential refs remain refs"
+      }
+    ],
+    "acceptance": [
+      {
+        "id": "A1",
+        "covers": [
+          "R1",
+          "R2"
+        ],
+        "text": "AppImportExportService tests cover export/import round-trips",
+        "verify": "pnpm --filter @consoleri/desktop test AppImportExportService"
+      }
+    ],
+    "code_refs": [
+      {
+        "component": "apps-desktop",
+        "file": "main/settings/AppImportExportService.ts",
+        "role": "import/export"
+      },
+      {
+        "component": "packages-core",
+        "file": "appBundle/export.ts",
+        "role": "bundle format"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "G4",
+      "name": "Workspaces and profile portability"
+    },
+    {
+      "id": "G5",
+      "name": "Secure secrets and external automation"
+    }
+  ],
+  "objects": [
+    {
+      "id": "host",
+      "access": "write",
+      "name": "Host",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "hostname",
+          "type": "string"
+        },
+        {
+          "name": "port",
+          "type": "number"
+        },
+        {
+          "name": "osType",
+          "type": "enum<windows|linux|macos|unknown>"
+        },
+        {
+          "name": "kind",
+          "type": "enum<remote|local>"
+        },
+        {
+          "name": "tags",
+          "type": "string[]"
+        },
+        {
+          "name": "groupId",
+          "type": "string?"
+        },
+        {
+          "name": "notes",
+          "type": "text?"
+        },
+        {
+          "name": "defaultProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "uxProfileId",
+          "type": "string?"
+        },
+        {
+          "name": "logVerbosity",
+          "type": "string"
+        },
+        {
+          "name": "relatedHostIds",
+          "type": "string[]"
+        },
+        {
+          "name": "gatewayHostId",
+          "type": "string?"
+        },
+        {
+          "name": "httpEndpoint",
+          "type": "string?"
+        },
+        {
+          "name": "homeDir",
+          "type": "string?"
+        },
+        {
+          "name": "createdAt",
+          "type": "datetime"
+        },
+        {
+          "name": "updatedAt",
+          "type": "datetime"
+        }
+      ]
+    },
+    {
+      "id": "connection_profile",
+      "access": "write",
+      "name": "Connection profile",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "protocol",
+          "type": "enum<ssh|local_pty|rdp|vnc|wsl>"
+        },
+        {
+          "name": "shell",
+          "type": "string?"
+        },
+        {
+          "name": "username",
+          "type": "string?"
+        },
+        {
+          "name": "authMethod",
+          "type": "enum<password|key|none>"
+        },
+        {
+          "name": "credentialRef",
+          "type": "string?",
+          "description": "Opaque ref to a local or Vault secret; never the secret value"
+        },
+        {
+          "name": "jumpHostId",
+          "type": "string?"
+        },
+        {
+          "name": "extra",
+          "type": "json?"
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "access": "write",
+      "name": "Workspace",
+      "fields": [
+        {
+          "name": "id",
+          "type": "string"
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "layoutJson",
+          "type": "text"
+        },
+        {
+          "name": "isLastActive",
+          "type": "boolean"
+        }
+      ]
+    }
+  ],
+  "calledBy": [],
+  "workflows": [],
+  "issues": []
+}

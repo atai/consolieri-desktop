@@ -1,0 +1,41 @@
+{
+  "kind": "business_object",
+  "component": "apps-desktop",
+  "object": {
+    "id": "ux_profile",
+    "name": "UX profile",
+    "description": "Terminal and chrome appearance profile linkable to hosts",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "terminal",
+        "type": "json"
+      },
+      {
+        "name": "chrome",
+        "type": "json"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "settings.app.edit",
+      "access": "write"
+    },
+    {
+      "id": "settings.app.edit",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

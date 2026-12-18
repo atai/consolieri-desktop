@@ -1,0 +1,57 @@
+{
+  "kind": "business_object",
+  "component": "packages-core",
+  "object": {
+    "id": "report",
+    "name": "Report",
+    "description": "Saved connectivity, inventory or custom-test report definition and result",
+    "owner": "atai",
+    "lifecycle": "draft",
+    "active": true,
+    "fields": [
+      {
+        "name": "id",
+        "type": "string"
+      },
+      {
+        "name": "name",
+        "type": "string"
+      },
+      {
+        "name": "type",
+        "type": "enum<connectivity_test|inventory|custom_test>"
+      },
+      {
+        "name": "config",
+        "type": "json"
+      },
+      {
+        "name": "result",
+        "type": "json?"
+      },
+      {
+        "name": "updatedAt",
+        "type": "datetime?"
+      }
+    ]
+  },
+  "usedBy": [
+    {
+      "id": "report.host.run",
+      "access": "write"
+    },
+    {
+      "id": "report.host.run",
+      "access": "read"
+    },
+    {
+      "id": "report.result.format",
+      "access": "write"
+    },
+    {
+      "id": "report.result.format",
+      "access": "read"
+    }
+  ],
+  "issues": []
+}

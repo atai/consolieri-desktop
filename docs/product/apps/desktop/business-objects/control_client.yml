@@ -1,0 +1,16 @@
+id: control_client
+name: Control client
+owner: atai
+lifecycle: draft
+description: Registered MCP control client with token metadata and allow rules
+active: true
+fields:
+  - name: id
+    type: string
+  - name: name
+    type: string?
+  - name: alwaysAllow
+    type: boolean
+  - name: createdAt
+    type: datetime
+tables: []

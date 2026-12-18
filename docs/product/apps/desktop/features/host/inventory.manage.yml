@@ -1,0 +1,47 @@
+id: host.inventory.manage
+name: Manage host inventory
+bounded_context: host
+entity: inventory
+action: manage
+owner: atai
+lifecycle: draft
+description: Create, update, delete and browse hosts, groups and tags in the Host browser
+source_file: main/hosts/HostRepository.ts
+tags: []
+emits: []
+consumes: []
+apis: []
+objects:
+  - id: host
+    access: write
+  - id: host_group
+    access: write
+  - id: host_group
+    access: read
+actors:
+  - sre
+requirements:
+  - id: R1
+    text: Operators can create, update and delete hosts with hostname, port, OS, tags and group
+  - id: R2
+    text: Host groups can be listed and created for organizing the inventory
+acceptance:
+  - id: A1
+    covers: [R1]
+    text: HostRepository CRUD tests create, update and delete hosts
+    verify: pnpm --filter @consoleri/desktop test HostRepository
+  - id: A2
+    covers: [R2]
+    text: Host groups are persisted and listed with hosts
+    verify: pnpm --filter @consoleri/desktop test HostRepository
+goals: [G1]
+links_check: agent
+calls:
+  - host.model.normalize
+code_refs:
+  - component: apps-desktop
+    file: main/hosts/HostRepository.ts
+    role: persistence
+  - component: apps-desktop
+    file: renderer/src/components/hosts/HostBrowser.tsx
+    role: UI
