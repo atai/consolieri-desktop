@@ -133,8 +133,13 @@ Main process
      - takes resolved profile + credentials, no repository dependency
    * - ``PtySession``
      - local PTY sessions
-   * - ``VncProxy``, ``rdp/RdpProxy``
-     - VNC and RDP proxies
+   * - ``VncProxy``, ``VncSession``
+     - Local WebSocket-to-TCP proxy for VNC (binds ``127.0.0.1``, binary
+       forward, stop on session close/reconnect); renderer ``VncPane`` uses
+       ``@novnc/novnc`` with connect states, password prompt, scaleViewport,
+       and toolbar (Ctrl+Alt+Del / Reconnect / Disconnect)
+   * - ``rdp/RdpProxy``
+     - RDP proxy
    * - ``ConnectionLog``
      - per-session ring buffer
    * - ``CredentialResolver``
@@ -223,8 +228,9 @@ Key files
    apps/desktop/
      electron.vite.config.ts
      src/main/
-       sessions/{SessionManager,SessionFactory,SshSession,PtySession,ConnectionLog}.ts
+       sessions/{SessionManager,SessionFactory,SshSession,PtySession,VncProxy,ConnectionLog}.ts
        sessions/rdp/RdpProxy.ts
+       renderer/src/components/vnc/VncPane.tsx
        ipc/register.ts
        ipc/register{Host,Vault,Session,Keys,UxProfiles,Preferences,Report}Ipc.ts
        db/database.ts

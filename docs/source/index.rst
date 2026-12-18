@@ -3,6 +3,12 @@ Consolieri documentation
 
 Consolieri is a desktop host console manager for SSH, local shells, RDP, and VNC.
 
+VNC sessions open as mosaic panes through a local WebSocket-to-TCP proxy
+(``VncProxy`` on ``127.0.0.1``) and the noVNC client (``VncPane``): connect /
+disconnect / reconnect states, optional password prompt, viewport scaling on
+pane resize, and toolbar actions (Ctrl+Alt+Del, Reconnect, Disconnect). VNC
+passwords stay in local credentials and are stripped from portable exports.
+
 Published site: https://atai.github.io/consolieri-desktop/
 
 Prerequisites

@@ -196,10 +196,21 @@ export class SessionFactory {
         }
       }
       case 'vnc': {
+        const hostname = host.hostname?.trim() ?? ''
+        if (!hostname) {
+          throw new Error('VNC host hostname is empty')
+        }
+        const rawPort = profile?.extra?.vncPort
+        const vncPort =
+          typeof rawPort === 'number' && Number.isFinite(rawPort)
+            ? rawPort
+            : defaultPortForProtocol('vnc')
+        if (!Number.isInteger(vncPort) || vncPort < 1 || vncPort > 65535) {
+          throw new Error(`VNC port out of range: ${String(rawPort)}`)
+        }
         const vncProxy = new VncProxy()
-        const vncPort = (profile?.extra?.vncPort as number) ?? defaultPortForProtocol('vnc')
-        this.log.append(sessionId, 'info', `Starting VNC proxy → ${host.hostname}:${vncPort}`)
-        const proxy = await vncProxy.start(host.hostname, vncPort)
+        this.log.append(sessionId, 'info', `Starting VNC proxy → ${hostname}:${vncPort}`)
+        const proxy = await vncProxy.start(hostname, vncPort)
         return {
           transport: new VncSession(proxy.proxyUrl, vncProxy),
           protocol,

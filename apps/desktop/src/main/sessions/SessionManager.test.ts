@@ -62,6 +62,30 @@ vi.mock('../services/CredentialResolver', () => ({
   credentialResolver: { resolvePassword: vi.fn(() => Promise.resolve(null)) }
 }))
 
+vi.mock('../preferences/AppPreferencesRepository', () => ({
+  appPreferencesRepository: {
+    getAppSettings: () => ({ commandHistoryLimit: 500 })
+  }
+}))
+
+vi.mock('../db/database', () => ({
+  getDatabase: vi.fn()
+}))
+
+vi.mock('node-pty', () => ({
+  spawn: vi.fn()
+}))
+
+vi.mock('./PtySession', () => ({
+  PtySession: class PtySession {
+    protocol = 'local_pty'
+    write = vi.fn()
+    resize = vi.fn()
+    disconnect = vi.fn()
+    on = vi.fn()
+  }
+}))
+
 const { mockGetRegisteredSessionWindow, mockUnregisterSessionWindow, mockGetSessionIdsForWindow } =
   vi.hoisted(() => ({
     mockGetRegisteredSessionWindow: vi.fn(),
@@ -369,5 +393,78 @@ describe('write and resize', () => {
     await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'connected')
     manager.resize(info.id, 120, 40)
     expect(transport.resize).toHaveBeenCalledWith(120, 40)
+  })
+})
+
+// ── VNC proxy lifecycle via SessionManager ────────────────────────────────────
+describe('VNC session proxy lifecycle', () => {
+  it('stops the VNC proxy when the session is closed', async () => {
+    const transport = makeFakeTransport()
+    ;(transport as unknown as { protocol: string }).protocol = 'vnc'
+    const vncProxy = { stop: vi.fn() }
+    mockCreateTransport.mockResolvedValue(
+      makeTransportResult({
+        transport,
+        protocol: 'vnc',
+        proxyUrl: 'ws://127.0.0.1:1234',
+        vncProxy: vncProxy as never
+      })
+    )
+    const info = manager.open({ protocol: 'vnc', title: 'vnc' })
+    await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'connected')
+    manager.close(info.id)
+    expect(vncProxy.stop).toHaveBeenCalled()
+  })
+
+  it('stops the VNC proxy when the session is reconnected', async () => {
+    const transport = makeFakeTransport()
+    ;(transport as unknown as { protocol: string }).protocol = 'vnc'
+    const firstProxy = { stop: vi.fn() }
+    const secondProxy = { stop: vi.fn() }
+    mockCreateTransport
+      .mockResolvedValueOnce(
+        makeTransportResult({
+          transport,
+          protocol: 'vnc',
+          proxyUrl: 'ws://127.0.0.1:1234',
+          vncProxy: firstProxy as never
+        })
+      )
+      .mockResolvedValueOnce(
+        makeTransportResult({
+          transport: makeFakeTransport(),
+          protocol: 'vnc',
+          proxyUrl: 'ws://127.0.0.1:1235',
+          vncProxy: secondProxy as never
+        })
+      )
+
+    const info = manager.open({ protocol: 'vnc', title: 'vnc' })
+    await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'connected')
+    await manager.reconnect(info.id)
+    expect(firstProxy.stop).toHaveBeenCalled()
+  })
+})
+
+describe('VNC invalid target surfaced by SessionManager', () => {
+  it('ends the session with status error and a message for an invalid VNC target', async () => {
+    mockCreateTransport.mockRejectedValue(new Error('VNC host hostname is empty'))
+    const win = makeFakeWindow()
+    manager.setWindow(win as unknown as Electron.BrowserWindow)
+    const info = manager.open({ protocol: 'vnc', hostId: 'h-bad', profileId: 'p-bad' })
+    await vi.waitFor(() =>
+      expect(win.webContents.send).toHaveBeenCalledWith(
+        IPC_CHANNELS.sessionStatus,
+        expect.objectContaining({ id: info.id, status: 'error' })
+      )
+    )
+    expect(manager.list().find((s) => s.id === info.id)?.error).toMatch(/hostname is empty/i)
+  })
+
+  it('ends the session with status error when VNC port is out of range', async () => {
+    mockCreateTransport.mockRejectedValue(new Error('VNC port out of range: 70000'))
+    const info = manager.open({ protocol: 'vnc', hostId: 'h-bad', profileId: 'p-bad' })
+    await vi.waitFor(() => manager.list().find((s) => s.id === info.id)?.status === 'error')
+    expect(manager.list().find((s) => s.id === info.id)?.error).toMatch(/port out of range/i)
   })
 })
