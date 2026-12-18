@@ -11,7 +11,8 @@ The model has no validation problems.
 3. Data
 4. Workflows
 5. Streams
-6. Problems
+6. Changes
+7. Problems
 
 ## 1. Product
 
@@ -486,6 +487,8 @@ Opens local PTY and WSL sessions with shell availability and history support
 #### Open RDP sessions (`session.rdp.open`)
 
 *approved* · Component: @consoleri/desktop · added 2026-12-18 07:49 UTC · Tickets: [CONSOLIERI-20](https://ecooz.youtrack.cloud/issue/CONSOLIERI-20)
+
+*Pending change: [CONSOLIERI-20](#consolieri-20-full-rdp-graphical-session-and-shared-session-routing-fix-gh-14)*
 
 Opens RDP sessions through the local proxy and IronRDP renderer path
 
@@ -1049,6 +1052,44 @@ none
 
 none
 
-## 6. Problems
+## 6. Changes
+
+*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
+
+### CONSOLIERI-20: Full RDP graphical session and shared session routing fix (GH #14)
+
+*approved* · Component: @consoleri/desktop · added 2026-12-18 08:22 UTC · changed 2026-12-18 08:22 UTC · Tickets: [CONSOLIERI-20](https://ecooz.youtrack.cloud/issue/CONSOLIERI-20)
+
+Fix GitHub issue #14: opening a saved remote host with an RDP or VNC profile shows a terminal instead of the graphical session, because sessions.open returns the placeholder protocol local_pty before the transport is resolved and the renderer status update (applySessionStatusUpdate) merges only status and error, never the resolved protocol, proxyUrl or rdpDestination. Propagate the resolved session fields to the renderer so RdpPane and VncPane are shown. Make RDP a full graphical session in mosaic panes: clear connecting/connected/disconnected/error states, a toolbar with Ctrl+Alt+Del, Reconnect and Disconnect, in-pane Reconnect recovery, canvas scaling that fits the pane on resize, optional RDP domain in the profile and credentials, credential safety, offline Vitest coverage with mocks and local servers, and English docs. Live acceptance by the planner may use the on-demand Windows Server 2022 VM vm-win-rdp (192.168.50.208:3389, user rdptest); automated tests must not depend on it and must pass offline on y4-cursor-worker.
+
+**Feature Open RDP sessions** (`session.rdp.open`) — changed
+
+- Added: `requirements` **R3** Shared GitHub #14 fix: when a saved remote host is opened without an explicit protocol (host list, host map, host window, restored pane), the renderer learns the resolved protocol and, for graphical sessions, proxyUrl and rdpDestination once the main process has resolved the transport. The status update carries or refreshes these fields (status event payload, or applySessionStatusUpdate reloads the session from sessions.list()). A host with an RDP profile renders RdpPane and one with a VNC profile renders VncPane, never TerminalPane; local_pty, ssh and wsl sessions still render TerminalPane, and failed sessions keep their error status and message.
+- Added: `requirements` **R4** RdpPane shows a clear state: Connecting, Connected (with the desktop size), Disconnected or Error with a readable message. When the RDP session ends or fails, the pane stays mounted and offers a Reconnect action inside the pane that starts a new IronRDP connection to the same proxyUrl and destination; it does not leave a blank pane.
+- Added: `requirements` **R5** RdpPane has a toolbar with Ctrl+Alt+Del (sends the Ctrl, Alt and Delete key sequence to the remote session), Reconnect and Disconnect. Disconnect shuts down the IronRDP session and shows Disconnected with Reconnect. Toolbar buttons do not keep keyboard focus away from the remote desktop.
+- Added: `requirements` **R6** The RDP canvas fits the pane when the mosaic pane is resized, split or maximized: the remote desktop is scaled to fit while keeping its aspect ratio, without clipping or scrollbars, and the session resize handler is still notified of the new size.
+- Added: `requirements` **R7** An RDP profile has an optional domain field (profile extra.rdpDomain). getCredentialsForRdp returns it together with username and password, and the renderer passes it to the IronRDP client. When the domain is empty or absent, the connection is made without a domain, as before. A username typed as DOMAIN\\user keeps working.
+- Added: `requirements` **R8** RDP passwords and credentials are never written to connection logs, session snapshots, workspace files or error messages, and profile passwords stay excluded from portable exports and cloud backups.
+- Added: `requirements` **R9** Automated tests run offline with mocks and local TCP/WebSocket servers only, without reaching vm-win-rdp or any network host. The developer docs (docs/source/) describe the RDP session, the routing fix and the domain field in English only.
+- Added: `acceptance` **A3** Renderer regression: a session stored as protocol local_pty without proxyUrl (the value sessions.open returns for a host-list open) receives a connected status update; after the update the store holds protocol rdp with proxyUrl and rdpDestination and SessionView renders RdpPane, and the same holds for protocol vnc with proxyUrl and VncPane. An ssh or local_pty session still renders TerminalPane.
+  covers: R3
+- Added: `acceptance` **A4** Main-process regression: opening a remote host with an RDP default profile and with a VNC default profile without request.protocol returns a session that, once connected, is listed with the resolved protocol and proxyUrl (and rdpDestination for RDP); the status event lets the renderer learn them.
+  covers: R3
+- Added: `acceptance` **A5** With IronRDP mocked, RdpPane shows Connecting, then Connected after connect resolves, and after the session ends or fails shows Disconnected or Error with the message and a Reconnect button; clicking it creates a new IronRDP connection to the same proxyUrl.
+  covers: R4
+- Added: `acceptance` **A6** The toolbar Ctrl+Alt+Del button sends the Ctrl+Alt+Del key sequence through the active IronRDP session, Disconnect shuts it down and shows Disconnected, and Reconnect connects again to the same proxyUrl.
+  covers: R5
+- Added: `acceptance` **A7** After a ResizeObserver resize of the pane container, the RDP canvas is fitted to the pane with its aspect ratio preserved and the IronRDP session resize is called with the new size.
+  covers: R6
+- Added: `acceptance` **A8** getCredentialsForRdp returns extra.rdpDomain when set and no domain when it is absent; the RDP profile form edits the domain; the renderer passes the domain to the IronRDP client when present and connects without it when absent.
+  covers: R7
+- Added: `acceptance` **A9** Connection log entries and error messages produced while connecting RDP with a stored password do not contain the password, and portable export strips profile password credential refs.
+  covers: R8
+- Added: `acceptance` **A10** Typecheck, lint and the full desktop and core test suites pass offline.
+  covers: R9
+- Changed: `description`: Opens RDP sessions through the local proxy and IronRDP renderer path → Opens RDP sessions through the local proxy and IronRDP renderer path and renders a full graphical RDP desktop in a mosaic session pane: the resolved protocol, proxyUrl and rdpDestination reach the renderer for RDP and VNC host-list opens (GitHub #14), with connection states, toolbar actions (Ctrl+Alt+Del, Reconnect, Disconnect), in-pane reconnect, canvas scaling on pane resize, optional RDP domain, and credential safety.
+- Changed: `requirements` **R1**: An RDP profile opens a session with destination and credentials supplied to the renderer → An RDP profile opens a session with destination and credentials supplied to the renderer: the local RDP proxy listens only on 127.0.0.1 on an ephemeral port, proxyUrl is ws://127.0.0.1:<port>, rdpDestination is host.hostname with profile extra.rdpPort (default 3389), and the stored username and password of the profile reach the IronRDP client through sessions:rdp-credentials (getRdpCredentials).
+
+## 7. Problems
 
 The model has no validation problems.

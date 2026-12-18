@@ -281,7 +281,7 @@
     "objects": 15,
     "workflows": 0,
     "streams": 0,
-    "changes": 0
+    "changes": 1
   },
   "limits": {
     "chunk": {
@@ -697,6 +697,16 @@
       "component": "apps-desktop",
       "file": "objects/workspace_pane.json",
       "bytes": 588,
+      "issues": 0
+    },
+    {
+      "kind": "change",
+      "id": "CONSOLIERI-20",
+      "name": "Full RDP graphical session and shared session routing fix (GH #14)",
+      "lifecycle": "approved",
+      "component": "apps-desktop",
+      "file": "changes/CONSOLIERI-20.json",
+      "bytes": 14570,
       "issues": 0
     },
     {
