@@ -6,7 +6,7 @@
     "name": "Connection profile",
     "description": "How Consolieri reaches a host (protocol, auth, jump host, shell)",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -46,7 +46,9 @@
         "name": "extra",
         "type": "json?"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:28Z",
+    "updated": "2026-12-18T07:49:28Z"
   },
   "usedBy": [
     {

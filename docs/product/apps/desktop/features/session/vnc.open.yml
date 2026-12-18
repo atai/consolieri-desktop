@@ -4,15 +4,17 @@ bounded_context: session
 entity: vnc
 action: open
 owner: atai
-lifecycle: draft
-description: Proxies VNC connections and renders them in a session pane via noVNC
-source_file: main/sessions/VncProxy.ts
+lifecycle: approved
 tags: []
 emits:
   - session.vnc.connect
 consumes:
   - session.vnc.ready
 apis: []
+description: Proxies VNC connections and renders them in a session pane via noVNC
+source_file: main/sessions/VncProxy.ts
+calls:
+  - host.profile.manage
 objects:
   - id: session
     access: write
@@ -29,18 +31,20 @@ requirements:
     text: VNC passwords are requested through IPC and not stored in cloud backups
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: VNC proxy constructs a session proxy URL for the pane
     verify: pnpm --filter @consoleri/desktop test SessionManager
   - id: A2
-    covers: [R2]
+    covers:
+      - R2
     text: sessions:vnc-password IPC is registered for the renderer pane
     verify: pnpm --filter @consoleri/desktop test register
-goals: [G3]
-tickets: [CONSOLIERI-19]
+goals:
+  - G3
+tickets:
+  - CONSOLIERI-19
 links_check: agent
-calls:
-  - host.profile.manage
 code_refs:
   - component: apps-desktop
     file: main/sessions/VncProxy.ts
@@ -48,3 +52,5 @@ code_refs:
   - component: apps-desktop
     file: renderer/src/components/vnc/VncPane.tsx
     role: UI
+created: '2026-12-18T07:49:26Z'
+updated: '2026-12-18T07:49:26Z'

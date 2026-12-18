@@ -6,7 +6,7 @@
     "name": "Vault settings",
     "description": "HashiCorp Vault connection and auth settings for the secret backend",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -21,7 +21,9 @@
         "name": "enabled",
         "type": "boolean"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:28Z",
+    "updated": "2026-12-18T07:49:28Z"
   },
   "usedBy": [
     {

@@ -4,13 +4,15 @@ bounded_context: backup
 entity: local
 action: manage
 owner: atai
-lifecycle: draft
-description: Create, list, restore and delete on-disk backups of hosts and settings
-source_file: main/backup/BackupService.ts
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Create, list, restore and delete on-disk backups of hosts and settings
+source_file: main/backup/BackupService.ts
+calls:
+  - host.inventory.manage
 objects:
   - id: local_backup
     access: write
@@ -29,13 +31,14 @@ requirements:
     text: Backup settings control schedule and destination folder without storing secrets in plaintext logs
 acceptance:
   - id: A1
-    covers: [R1, R2]
+    covers:
+      - R1
+      - R2
     text: Backup service paths are exercised by desktop tests or import/export coverage
     verify: pnpm --filter @consoleri/desktop test AppImportExportService
-goals: [G4]
+goals:
+  - G4
 links_check: agent
-calls:
-  - host.inventory.manage
 code_refs:
   - component: apps-desktop
     file: main/backup/BackupService.ts
@@ -43,3 +46,5 @@ code_refs:
   - component: apps-desktop
     file: renderer/src/components/settings/BackupSettingsPanel.tsx
     role: UI
+created: '2026-12-18T07:49:24Z'
+updated: '2026-12-18T07:49:24Z'

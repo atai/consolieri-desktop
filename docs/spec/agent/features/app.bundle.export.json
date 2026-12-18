@@ -7,7 +7,7 @@
     "bounded_context": "app",
     "entity": "bundle",
     "action": "export",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Portable import/export of hosts, profiles, workspaces and related settings",
     "calls": [
       "host.inventory.manage",
@@ -69,7 +69,9 @@
         "file": "appBundle/export.ts",
         "role": "bundle format"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:24Z",
+    "updated": "2026-12-18T07:49:24Z"
   },
   "goals": [
     {

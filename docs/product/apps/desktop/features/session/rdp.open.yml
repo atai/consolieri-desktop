@@ -4,15 +4,17 @@ bounded_context: session
 entity: rdp
 action: open
 owner: atai
-lifecycle: draft
-description: Opens RDP sessions through the local proxy and IronRDP renderer path
-source_file: main/sessions/rdp/RdpProxy.ts
+lifecycle: approved
 tags: []
 emits:
   - session.rdp.connect
 consumes:
   - session.rdp.ready
 apis: []
+description: Opens RDP sessions through the local proxy and IronRDP renderer path
+source_file: main/sessions/rdp/RdpProxy.ts
+calls:
+  - host.profile.manage
 objects:
   - id: session
     access: write
@@ -29,18 +31,20 @@ requirements:
     text: Clean-path and handshake helpers validate RDP destinations before proxying
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: RDP connection hooks and session manager paths are covered by tests
     verify: pnpm --filter @consoleri/desktop test useRdpConnection
   - id: A2
-    covers: [R2]
+    covers:
+      - R2
     text: RdpCleanPathHandler unit tests pass
     verify: pnpm --filter @consoleri/desktop test RdpCleanPathHandler
-goals: [G3]
-tickets: [CONSOLIERI-20]
+goals:
+  - G3
+tickets:
+  - CONSOLIERI-20
 links_check: agent
-calls:
-  - host.profile.manage
 code_refs:
   - component: apps-desktop
     file: main/sessions/rdp/RdpProxy.ts
@@ -48,3 +52,5 @@ code_refs:
   - component: apps-desktop
     file: renderer/src/components/rdp/RdpPane.tsx
     role: UI
+created: '2026-12-18T07:49:25Z'
+updated: '2026-12-18T07:49:25Z'

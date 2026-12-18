@@ -1,7 +1,7 @@
 id: vault_settings
 name: Vault settings
 owner: atai
-lifecycle: draft
+lifecycle: approved
 description: HashiCorp Vault connection and auth settings for the secret backend
 active: true
 fields:
@@ -12,3 +12,5 @@ fields:
   - name: enabled
     type: boolean
 tables: []
+created: '2026-12-18T07:49:28Z'
+updated: '2026-12-18T07:49:28Z'

@@ -4,13 +4,16 @@ bounded_context: map
 entity: network
 action: show
 owner: atai
-lifecycle: draft
-description: Renders logical and network map views of hosts, gateways and tags
-source_file: renderer/src/components/map/HostMapView.tsx
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Renders logical and network map views of hosts, gateways and tags
+source_file: renderer/src/components/map/HostMapView.tsx
+calls:
+  - map.graph.build
+  - host.inventory.manage
 objects:
   - id: host
     access: read
@@ -21,15 +24,16 @@ requirements:
     text: Operators can switch between logical and network map views of the inventory
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: Core graph builders used by the map view pass unit tests
     verify: pnpm --filter @consoleri/core test buildGraph
-goals: [G1]
+goals:
+  - G1
 links_check: agent
-calls:
-  - map.graph.build
-  - host.inventory.manage
 code_refs:
   - component: apps-desktop
     file: renderer/src/components/map/HostMapView.tsx
     role: UI
+created: '2026-12-18T07:49:25Z'
+updated: '2026-12-18T07:49:25Z'

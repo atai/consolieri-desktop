@@ -1,7 +1,7 @@
 id: host_group
 name: Host group
 owner: atai
-lifecycle: draft
+lifecycle: approved
 description: Named group used to organize hosts in the browser
 active: true
 fields:
@@ -10,3 +10,5 @@ fields:
   - name: name
     type: string
 tables: []
+created: '2026-12-18T07:49:28Z'
+updated: '2026-12-18T07:49:28Z'

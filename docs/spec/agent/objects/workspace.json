@@ -6,7 +6,7 @@
     "name": "Workspace",
     "description": "Named mosaic of panes with session snapshots saved for relaunch",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -25,7 +25,9 @@
         "name": "isLastActive",
         "type": "boolean"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:28Z",
+    "updated": "2026-12-18T07:49:28Z"
   },
   "usedBy": [
     {

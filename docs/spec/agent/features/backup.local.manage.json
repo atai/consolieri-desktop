@@ -7,7 +7,7 @@
     "bounded_context": "backup",
     "entity": "local",
     "action": "manage",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Create, list, restore and delete on-disk backups of hosts and settings",
     "calls": [
       "host.inventory.manage"
@@ -70,7 +70,9 @@
         "file": "renderer/src/components/settings/BackupSettingsPanel.tsx",
         "role": "UI"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:24Z",
+    "updated": "2026-12-18T07:49:24Z"
   },
   "goals": [
     {

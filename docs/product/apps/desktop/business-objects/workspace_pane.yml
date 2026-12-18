@@ -1,7 +1,7 @@
 id: workspace_pane
 name: Workspace pane
 owner: atai
-lifecycle: draft
+lifecycle: approved
 description: One mosaic pane bound to a session snapshot inside a workspace
 active: true
 fields:
@@ -14,3 +14,5 @@ fields:
   - name: sessionSnapshotJson
     type: text
 tables: []
+created: '2026-12-18T07:49:28Z'
+updated: '2026-12-18T07:49:28Z'

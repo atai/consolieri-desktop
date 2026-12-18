@@ -4,13 +4,16 @@ bounded_context: host
 entity: profile
 action: manage
 owner: atai
-lifecycle: draft
-description: CRUD for connection profiles linked to hosts, including auth method and credential refs
-source_file: main/hosts/ProfileRepository.ts
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: CRUD for connection profiles linked to hosts, including auth method and credential refs
+source_file: main/hosts/ProfileRepository.ts
+calls:
+  - host.model.normalize
+  - key.credential.ref
 objects:
   - id: connection_profile
     access: write
@@ -25,14 +28,15 @@ requirements:
     text: Profiles store protocol, username, auth method and credentialRef without storing the secret value
 acceptance:
   - id: A1
-    covers: [R1, R2]
+    covers:
+      - R1
+      - R2
     text: Profile persistence and link tests pass
     verify: pnpm --filter @consoleri/desktop test HostRepository
-goals: [G1, G5]
+goals:
+  - G1
+  - G5
 links_check: agent
-calls:
-  - host.model.normalize
-  - key.credential.ref
 code_refs:
   - component: apps-desktop
     file: main/hosts/ProfileRepository.ts
@@ -40,3 +44,5 @@ code_refs:
   - component: apps-desktop
     file: renderer/src/components/profiles/ProfileManager.tsx
     role: UI
+created: '2026-12-18T07:49:25Z'
+updated: '2026-12-18T07:49:25Z'

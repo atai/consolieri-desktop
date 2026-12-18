@@ -4,13 +4,17 @@ bounded_context: workspace
 entity: mosaic
 action: manage
 owner: atai
-lifecycle: draft
-description: Save and restore mosaic workspaces with split panes, tabs, scrollback and command history
-source_file: main/hosts/WorkspaceRepository.ts
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Save and restore mosaic workspaces with split panes, tabs, scrollback and command history
+source_file: main/hosts/WorkspaceRepository.ts
+calls:
+  - workspace.layout.edit
+  - session.ssh.open
+  - session.local.open
 objects:
   - id: workspace
     access: write
@@ -31,20 +35,21 @@ requirements:
     text: Panes can be split and tabbed; scrollback and command history are restored with the pane
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: Workspace save/load paths are covered by desktop tests
     verify: pnpm --filter @consoleri/desktop test WorkspaceWindow
   - id: A2
-    covers: [R2]
+    covers:
+      - R2
     text: Mosaic session ops and layout tests pass
     verify: pnpm --filter @consoleri/desktop test sessionMosaicOps
-goals: [G2, G4]
-tickets: [CONSOLIERI-13]
+goals:
+  - G2
+  - G4
+tickets:
+  - CONSOLIERI-13
 links_check: agent
-calls:
-  - workspace.layout.edit
-  - session.ssh.open
-  - session.local.open
 code_refs:
   - component: apps-desktop
     file: main/hosts/WorkspaceRepository.ts
@@ -52,3 +57,5 @@ code_refs:
   - component: apps-desktop
     file: renderer/src/components/workspace/MosaicWorkspace.tsx
     role: UI
+created: '2026-12-18T07:49:26Z'
+updated: '2026-12-18T07:49:26Z'

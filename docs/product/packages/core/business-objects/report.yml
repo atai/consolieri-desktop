@@ -1,7 +1,7 @@
 id: report
 name: Report
 owner: atai
-lifecycle: draft
+lifecycle: approved
 description: Saved connectivity, inventory or custom-test report definition and result
 active: true
 fields:
@@ -18,3 +18,5 @@ fields:
   - name: updatedAt
     type: datetime?
 tables: []
+created: '2026-12-18T07:49:29Z'
+updated: '2026-12-18T07:49:29Z'

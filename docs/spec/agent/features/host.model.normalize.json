@@ -7,7 +7,7 @@
     "bounded_context": "host",
     "entity": "model",
     "action": "normalize",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Pure helpers that map and validate host and profile fields shared by the desktop app",
     "source_file": "hosts/normalizeInputs.ts",
     "links_check": "agent",
@@ -54,7 +54,9 @@
         "file": "hosts/mappers.ts",
         "role": "mappers"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:26Z",
+    "updated": "2026-12-18T07:49:26Z"
   },
   "goals": [
     {

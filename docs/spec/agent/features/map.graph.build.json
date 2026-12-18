@@ -7,7 +7,7 @@
     "bounded_context": "map",
     "entity": "graph",
     "action": "build",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Builds layout graphs for the network and logical map views from hosts and relations",
     "source_file": "map/buildGraph.ts",
     "links_check": "agent",
@@ -50,7 +50,9 @@
         "file": "map/logical/layoutLogicalGraph.ts",
         "role": "logical layout"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:27Z",
+    "updated": "2026-12-18T07:49:27Z"
   },
   "goals": [
     {

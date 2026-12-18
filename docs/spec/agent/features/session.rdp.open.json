@@ -7,7 +7,7 @@
     "bounded_context": "session",
     "entity": "rdp",
     "action": "open",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "emits": [
       "session.rdp.connect"
     ],
@@ -82,7 +82,9 @@
     ],
     "tickets": [
       "CONSOLIERI-20"
-    ]
+    ],
+    "created": "2026-12-18T07:49:25Z",
+    "updated": "2026-12-18T07:49:25Z"
   },
   "goals": [
     {

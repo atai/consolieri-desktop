@@ -6,7 +6,7 @@
     "name": "Host group",
     "description": "Named group used to organize hosts in the browser",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -17,7 +17,9 @@
         "name": "name",
         "type": "string"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:28Z",
+    "updated": "2026-12-18T07:49:28Z"
   },
   "usedBy": [
     {

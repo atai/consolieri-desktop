@@ -4,13 +4,16 @@ bounded_context: settings
 entity: app
 action: edit
 owner: atai
-lifecycle: draft
-description: Preferences, hotkeys, appearance UX profiles and session open mode
-source_file: main/preferences/AppPreferencesRepository.ts
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Preferences, hotkeys, appearance UX profiles and session open mode
+source_file: main/preferences/AppPreferencesRepository.ts
+calls:
+  - design.tokens.provide
+  - app.update.install
 objects:
   - id: ux_profile
     access: write
@@ -25,18 +28,19 @@ requirements:
     text: UX profiles for terminal and chrome can be created and linked to hosts
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: AppPreferencesRepository tests pass
     verify: pnpm --filter @consoleri/desktop test AppPreferencesRepository
   - id: A2
-    covers: [R2]
+    covers:
+      - R2
     text: Hotkey match defaults include toggleMaximizePane
     verify: pnpm --filter @consoleri/core test match
-goals: [G2, G4]
+goals:
+  - G2
+  - G4
 links_check: agent
-calls:
-  - design.tokens.provide
-  - app.update.install
 code_refs:
   - component: apps-desktop
     file: main/preferences/AppPreferencesRepository.ts
@@ -44,3 +48,5 @@ code_refs:
   - component: apps-desktop
     file: main/ux/UxProfileRepository.ts
     role: UX profiles
+created: '2026-12-18T07:49:26Z'
+updated: '2026-12-18T07:49:26Z'

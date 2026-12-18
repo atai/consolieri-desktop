@@ -6,7 +6,7 @@
     "name": "Local backup",
     "description": "On-disk backup archive of hosts, profiles and related settings",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -21,7 +21,9 @@
         "name": "createdAt",
         "type": "datetime"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:28Z",
+    "updated": "2026-12-18T07:49:28Z"
   },
   "usedBy": [
     {

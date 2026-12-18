@@ -6,7 +6,7 @@
     "name": "Session",
     "description": "Live or snapshotted console (SSH, local, WSL, VNC or RDP)",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -53,7 +53,9 @@
         "name": "scrollbackSerialized",
         "type": "string?"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:27Z",
+    "updated": "2026-12-18T07:49:27Z"
   },
   "usedBy": [
     {

@@ -7,7 +7,7 @@
     "bounded_context": "session",
     "entity": "local",
     "action": "open",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "emits": [
       "session.local.start",
       "session.wsl.start"
@@ -74,7 +74,9 @@
         "file": "main/sessions/localShellsService.ts",
         "role": "shell listing"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:25Z",
+    "updated": "2026-12-18T07:49:25Z"
   },
   "goals": [
     {

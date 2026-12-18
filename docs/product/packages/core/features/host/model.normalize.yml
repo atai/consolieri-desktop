@@ -4,13 +4,13 @@ bounded_context: host
 entity: model
 action: normalize
 owner: atai
-lifecycle: draft
-description: Pure helpers that map and validate host and profile fields shared by the desktop app
-source_file: hosts/normalizeInputs.ts
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Pure helpers that map and validate host and profile fields shared by the desktop app
+source_file: hosts/normalizeInputs.ts
 objects:
   - id: host
     access: write
@@ -23,10 +23,12 @@ requirements:
     text: Host and profile inputs are normalized into stable domain shapes before persistence
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: normalizeInputs tests cover required fields and invalid combinations
     verify: pnpm --filter @consoleri/core test normalizeInputs
-goals: [G1]
+goals:
+  - G1
 links_check: agent
 calls: []
 code_refs:
@@ -36,3 +38,5 @@ code_refs:
   - component: packages-core
     file: hosts/mappers.ts
     role: mappers
+created: '2026-12-18T07:49:26Z'
+updated: '2026-12-18T07:49:26Z'

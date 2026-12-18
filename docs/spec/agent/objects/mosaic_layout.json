@@ -6,7 +6,7 @@
     "name": "Mosaic layout",
     "description": "Pure mosaic tree (splits and tabs) used by workspace panes",
     "owner": "atai",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "active": true,
     "fields": [
       {
@@ -14,7 +14,9 @@
         "type": "json",
         "description": "MosaicNode tree (pane id, split or tabs)"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:29Z",
+    "updated": "2026-12-18T07:49:29Z"
   },
   "usedBy": [
     {

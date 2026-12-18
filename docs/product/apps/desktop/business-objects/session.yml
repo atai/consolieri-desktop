@@ -1,7 +1,7 @@
 id: session
 name: Session
 owner: atai
-lifecycle: draft
+lifecycle: approved
 description: Live or snapshotted console (SSH, local, WSL, VNC or RDP)
 active: true
 fields:
@@ -28,3 +28,5 @@ fields:
   - name: scrollbackSerialized
     type: string?
 tables: []
+created: '2026-12-18T07:49:27Z'
+updated: '2026-12-18T07:49:27Z'

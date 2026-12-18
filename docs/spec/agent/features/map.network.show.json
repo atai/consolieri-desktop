@@ -7,7 +7,7 @@
     "bounded_context": "map",
     "entity": "network",
     "action": "show",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Renders logical and network map views of hosts, gateways and tags",
     "calls": [
       "map.graph.build",
@@ -49,7 +49,9 @@
         "file": "renderer/src/components/map/HostMapView.tsx",
         "role": "UI"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:25Z",
+    "updated": "2026-12-18T07:49:25Z"
   },
   "goals": [
     {

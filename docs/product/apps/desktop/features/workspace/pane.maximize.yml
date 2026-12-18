@@ -4,13 +4,16 @@ bounded_context: workspace
 entity: pane
 action: maximize
 owner: atai
-lifecycle: draft
-description: Toggle a single mosaic pane to a fullscreen overlay inside the workspace window
-source_file: renderer/src/components/workspace/MosaicWorkspace.tsx
+lifecycle: approved
 tags: []
 emits: []
 consumes: []
 apis: []
+description: Toggle a single mosaic pane to a fullscreen overlay inside the workspace window
+source_file: renderer/src/components/workspace/MosaicWorkspace.tsx
+calls:
+  - workspace.mosaic.manage
+  - settings.app.edit
 objects:
   - id: workspace
     access: read
@@ -23,15 +26,15 @@ requirements:
     text: Operators can maximize and restore the focused pane via UI or the toggleMaximizePane hotkey
 acceptance:
   - id: A1
-    covers: [R1]
+    covers:
+      - R1
     text: Mosaic toolbar/maximize behavior is covered by component tests
     verify: pnpm --filter @consoleri/desktop test MosaicToolbarMenu
-goals: [G4]
-tickets: [CONSOLIERI-14]
+goals:
+  - G4
+tickets:
+  - CONSOLIERI-14
 links_check: agent
-calls:
-  - workspace.mosaic.manage
-  - settings.app.edit
 code_refs:
   - component: apps-desktop
     file: renderer/src/components/workspace/MosaicWorkspace.tsx
@@ -39,3 +42,5 @@ code_refs:
   - component: packages-core
     file: hotkeys/defaults.ts
     role: default hotkey
+created: '2026-12-18T07:49:26Z'
+updated: '2026-12-18T07:49:26Z'

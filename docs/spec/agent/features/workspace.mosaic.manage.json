@@ -7,7 +7,7 @@
     "bounded_context": "workspace",
     "entity": "mosaic",
     "action": "manage",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Save and restore mosaic workspaces with split panes, tabs, scrollback and command history",
     "calls": [
       "workspace.layout.edit",
@@ -87,7 +87,9 @@
     ],
     "tickets": [
       "CONSOLIERI-13"
-    ]
+    ],
+    "created": "2026-12-18T07:49:26Z",
+    "updated": "2026-12-18T07:49:26Z"
   },
   "goals": [
     {

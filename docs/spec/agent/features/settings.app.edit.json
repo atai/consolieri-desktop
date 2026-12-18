@@ -7,7 +7,7 @@
     "bounded_context": "settings",
     "entity": "app",
     "action": "edit",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "Preferences, hotkeys, appearance UX profiles and session open mode",
     "calls": [
       "design.tokens.provide",
@@ -71,7 +71,9 @@
         "file": "main/ux/UxProfileRepository.ts",
         "role": "UX profiles"
       }
-    ]
+    ],
+    "created": "2026-12-18T07:49:26Z",
+    "updated": "2026-12-18T07:49:26Z"
   },
   "goals": [
     {
