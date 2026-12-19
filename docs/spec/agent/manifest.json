@@ -295,7 +295,7 @@
     "objects": 15,
     "workflows": 0,
     "streams": 0,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -450,7 +450,7 @@
       "lifecycle": "implemented",
       "component": "apps-desktop",
       "file": "features/release.notes.announce.json",
-      "bytes": 11780,
+      "bytes": 13513,
       "issues": 1
     },
     {
@@ -721,17 +721,6 @@
       "component": "apps-desktop",
       "file": "objects/workspace_pane.json",
       "bytes": 588,
-      "issues": 0
-    },
-    {
-      "kind": "change",
-      "id": "CONSOLIERI-28-fix",
-      "name": "Fix publish job setup-node package manager cache",
-      "lifecycle": "approved",
-      "component": "apps-desktop",
-      "file": "changes/CONSOLIERI-28-fix.json",
-      "bytes": 4430,
-      "overBudget": true,
       "issues": 0
     },
     {

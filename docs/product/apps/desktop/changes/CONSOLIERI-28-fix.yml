@@ -1,6 +1,6 @@
 change: CONSOLIERI-28-fix
 name: Fix publish job setup-node package manager cache
-lifecycle: approved
+lifecycle: implemented
 entries:
   - kind: feature
     id: release.notes.announce
@@ -148,4 +148,4 @@ description: 'Release v1.2.2 failed in the publish job at actions/setup-node@v5 
 tickets:
   - CONSOLIERI-28
 created: '2026-12-19T08:02:36Z'
-updated: '2026-12-19T08:02:36Z'
+updated: '2026-12-19T08:06:49Z'
