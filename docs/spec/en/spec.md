@@ -11,7 +11,8 @@ No errors or warnings; 1 design hint(s) in “Problems”.
 3. Data
 4. Workflows
 5. Streams
-6. Problems
+6. Changes
+7. Problems
 
 ## 1. Product
 
@@ -418,6 +419,8 @@ Renders logical and network map views of hosts, gateways and tags
 #### Announce releases with AI-generated notes (`release.notes.announce`)
 
 *implemented* · Component: @consoleri/desktop · added 2026-12-19 07:29 UTC · changed 2026-12-19 07:30 UTC · Tickets: [CONSOLIERI-28](https://ecooz.youtrack.cloud/issue/CONSOLIERI-28)
+
+*Pending change: [CONSOLIERI-28-fix](#consolieri-28-fix-fix-publish-job-setup-node-package-manager-cache)*
 
 The publish job of the GitHub Actions Release workflow turns the commits between the previous version tag and the released tag into a short, human-readable English announcement with the npm CLI @atai-ecooz/release-notes-ai (Gemini) and publishes it as the GitHub Release body instead of the raw git-cliff CHANGELOG section. If the announcement cannot be generated or fails the CLI linter, the job warns and publishes the CHANGELOG section as before, so a Gemini failure never blocks the release.
 
@@ -1123,7 +1126,28 @@ none
 
 none
 
-## 6. Problems
+## 6. Changes
+
+*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
+
+### CONSOLIERI-28-fix: Fix publish job setup-node package manager cache
+
+*approved* · Component: @consoleri/desktop · added 2026-12-19 08:02 UTC · Tickets: [CONSOLIERI-28](https://ecooz.youtrack.cloud/issue/CONSOLIERI-28)
+
+Release v1.2.2 failed in the publish job at actions/setup-node@v5 with "Unable to locate executable file: pnpm", because setup-node v5 enables the package manager cache by default when package.json sets packageManager pnpm and publish does not install pnpm. Set with.package-manager-cache: false on that step only.
+
+**Feature Announce releases with AI-generated notes** (`release.notes.announce`) — changed
+
+- Added: `requirements` **R8** In .github/workflows/release.yml, job publish, the actions/setup-node@v5 step sets with.package-manager-cache: false, because setup-node v5 enables the package manager cache by default when package.json declares packageManager pnpm and the publish job does not install pnpm (Release v1.2.2 failed there with "Unable to locate executable file: pnpm"). No other step of publish and no other job changes.
+- Added: `acceptance` **A8** The publish job setup-node step keeps node-version 24 and has package-manager-cache set to false; the step fails this check when the key is missing or true. The workflow diff against origin/main touches only that step.
+  covers: R8
+- Added: `acceptance` **A9** Product Creator catalog lint has no errors or warnings and the generated spec is up to date.
+  covers: R8
+- Added: `decisions` **D6** Disable the setup-node package manager cache in publish (package-manager-cache: false) instead of installing pnpm there.
+  reason: publish only runs node scripts and npx; it needs no dependency install or pnpm cache. Approved by the product owner (Rustam, 2026-12-19).
+  status: accepted
+
+## 7. Problems
 
 | Severity | Entry | Field | Message |
 | --- | --- | --- | --- |
