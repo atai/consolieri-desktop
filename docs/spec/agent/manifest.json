@@ -450,7 +450,7 @@
       "lifecycle": "implemented",
       "component": "apps-desktop",
       "file": "features/release.notes.announce.json",
-      "bytes": 11780,
+      "bytes": 13513,
       "issues": 1
     },
     {
