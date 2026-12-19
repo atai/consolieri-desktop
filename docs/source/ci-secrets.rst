@@ -58,6 +58,32 @@ Secret overview
 Linux builds do not need signing or notarization secrets. ``GITHUB_TOKEN`` is
 provided by GitHub Actions automatically.
 
+AI release announcement (``GEMINI_*``)
+--------------------------------------
+
+The publish job uses ``@atai-ecooz/release-notes-ai@0.1.0`` to write the English
+GitHub Release body. Add these under **Settings → Secrets and variables →
+Actions**:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 25 45
+
+   * - Name
+     - Kind
+     - Purpose
+   * - ``GEMINI_API_KEY``
+     - Repository **secret** (required for AI notes)
+     - Google Gemini API key passed only to the AI step environment; never printed
+   * - ``GEMINI_MODEL``
+     - Repository **variable** (optional)
+     - Model override; default ``gemini-3.8-flash`` when unset
+
+Without ``GEMINI_API_KEY``, or if the CLI falls back after an API or lint
+failure, the job warns and keeps the CHANGELOG section from ``CHANGELOG.md`` as
+the Release body so installer publishing is not blocked. See :doc:`release` for
+the announcement behaviour.
+
 If a signing secret is missing, ``electron-builder`` still produces installers,
 but they are unsigned. If notarization secrets are missing while notarize is
 enabled, the macOS job fails.
