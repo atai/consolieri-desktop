@@ -5,6 +5,23 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-12-19
+
+### Features
+
+- Feat(release): generate English AI release notes with soft fallback
+
+
+### Other
+
+- CONSOLIERI-28: plan AI release announcement change in Product Creator
+
+- CONSOLIERI-28: add goal G6, link release notes feature and approve change
+
+- CONSOLIERI-28: mark implemented in Product Creator
+
+- Merge pull request #20 from atai/feat/ai-release-notes
+
 ## [1.2.1] - 2026-12-18
 
 ### Bug Fixes
