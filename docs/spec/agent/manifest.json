@@ -31,6 +31,11 @@
         "id": "G5",
         "name": "Secure secrets and external automation",
         "description": "Credentials stay in a local vault or Hashicorp Vault; MCP clients can control windows only with an explicit token and operator confirmation where required."
+      },
+      {
+        "id": "G6",
+        "name": "Predictable release delivery and clear release communication",
+        "description": "Releases are built, signed and published predictably from version tags, and every GitHub Release tells users in clear, human-readable English what changed for them, without technical commit details."
       }
     ],
     "actors": [
@@ -246,6 +251,15 @@
         "vault.secrets.connect"
       ],
       "streams": []
+    },
+    {
+      "id": "G6",
+      "name": "Predictable release delivery and clear release communication",
+      "description": "Releases are built, signed and published predictably from version tags, and every GitHub Release tells users in clear, human-readable English what changed for them, without technical commit details.",
+      "features": [
+        "release.notes.announce"
+      ],
+      "streams": []
     }
   ],
   "language": "en",
@@ -276,8 +290,8 @@
   "counts": {
     "errors": 0,
     "warnings": 0,
-    "infos": 0,
-    "features": 25,
+    "infos": 1,
+    "features": 26,
     "objects": 15,
     "workflows": 0,
     "streams": 0,
@@ -428,6 +442,16 @@
       "file": "features/map.network.show.json",
       "bytes": 1822,
       "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "release.notes.announce",
+      "name": "Announce releases with AI-generated notes",
+      "lifecycle": "implemented",
+      "component": "apps-desktop",
+      "file": "features/release.notes.announce.json",
+      "bytes": 11780,
+      "issues": 1
     },
     {
       "kind": "feature",
@@ -706,7 +730,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 4197,
+      "bytes": 4271,
       "issues": 0
     },
     {
@@ -716,9 +740,17 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 9813,
+      "bytes": 9887,
       "issues": 0
     }
   ],
-  "issues": []
+  "issues": [
+    {
+      "severity": "info",
+      "code": "feature_unlinked",
+      "kind": "feature",
+      "id": "release.notes.announce",
+      "message": "Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
+    }
+  ]
 }

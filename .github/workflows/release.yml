@@ -202,8 +202,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          # Need CHANGELOG.md from the tagged commit
+          # Full history and tags so release-notes-ai can resolve the previous tag
           ref: ${{ needs.validate.outputs.tag }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
 
       - uses: actions/download-artifact@v7
         with:
@@ -225,6 +230,44 @@ jobs:
             echo "has_notes=false" >> "$GITHUB_OUTPUT"
             echo "No Keep-a-Changelog section for $TAG — using GitHub-generated notes"
             : > release-notes.md
+          fi
+
+      - name: Generate AI release announcement
+        id: ai_notes
+        env:
+          TAG: ${{ needs.validate.outputs.tag }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+        run: |
+          set -euo pipefail
+          npx --yes @atai-ecooz/release-notes-ai@0.1.0 \
+            --to "$TAG" \
+            --product "Consolieri Desktop" \
+            --format markdown \
+            --issue-pattern 'CONSOLIERI-\d+' \
+            --issue-pattern 'PERF-\d+' \
+            --issue-pattern '#\d+' \
+            --out ai-release-notes.md \
+            --on-failure fallback \
+            2> >(tee ai-release-notes.err >&2)
+
+      - name: Prefer AI announcement over CHANGELOG section
+        run: |
+          set -euo pipefail
+          if [[ "${{ steps.ai_notes.outputs.fallback }}" == "true" ]] || [[ ! -s ai-release-notes.md ]]; then
+            reason="AI release notes unavailable"
+            if [[ -f ai-release-notes.err ]]; then
+              line="$(grep -E '^RELEASE_NOTES_AI_FALLBACK=' ai-release-notes.err | tail -n1 || true)"
+              if [[ -n "${line}" ]]; then
+                reason="${line#RELEASE_NOTES_AI_FALLBACK=}"
+              fi
+            fi
+            if [[ ! -s ai-release-notes.md ]] && [[ "${{ steps.ai_notes.outputs.fallback }}" != "true" ]]; then
+              reason="ai-release-notes.md missing or empty"
+            fi
+            echo "::warning::AI release announcement fallback: ${reason}. Keeping CHANGELOG section for the GitHub Release body."
+          else
+            mv ai-release-notes.md release-notes.md
           fi
 
       - name: Create GitHub Release and upload assets

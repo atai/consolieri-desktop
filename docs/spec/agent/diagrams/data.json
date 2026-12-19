@@ -505,6 +505,12 @@
       "label": ""
     }
   ],
-  "unlinked": [],
-  "notShown": 7
+  "unlinked": [
+    {
+      "kind": "feature",
+      "id": "release.notes.announce",
+      "code": "feature_unlinked"
+    }
+  ],
+  "notShown": 8
 }

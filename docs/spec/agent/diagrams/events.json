@@ -218,6 +218,12 @@
       "label": "session.wsl.started"
     }
   ],
-  "unlinked": [],
-  "notShown": 18
+  "unlinked": [
+    {
+      "kind": "feature",
+      "id": "release.notes.announce",
+      "code": "feature_unlinked"
+    }
+  ],
+  "notShown": 19
 }
