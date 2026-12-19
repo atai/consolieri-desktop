@@ -256,7 +256,9 @@
       "id": "G6",
       "name": "Predictable release delivery and clear release communication",
       "description": "Releases are built, signed and published predictably from version tags, and every GitHub Release tells users in clear, human-readable English what changed for them, without technical commit details.",
-      "features": [],
+      "features": [
+        "release.notes.announce"
+      ],
       "streams": []
     }
   ],
@@ -289,11 +291,11 @@
     "errors": 0,
     "warnings": 0,
     "infos": 1,
-    "features": 25,
+    "features": 26,
     "objects": 15,
     "workflows": 0,
     "streams": 0,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -440,6 +442,16 @@
       "file": "features/map.network.show.json",
       "bytes": 1822,
       "issues": 0
+    },
+    {
+      "kind": "feature",
+      "id": "release.notes.announce",
+      "name": "Announce releases with AI-generated notes",
+      "lifecycle": "implemented",
+      "component": "apps-desktop",
+      "file": "features/release.notes.announce.json",
+      "bytes": 11780,
+      "issues": 1
     },
     {
       "kind": "feature",
@@ -712,24 +724,13 @@
       "issues": 0
     },
     {
-      "kind": "change",
-      "id": "CONSOLIERI-28",
-      "name": "AI-generated English release announcement in the GitHub Release workflow",
-      "lifecycle": "approved",
-      "component": "apps-desktop",
-      "file": "changes/CONSOLIERI-28.json",
-      "bytes": 19673,
-      "overBudget": true,
-      "issues": 1
-    },
-    {
       "kind": "diagram",
       "id": "events",
       "name": "events",
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 4197,
+      "bytes": 4271,
       "issues": 0
     },
     {
@@ -739,7 +740,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 9813,
+      "bytes": 9887,
       "issues": 0
     }
   ],
@@ -747,10 +748,9 @@
     {
       "severity": "info",
       "code": "feature_unlinked",
-      "kind": "change",
-      "id": "CONSOLIERI-28",
-      "field": "entries[0]",
-      "message": "feature \"release.notes.announce\": Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
+      "kind": "feature",
+      "id": "release.notes.announce",
+      "message": "Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
     }
   ]
 }
