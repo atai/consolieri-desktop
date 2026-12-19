@@ -31,6 +31,11 @@
         "id": "G5",
         "name": "Secure secrets and external automation",
         "description": "Credentials stay in a local vault or Hashicorp Vault; MCP clients can control windows only with an explicit token and operator confirmation where required."
+      },
+      {
+        "id": "G6",
+        "name": "Predictable release delivery and clear release communication",
+        "description": "Releases are built, signed and published predictably from version tags, and every GitHub Release tells users in clear, human-readable English what changed for them, without technical commit details."
       }
     ],
     "actors": [
@@ -246,6 +251,13 @@
         "vault.secrets.connect"
       ],
       "streams": []
+    },
+    {
+      "id": "G6",
+      "name": "Predictable release delivery and clear release communication",
+      "description": "Releases are built, signed and published predictably from version tags, and every GitHub Release tells users in clear, human-readable English what changed for them, without technical commit details.",
+      "features": [],
+      "streams": []
     }
   ],
   "language": "en",
@@ -276,7 +288,7 @@
   "counts": {
     "errors": 0,
     "warnings": 0,
-    "infos": 2,
+    "infos": 1,
     "features": 25,
     "objects": 15,
     "workflows": 0,
@@ -703,12 +715,12 @@
       "kind": "change",
       "id": "CONSOLIERI-28",
       "name": "AI-generated English release announcement in the GitHub Release workflow",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "apps-desktop",
       "file": "changes/CONSOLIERI-28.json",
-      "bytes": 20175,
+      "bytes": 19673,
       "overBudget": true,
-      "issues": 2
+      "issues": 1
     },
     {
       "kind": "diagram",
@@ -739,14 +751,6 @@
       "id": "CONSOLIERI-28",
       "field": "entries[0]",
       "message": "feature \"release.notes.announce\": Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
-    },
-    {
-      "severity": "info",
-      "code": "feature_without_goal",
-      "kind": "change",
-      "id": "CONSOLIERI-28",
-      "field": "entries[0].goals",
-      "message": "feature \"release.notes.announce\": The feature serves no goal of the product (a feature in a stage of a stream also serves the goals of the stream). Add the goals it serves (G1 Reliable multi-session console management, G2 Responsive terminal and command execution, G3 Graphical VNC and RDP sessions, G4 Workspaces and profile portability, G5 Secure secrets and external automation), or check that it is needed."
     }
   ]
 }

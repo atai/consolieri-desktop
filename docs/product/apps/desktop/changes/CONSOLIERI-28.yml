@@ -1,6 +1,6 @@
 change: CONSOLIERI-28
 name: AI-generated English release announcement in the GitHub Release workflow
-lifecycle: draft
+lifecycle: approved
 entries:
   - kind: feature
     id: release.notes.announce
@@ -39,7 +39,8 @@ entries:
       calls: []
       actors:
         - sre
-      goals: []
+      goals:
+        - G6
       tickets:
         - CONSOLIERI-28
       decisions:
@@ -130,4 +131,4 @@ description: In the publish job of the Release workflow, rewrite the commits sin
 tickets:
   - CONSOLIERI-28
 created: '2026-12-18T14:04:45Z'
-updated: '2026-12-18T14:06:04Z'
+updated: '2026-12-19T07:12:12Z'

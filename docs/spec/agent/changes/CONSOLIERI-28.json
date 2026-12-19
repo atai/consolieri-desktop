@@ -4,13 +4,13 @@
   "change": {
     "change": "CONSOLIERI-28",
     "name": "AI-generated English release announcement in the GitHub Release workflow",
-    "lifecycle": "draft",
+    "lifecycle": "approved",
     "description": "In the publish job of the Release workflow, rewrite the commits since the previous version tag into a human-readable English announcement with @atai-ecooz/release-notes-ai 0.1.0 and use it as the GitHub Release body, replacing the git-cliff CHANGELOG section entirely. When the AI notes are unavailable (no GEMINI_API_KEY, API error, lint failure), warn and keep the CHANGELOG section so publishing installers is never blocked. CHANGELOG.md and git-cliff stay the technical log in the repository. Document GEMINI_API_KEY, GEMINI_MODEL, the CLI and the fallback in the Sphinx docs.",
     "tickets": [
       "CONSOLIERI-28"
     ],
     "created": "2026-12-18T14:04:45Z",
-    "updated": "2026-12-18T14:06:04Z"
+    "updated": "2026-12-19T07:12:12Z"
   },
   "entries": [
     {
@@ -256,6 +256,11 @@
             "value": "sre"
           },
           {
+            "field": "goals",
+            "key": "G6",
+            "value": "G6"
+          },
+          {
             "field": "tickets",
             "key": "CONSOLIERI-28",
             "value": "CONSOLIERI-28"
@@ -268,7 +273,12 @@
     }
   ],
   "context": {
-    "goals": [],
+    "goals": [
+      {
+        "id": "G6",
+        "name": "Predictable release delivery and clear release communication"
+      }
+    ],
     "objects": [],
     "calls": [],
     "code": [
@@ -354,29 +364,18 @@
       "message": "feature \"release.notes.announce\": Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here.",
       "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20",
       "field": "entries[0]"
-    },
-    {
-      "severity": "info",
-      "intended": "warning",
-      "check": "design",
-      "code": "feature_without_goal",
-      "kind": "change",
-      "id": "CONSOLIERI-28",
-      "field": "entries[0].goals",
-      "message": "feature \"release.notes.announce\": The feature serves no goal of the product (a feature in a stage of a stream also serves the goals of the stream). Add the goals it serves (G1 Reliable multi-session console management, G2 Responsive terminal and command execution, G3 Graphical VNC and RDP sessions, G4 Workspaces and profile portability, G5 Secure secrets and external automation), or check that it is needed.",
-      "component": "f1aa5962-6c9b-4de4-a78f-7f9b623fcf20"
     }
   ],
   "size": {
     "verdict": "warn",
-    "bytes": 19935,
+    "bytes": 19522,
     "criteria": 7,
     "parts": [
       {
         "part": "entry",
         "limit": "feature",
         "what": "feature release.notes.announce",
-        "size": 11136,
+        "size": 11140,
         "unit": "bytes",
         "warn": 8000,
         "block": 40000,
