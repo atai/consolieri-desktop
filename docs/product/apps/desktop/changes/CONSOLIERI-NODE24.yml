@@ -1,6 +1,6 @@
 change: CONSOLIERI-NODE24
 name: Raise the Node.js baseline to 24
-lifecycle: approved
+lifecycle: implemented
 entries:
   - kind: feature
     id: release.toolchain.baseline
@@ -13,7 +13,7 @@ entries:
       entity: toolchain
       action: baseline
       owner: atai
-      lifecycle: draft
+      lifecycle: approved
       tags:
         - tooling
         - ci
@@ -273,4 +273,4 @@ entries:
 description: 'Rustam set Node.js 24 as the minimum baseline for all his projects (higher versions are allowed and preferred), on 2026-12-29, without a YouTrack ticket. Root package.json still declares engines.node >=20, and README.md and docs/source/index.rst still list Node.js 20+ as a prerequisite, while every GitHub Actions setup-node step already uses node-version 24. This change adds the tooling feature release.toolchain.baseline: engines.node >=24, the prerequisites say Node.js 24+, CI keeps node-version 24, and @types/node in apps/desktop moves from 22.x to 24.x. It also narrows acceptance A2 of release.notes.announce, which compared the whole root package.json with origin/main and would fail on the engines change: A2 now ignores only package.json engines. The version bump to 1.2.3 is not part of the pull request: after the merge, the patch release is made on main with npm run release -- patch. Follow-up, not in this change: @atai-ecooz/release-notes-ai 0.2.0 is not published yet, so the publish job keeps the pin @0.1.0.'
 tickets: []
 created: '2026-12-29T15:40:44Z'
-updated: '2026-12-29T16:03:34Z'
+updated: '2026-12-29T16:24:24Z'

@@ -257,7 +257,8 @@
       "name": "Predictable release delivery and clear release communication",
       "description": "Releases are built, signed and published predictably from version tags, and every GitHub Release tells users in clear, human-readable English what changed for them, without technical commit details.",
       "features": [
-        "release.notes.announce"
+        "release.notes.announce",
+        "release.toolchain.baseline"
       ],
       "streams": []
     }
@@ -291,11 +292,11 @@
     "errors": 0,
     "warnings": 0,
     "infos": 2,
-    "features": 26,
+    "features": 27,
     "objects": 15,
     "workflows": 0,
     "streams": 0,
-    "changes": 1
+    "changes": 0
   },
   "limits": {
     "chunk": {
@@ -450,7 +451,17 @@
       "lifecycle": "implemented",
       "component": "apps-desktop",
       "file": "features/release.notes.announce.json",
-      "bytes": 13513,
+      "bytes": 13978,
+      "issues": 1
+    },
+    {
+      "kind": "feature",
+      "id": "release.toolchain.baseline",
+      "name": "Keep the Node.js toolchain baseline at 24",
+      "lifecycle": "implemented",
+      "component": "apps-desktop",
+      "file": "features/release.toolchain.baseline.json",
+      "bytes": 9286,
       "issues": 1
     },
     {
@@ -724,24 +735,13 @@
       "issues": 0
     },
     {
-      "kind": "change",
-      "id": "CONSOLIERI-NODE24",
-      "name": "Raise the Node.js baseline to 24",
-      "lifecycle": "approved",
-      "component": "apps-desktop",
-      "file": "changes/CONSOLIERI-NODE24.json",
-      "bytes": 19989,
-      "overBudget": true,
-      "issues": 1
-    },
-    {
       "kind": "diagram",
       "id": "events",
       "name": "events",
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/events.json",
-      "bytes": 4271,
+      "bytes": 4350,
       "issues": 0
     },
     {
@@ -751,7 +751,7 @@
       "lifecycle": "implemented",
       "component": "",
       "file": "diagrams/data.json",
-      "bytes": 9887,
+      "bytes": 9966,
       "issues": 0
     }
   ],
@@ -766,10 +766,9 @@
     {
       "severity": "info",
       "code": "feature_unlinked",
-      "kind": "change",
-      "id": "CONSOLIERI-NODE24",
-      "field": "entries[0]",
-      "message": "feature \"release.toolchain.baseline\": Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
+      "kind": "feature",
+      "id": "release.toolchain.baseline",
+      "message": "Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
     }
   ]
 }

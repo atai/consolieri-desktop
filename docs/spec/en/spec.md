@@ -11,8 +11,7 @@ No errors or warnings; 2 design hint(s) in “Problems”.
 3. Data
 4. Workflows
 5. Streams
-6. Changes
-7. Problems
+6. Problems
 
 ## 1. Product
 
@@ -35,7 +34,7 @@ Consolieri is a desktop host console manager for SRE and DevOps engineers: many 
 - **G5 Secure secrets and external automation** — Credentials stay in a local vault or Hashicorp Vault; MCP clients can control windows only with an explicit token and operator confirmation where required.
   *Served by:* Export and import app bundles (`app.bundle.export`), Sync with Consolieri Cloud (`cloud.sync.manage`), Serve control MCP (`control.mcp.serve`), Manage and deploy SSH keys (`host.key.manage`), Manage connection profiles (`host.profile.manage`), Resolve credential references (`key.credential.ref`), Connect HashiCorp Vault (`vault.secrets.connect`)
 - **G6 Predictable release delivery and clear release communication** — Releases are built, signed and published predictably from version tags, and every GitHub Release tells users in clear, human-readable English what changed for them, without technical commit details.
-  *Served by:* Announce releases with AI-generated notes (`release.notes.announce`)
+  *Served by:* Announce releases with AI-generated notes (`release.notes.announce`), Keep the Node.js toolchain baseline at 24 (`release.toolchain.baseline`)
 
 ### Actors
 
@@ -97,7 +96,7 @@ flowchart TB
 
 *Rounded: feature · hexagon: external system · parallelogram: service · flag: event nobody emits or consumes · arrow: event · dotted line: work of a stream stage · dashed: draft · red: has problems*
 
-*19 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
+*20 feature(s) are not on this diagram: they have no link of this kind (see the features section; unlinked ones are listed in Problems).*
 
 ### Glossary
 
@@ -418,9 +417,7 @@ Renders logical and network map views of hosts, gateways and tags
 
 #### Announce releases with AI-generated notes (`release.notes.announce`)
 
-*implemented* · Component: @consoleri/desktop · added 2026-12-19 07:29 UTC · changed 2026-12-19 08:06 UTC · Tickets: [CONSOLIERI-28](https://ecooz.youtrack.cloud/issue/CONSOLIERI-28)
-
-*Pending change: [CONSOLIERI-NODE24](#consolieri-node24-raise-the-nodejs-baseline-to-24)*
+*implemented* · Component: @consoleri/desktop · added 2026-12-19 07:29 UTC · changed 2026-12-29 16:24 UTC · Tickets: [CONSOLIERI-28](https://ecooz.youtrack.cloud/issue/CONSOLIERI-28)
 
 The publish job of the GitHub Actions Release workflow turns the commits between the previous version tag and the released tag into a short, human-readable English announcement with the npm CLI @atai-ecooz/release-notes-ai (Gemini) and publishes it as the GitHub Release body instead of the raw git-cliff CHANGELOG section. If the announcement cannot be generated or fails the CLI linter, the job warns and publishes the CHANGELOG section as before, so a Gemini failure never blocks the release.
 
@@ -442,7 +439,7 @@ The publish job of the GitHub Actions Release workflow turns the commits between
 **Acceptance criteria**
 
 - **A1** (covers R1): The publish job checkout uses fetch-depth: 0 and the job has Node >= 20; the workflow is valid YAML and the build, docs and deploy jobs are unchanged.
-- **A2** (covers R2, R6): The CHANGELOG extraction step, scripts/changelog-section.mjs, the release action inputs, CHANGELOG.md tooling and npm run release are unchanged compared with main.
+- **A2** (covers R2, R6): The CHANGELOG extraction step, scripts/changelog-section.mjs, the release action inputs, CHANGELOG.md tooling and npm run release are unchanged compared with origin/main. In package.json only engines may differ; other package.json fields, including scripts and version, must be unchanged.
 - **A3** (covers R3): The AI step sits between the CHANGELOG step and the release action and passes exactly the pinned CLI version, --to the tag, --product "Consolieri Desktop", --format markdown, the three issue patterns, --out ai-release-notes.md, --on-failure fallback, and the GEMINI_API_KEY / GEMINI_MODEL environment.
 - **A4** (covers R4, R5): Success replaces release-notes.md with the AI notes; fallback (fallback == 'true', or missing/empty ai-release-notes.md) emits ::warning:: with the reason and leaves release-notes.md untouched. Boundary: an empty ai-release-notes.md must not replace the CHANGELOG notes; a non-empty file without fallback must replace them.
 - **A5** (covers R3, R5): The pinned CLI resolves the previous tag of v1.2.1 as v1.2.0 in a full clone, and with GEMINI_API_KEY unset and --on-failure fallback it exits 0, does not create --out, and writes fallback=true to GITHUB_OUTPUT.
@@ -464,6 +461,50 @@ The publish job of the GitHub Actions Release workflow turns the commits between
 - **D4** Soft fallback: any CLI failure keeps the existing release-notes.md built from CHANGELOG.md and only emits a ::warning::. — A Gemini outage or missing key must never block publishing installers.
 - **D5** CHANGELOG.md generated by git-cliff and npm run release stay unchanged and remain the technical log in the repository. — Only the GitHub Release body changes.
 - **D6** Disable the setup-node package manager cache in publish (package-manager-cache: false) instead of installing pnpm there. — publish only runs node scripts and npx; it needs no dependency install or pnpm cache. Approved by the product owner (Rustam, 2026-12-19).
+
+#### Keep the Node.js toolchain baseline at 24 (`release.toolchain.baseline`)
+
+*implemented* · Component: @consoleri/desktop · added 2026-12-29 16:24 UTC · changed 2026-12-29 16:24 UTC
+
+The repository declares and documents one Node.js baseline for development, CI and releases: Node.js 24 or newer. Root engines.node is >=24, README.md and docs/source/index.rst say Node.js 24+, every GitHub Actions setup-node step uses node-version 24, and @types/node follows the 24.x line. The Node runtime bundled in Electron is governed by the Electron version, not by this baseline.
+
+**Actors:** SRE / DevOps engineer
+
+**Serves goals:** G6 Predictable release delivery and clear release communication
+
+**Requirements**
+
+- **R1** The root package.json declares engines.node ">=24". No workspace package.json (apps/*, packages/*, design-system) declares an engines.node other than ">=24". engines.pnpm stays >=10.
+- **R2** The prerequisites in README.md and docs/source/index.rst say Node.js 24+ (English) and no longer say Node.js 20+.
+- **R3** Every actions/setup-node step in .github/workflows/*.yml keeps node-version 24 (CI build, CI product-creator, Release build, Release publish).
+- **R4** apps/desktop/package.json declares @types/node on the 24.x line (^24.19.5 or a later 24.x), and pnpm-lock.yaml is updated consistently; pnpm install --frozen-lockfile succeeds.
+- **R5** Outside the Product Creator catalog and the generated spec, no stale Node 20 or Node 22 toolchain reference remains in tracked files: no engines >=20, no "Node.js 20+", no @types/node 22.x specifier. The Electron version stays 42.11.16, tsconfig.base.json keeps target ES2022, no .nvmrc or .node-version is added, and the publish job keeps npx --yes @atai-ecooz/release-notes-ai@0.1.0 with its flags.
+- **R6** Project checks pass on Node 24: pnpm install, typecheck, lint, tests, the Sphinx docs build with warnings as errors, and the Product Creator lint and spec check; docs stay English.
+
+**Acceptance criteria**
+
+- **A1** (covers R1): Root engines.node is >=24 and engines.pnpm is >=10; no workspace package.json has a different engines.node. Boundary: >=20 in the root package.json fails this check; >=24 passes.
+- **A2** (covers R2): README.md and docs/source/index.rst list Node.js 24+ as a prerequisite and do not list Node.js 20+.
+- **A3** (covers R3): Every actions/setup-node step in the GitHub workflows uses node-version 24, and there are at least the four existing steps.
+- **A4** (covers R4): apps/desktop declares @types/node ^24.x and the lockfile resolves it to 24.x; frozen install succeeds. Boundary: ^22.19.1 fails, ^24.19.5 passes.
+- **A5** (covers R5): No stale Node 20/22 toolchain reference outside docs/product and docs/spec; Electron, tsconfig target, release-notes-ai pin and app version unchanged; no .nvmrc.
+- **A6** (covers R6): On Node 24: install, typecheck, lint, tests, Sphinx -W, PC lint --warnings and spec --check pass; no Cyrillic under docs.
+
+**Constraints**
+
+- **C1** *compatibility* @atai-ecooz/release-notes-ai 0.1.0 requires Node.js >= 20; Node 24 in the publish job satisfies it.
+- **C2** *other* The pull request does not bump the version, tag or release; the app stays 1.2.2 until the patch release 1.2.3 on main after the merge.
+
+**Decisions**
+
+- **D1** Node.js baseline is 24: engines.node >=24; newer majors are allowed. — Rustam set Node.js 24 as the minimum for all his projects (2026-12-29).
+- **D2** Move @types/node in apps/desktop from ^22.19.1 to the 24.x line (^24.19.5), not to 26.x. — Types should match the Node 24 baseline.
+- **D3** Do not add .nvmrc or .node-version. — The repo never used one.
+- **D4** Keep Electron 42.11.16 and tsconfig target ES2022 unchanged. — Electron's bundled Node (24.19.0) is not the toolchain baseline.
+- **D5** Keep @atai-ecooz/release-notes-ai pinned at 0.1.0. — 0.2.0 (engines >=24) is not published yet.
+- **D6** Keep the Node >= 20 statements in release.notes.announce (C1, R1, A1). — They record the engines >=20 of release-notes-ai 0.1.0, which Node 24 satisfies.
+- **D7** Narrow A2 of release.notes.announce so the package.json comparison ignores only engines. — Approved by the product owner (Rustam, 2026-12-29). A2 guards the CHANGELOG tooling and npm run release, not engines.
+- **D8** The pull request does not bump the app version; 1.2.3 is released on main after the merge with npm run release -- patch. — The repository releases with scripts/release.sh on main, which bumps the version, updates CHANGELOG.md, commits and tags. v1.2.2 was released that way after its feature PR.
 
 ### report
 
@@ -1130,84 +1171,9 @@ none
 
 none
 
-## 6. Changes
-
-*Planned changes of entries that exist or are new: the entries above show the current state until a change is implemented.*
-
-### CONSOLIERI-NODE24: Raise the Node.js baseline to 24
-
-*approved* · Component: @consoleri/desktop · added 2026-12-29 15:40 UTC · changed 2026-12-29 16:03 UTC
-
-Rustam set Node.js 24 as the minimum baseline for all his projects (higher versions are allowed and preferred), on 2026-12-29, without a YouTrack ticket. Root package.json still declares engines.node >=20, and README.md and docs/source/index.rst still list Node.js 20+ as a prerequisite, while every GitHub Actions setup-node step already uses node-version 24. This change adds the tooling feature release.toolchain.baseline: engines.node >=24, the prerequisites say Node.js 24+, CI keeps node-version 24, and @types/node in apps/desktop moves from 22.x to 24.x. It also narrows acceptance A2 of release.notes.announce, which compared the whole root package.json with origin/main and would fail on the engines change: A2 now ignores only package.json engines. The version bump to 1.2.3 is not part of the pull request: after the merge, the patch release is made on main with npm run release -- patch. Follow-up, not in this change: @atai-ecooz/release-notes-ai 0.2.0 is not published yet, so the publish job keeps the pin @0.1.0.
-
-**Feature Keep the Node.js toolchain baseline at 24** (`release.toolchain.baseline`) — new
-
-The repository declares and documents one Node.js baseline for development, CI and releases: Node.js 24 or newer. Root engines.node is >=24, README.md and docs/source/index.rst say Node.js 24+, every GitHub Actions setup-node step uses node-version 24, and @types/node follows the 24.x line. The Node runtime bundled in Electron is governed by the Electron version, not by this baseline.
-
-- `bounded_context` release
-- `entity` toolchain
-- `action` baseline
-- `owner` atai
-- `lifecycle` draft
-- `tags` tooling, ci
-- `actors` sre
-- `goals` G6
-- `requirements` **R1** The root package.json declares engines.node ">=24". No workspace package.json (apps/*, packages/*, design-system) declares an engines.node other than ">=24". engines.pnpm stays >=10.
-- `requirements` **R2** The prerequisites in README.md and docs/source/index.rst say Node.js 24+ (English) and no longer say Node.js 20+.
-- `requirements` **R3** Every actions/setup-node step in .github/workflows/*.yml keeps node-version 24 (CI build, CI product-creator, Release build, Release publish).
-- `requirements` **R4** apps/desktop/package.json declares @types/node on the 24.x line (^24.19.5 or a later 24.x), and pnpm-lock.yaml is updated consistently; pnpm install --frozen-lockfile succeeds.
-- `requirements` **R5** Outside the Product Creator catalog and the generated spec, no stale Node 20 or Node 22 toolchain reference remains in tracked files: no engines >=20, no "Node.js 20+", no @types/node 22.x specifier. The Electron version stays 42.11.16, tsconfig.base.json keeps target ES2022, no .nvmrc or .node-version is added, and the publish job keeps npx --yes @atai-ecooz/release-notes-ai@0.1.0 with its flags.
-- `requirements` **R6** Project checks pass on Node 24: pnpm install, typecheck, lint, tests, the Sphinx docs build with warnings as errors, and the Product Creator lint and spec check; docs stay English.
-- `acceptance` **A1** Root engines.node is >=24 and engines.pnpm is >=10; no workspace package.json has a different engines.node. Boundary: >=20 in the root package.json fails this check; >=24 passes.
-  covers: R1
-- `acceptance` **A2** README.md and docs/source/index.rst list Node.js 24+ as a prerequisite and do not list Node.js 20+.
-  covers: R2
-- `acceptance` **A3** Every actions/setup-node step in the GitHub workflows uses node-version 24, and there are at least the four existing steps.
-  covers: R3
-- `acceptance` **A4** apps/desktop declares @types/node ^24.x and the lockfile resolves it to 24.x; frozen install succeeds. Boundary: ^22.19.1 fails, ^24.19.5 passes.
-  covers: R4
-- `acceptance` **A5** No stale Node 20/22 toolchain reference outside docs/product and docs/spec; Electron, tsconfig target, release-notes-ai pin and app version unchanged; no .nvmrc.
-  covers: R5
-- `acceptance` **A6** On Node 24: install, typecheck, lint, tests, Sphinx -W, PC lint --warnings and spec --check pass; no Cyrillic under docs.
-  covers: R6
-- `constraints` **C1** @atai-ecooz/release-notes-ai 0.1.0 requires Node.js >= 20; Node 24 in the publish job satisfies it.
-  kind: compatibility
-- `constraints` **C2** The pull request does not bump the version, tag or release; the app stays 1.2.2 until the patch release 1.2.3 on main after the merge.
-  kind: other
-- `decisions` **D1** Node.js baseline is 24: engines.node >=24; newer majors are allowed.
-  reason: Rustam set Node.js 24 as the minimum for all his projects (2026-12-29).
-  status: accepted
-- `decisions` **D2** Move @types/node in apps/desktop from ^22.19.1 to the 24.x line (^24.19.5), not to 26.x.
-  reason: Types should match the Node 24 baseline.
-  status: accepted
-- `decisions` **D3** Do not add .nvmrc or .node-version.
-  reason: The repo never used one.
-  status: accepted
-- `decisions` **D4** Keep Electron 42.11.16 and tsconfig target ES2022 unchanged.
-  reason: Electron's bundled Node (24.19.0) is not the toolchain baseline.
-  status: accepted
-- `decisions` **D5** Keep @atai-ecooz/release-notes-ai pinned at 0.1.0.
-  reason: 0.2.0 (engines >=24) is not published yet.
-  status: accepted
-- `decisions` **D6** Keep the Node >= 20 statements in release.notes.announce (C1, R1, A1).
-  reason: They record the engines >=20 of release-notes-ai 0.1.0, which Node 24 satisfies.
-  status: accepted
-- `decisions` **D7** Narrow A2 of release.notes.announce so the package.json comparison ignores only engines.
-  reason: Approved by the product owner (Rustam, 2026-12-29). A2 guards the CHANGELOG tooling and npm run release, not engines.
-  status: accepted
-- `decisions` **D8** The pull request does not bump the app version; 1.2.3 is released on main after the merge with npm run release -- patch.
-  reason: The repository releases with scripts/release.sh on main, which bumps the version, updates CHANGELOG.md, commits and tags. v1.2.2 was released that way after its feature PR.
-  status: accepted
-
-**Feature Announce releases with AI-generated notes** (`release.notes.announce`) — changed
-
-- Changed: `acceptance` **A2**: The CHANGELOG extraction step, scripts/changelog-section.mjs, the release action inputs, CHANGELOG.md tooling and npm run release are unchanged compared with main.
-  covers: R2, R6 → The CHANGELOG extraction step, scripts/changelog-section.mjs, the release action inputs, CHANGELOG.md tooling and npm run release are unchanged compared with origin/main. In package.json only engines may differ; other package.json fields, including scripts and version, must be unchanged.
-  covers: R2, R6
-
-## 7. Problems
+## 6. Problems
 
 | Severity | Entry | Field | Message |
 | --- | --- | --- | --- |
 | info | `release.notes.announce` |  | Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here. |
-| info | `CONSOLIERI-NODE24` | `entries[0]` | feature "release.toolchain.baseline": Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here. |
+| info | `release.toolchain.baseline` |  | Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here. |
