@@ -727,10 +727,11 @@
       "kind": "change",
       "id": "CONSOLIERI-NODE24",
       "name": "Raise the Node.js baseline to 24",
-      "lifecycle": "draft",
+      "lifecycle": "approved",
       "component": "apps-desktop",
       "file": "changes/CONSOLIERI-NODE24.json",
-      "bytes": 15160,
+      "bytes": 19989,
+      "overBudget": true,
       "issues": 1
     },
     {

@@ -420,6 +420,8 @@ Renders logical and network map views of hosts, gateways and tags
 
 *implemented* · Component: @consoleri/desktop · added 2026-12-19 07:29 UTC · changed 2026-12-19 08:06 UTC · Tickets: [CONSOLIERI-28](https://ecooz.youtrack.cloud/issue/CONSOLIERI-28)
 
+*Pending change: [CONSOLIERI-NODE24](#consolieri-node24-raise-the-nodejs-baseline-to-24)*
+
 The publish job of the GitHub Actions Release workflow turns the commits between the previous version tag and the released tag into a short, human-readable English announcement with the npm CLI @atai-ecooz/release-notes-ai (Gemini) and publishes it as the GitHub Release body instead of the raw git-cliff CHANGELOG section. If the announcement cannot be generated or fails the CLI linter, the job warns and publishes the CHANGELOG section as before, so a Gemini failure never blocks the release.
 
 **Actors:** SRE / DevOps engineer
@@ -1134,9 +1136,9 @@ none
 
 ### CONSOLIERI-NODE24: Raise the Node.js baseline to 24
 
-*draft* · Component: @consoleri/desktop · added 2026-12-29 15:40 UTC
+*approved* · Component: @consoleri/desktop · added 2026-12-29 15:40 UTC · changed 2026-12-29 16:03 UTC
 
-Rustam set Node.js 24 as the minimum baseline for all his projects (higher versions are allowed and preferred), on 2026-12-29, without a YouTrack ticket. The root package.json still declares engines.node >=20, and README.md and docs/source/index.rst still list Node.js 20+ as a prerequisite, while every GitHub Actions setup-node step already uses node-version 24. This change adds the tooling feature release.toolchain.baseline: engines.node >=24, the prerequisites in the README and the docs say Node.js 24+, CI keeps node-version 24, and @types/node in apps/desktop moves from the 22.x line to the 24.x line. No release and no version bump are part of this change. Follow-up, not in this change: @atai-ecooz/release-notes-ai 0.2.0 (engines >=24) is not published yet (npm has only 0.0.0-stage and 0.1.0), so the publish job keeps the pin @0.1.0.
+Rustam set Node.js 24 as the minimum baseline for all his projects (higher versions are allowed and preferred), on 2026-12-29, without a YouTrack ticket. Root package.json still declares engines.node >=20, and README.md and docs/source/index.rst still list Node.js 20+ as a prerequisite, while every GitHub Actions setup-node step already uses node-version 24. This change adds the tooling feature release.toolchain.baseline: engines.node >=24, the prerequisites say Node.js 24+, CI keeps node-version 24, and @types/node in apps/desktop moves from 22.x to 24.x. It also narrows acceptance A2 of release.notes.announce, which compared the whole root package.json with origin/main and would fail on the engines change: A2 now ignores only package.json engines. The version bump to 1.2.3 is not part of the pull request: after the merge, the patch release is made on main with npm run release -- patch. Follow-up, not in this change: @atai-ecooz/release-notes-ai 0.2.0 is not published yet, so the publish job keeps the pin @0.1.0.
 
 **Feature Keep the Node.js toolchain baseline at 24** (`release.toolchain.baseline`) — new
 
@@ -1170,7 +1172,7 @@ The repository declares and documents one Node.js baseline for development, CI a
   covers: R6
 - `constraints` **C1** @atai-ecooz/release-notes-ai 0.1.0 requires Node.js >= 20; Node 24 in the publish job satisfies it.
   kind: compatibility
-- `constraints` **C2** No version bump, tag or release is part of this change; the app version stays 1.2.2.
+- `constraints` **C2** The pull request does not bump the version, tag or release; the app stays 1.2.2 until the patch release 1.2.3 on main after the merge.
   kind: other
 - `decisions` **D1** Node.js baseline is 24: engines.node >=24; newer majors are allowed.
   reason: Rustam set Node.js 24 as the minimum for all his projects (2026-12-29).
@@ -1190,6 +1192,18 @@ The repository declares and documents one Node.js baseline for development, CI a
 - `decisions` **D6** Keep the Node >= 20 statements in release.notes.announce (C1, R1, A1).
   reason: They record the engines >=20 of release-notes-ai 0.1.0, which Node 24 satisfies.
   status: accepted
+- `decisions` **D7** Narrow A2 of release.notes.announce so the package.json comparison ignores only engines.
+  reason: Approved by the product owner (Rustam, 2026-12-29). A2 guards the CHANGELOG tooling and npm run release, not engines.
+  status: accepted
+- `decisions` **D8** The pull request does not bump the app version; 1.2.3 is released on main after the merge with npm run release -- patch.
+  reason: The repository releases with scripts/release.sh on main, which bumps the version, updates CHANGELOG.md, commits and tags. v1.2.2 was released that way after its feature PR.
+  status: accepted
+
+**Feature Announce releases with AI-generated notes** (`release.notes.announce`) — changed
+
+- Changed: `acceptance` **A2**: The CHANGELOG extraction step, scripts/changelog-section.mjs, the release action inputs, CHANGELOG.md tooling and npm run release are unchanged compared with main.
+  covers: R2, R6 → The CHANGELOG extraction step, scripts/changelog-section.mjs, the release action inputs, CHANGELOG.md tooling and npm run release are unchanged compared with origin/main. In package.json only engines may differ; other package.json fields, including scripts and version, must be unchanged.
+  covers: R2, R6
 
 ## 7. Problems
 
