@@ -47,7 +47,7 @@ responsive:
 Prerequisites
 -------------
 
-- Node.js 20+
+- Node.js 24+
 
 pnpm is bundled in the repo (``devDependencies``). You do **not** need a global
 ``pnpm`` install.

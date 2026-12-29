@@ -62,7 +62,7 @@
     "@testing-library/react": "^16.3.2",
     "@types/d3-force": "^3.0.10",
     "@types/dagre": "^0.7.54",
-    "@types/node": "^22.19.1",
+    "@types/node": "^24.19.5",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@types/ssh2": "^1.15.5",
