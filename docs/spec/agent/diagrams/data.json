@@ -510,7 +510,12 @@
       "kind": "feature",
       "id": "release.notes.announce",
       "code": "feature_unlinked"
+    },
+    {
+      "kind": "feature",
+      "id": "release.toolchain.baseline",
+      "code": "feature_unlinked"
     }
   ],
-  "notShown": 8
+  "notShown": 9
 }

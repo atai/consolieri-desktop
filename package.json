@@ -25,7 +25,7 @@
     "prepare": "husky"
   },
   "engines": {
-    "node": ">=20",
+    "node": ">=24",
     "pnpm": ">=10"
   },
   "devDependencies": {

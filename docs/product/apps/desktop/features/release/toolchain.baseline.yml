@@ -1,0 +1,123 @@
+id: release.toolchain.baseline
+name: Keep the Node.js toolchain baseline at 24
+bounded_context: release
+entity: toolchain
+action: baseline
+owner: atai
+lifecycle: implemented
+tags:
+  - tooling
+  - ci
+emits: []
+consumes: []
+apis: []
+description: 'The repository declares and documents one Node.js baseline for development, CI and releases: Node.js 24 or newer. Root engines.node is >=24, README.md and docs/source/index.rst say Node.js 24+, every GitHub Actions setup-node step uses node-version 24, and @types/node follows the 24.x line. The Node runtime bundled in Electron is governed by the Electron version, not by this baseline.'
+source_file: ../../../package.json
+code_refs:
+  - component: apps-desktop
+    file: ../../../package.json
+    role: Root engines.node and package manager
+  - component: apps-desktop
+    file: ../../../apps/desktop/package.json
+    role: '@types/node devDependency and Electron version'
+  - component: apps-desktop
+    file: ../../../.github/workflows/release.yml
+    role: Release and CI setup-node
+  - component: apps-desktop
+    file: ../../../README.md
+    role: Prerequisites
+  - component: apps-desktop
+    file: ../../../docs/source/index.rst
+    role: Documentation prerequisites
+links_check: agent
+calls: []
+actors:
+  - sre
+goals:
+  - G6
+decisions:
+  - id: D1
+    decision: 'Node.js baseline is 24: engines.node >=24; newer majors are allowed.'
+    reason: Rustam set Node.js 24 as the minimum for all his projects (2026-12-29).
+    status: accepted
+  - id: D2
+    decision: Move @types/node in apps/desktop from ^22.19.1 to the 24.x line (^24.19.5), not to 26.x.
+    reason: Types should match the Node 24 baseline.
+    status: accepted
+  - id: D3
+    decision: Do not add .nvmrc or .node-version.
+    reason: The repo never used one.
+    status: accepted
+  - id: D4
+    decision: Keep Electron 42.11.16 and tsconfig target ES2022 unchanged.
+    reason: Electron's bundled Node (24.19.0) is not the toolchain baseline.
+    status: accepted
+  - id: D5
+    decision: Keep @atai-ecooz/release-notes-ai pinned at 0.1.0.
+    reason: 0.2.0 (engines >=24) is not published yet.
+    status: accepted
+  - id: D6
+    decision: Keep the Node >= 20 statements in release.notes.announce (C1, R1, A1).
+    reason: They record the engines >=20 of release-notes-ai 0.1.0, which Node 24 satisfies.
+    status: accepted
+  - id: D7
+    decision: Narrow A2 of release.notes.announce so the package.json comparison ignores only engines.
+    reason: Approved by the product owner (Rustam, 2026-12-29). A2 guards the CHANGELOG tooling and npm run release, not engines.
+    status: accepted
+  - id: D8
+    decision: The pull request does not bump the app version; 1.2.3 is released on main after the merge with npm run release -- patch.
+    reason: The repository releases with scripts/release.sh on main, which bumps the version, updates CHANGELOG.md, commits and tags. v1.2.2 was released that way after its feature PR.
+    status: accepted
+constraints:
+  - id: C1
+    kind: compatibility
+    text: '@atai-ecooz/release-notes-ai 0.1.0 requires Node.js >= 20; Node 24 in the publish job satisfies it.'
+  - id: C2
+    kind: other
+    text: The pull request does not bump the version, tag or release; the app stays 1.2.2 until the patch release 1.2.3 on main after the merge.
+requirements:
+  - id: R1
+    text: The root package.json declares engines.node ">=24". No workspace package.json (apps/*, packages/*, design-system) declares an engines.node other than ">=24". engines.pnpm stays >=10.
+  - id: R2
+    text: The prerequisites in README.md and docs/source/index.rst say Node.js 24+ (English) and no longer say Node.js 20+.
+  - id: R3
+    text: Every actions/setup-node step in .github/workflows/*.yml keeps node-version 24 (CI build, CI product-creator, Release build, Release publish).
+  - id: R4
+    text: apps/desktop/package.json declares @types/node on the 24.x line (^24.19.5 or a later 24.x), and pnpm-lock.yaml is updated consistently; pnpm install --frozen-lockfile succeeds.
+  - id: R5
+    text: 'Outside the Product Creator catalog and the generated spec, no stale Node 20 or Node 22 toolchain reference remains in tracked files: no engines >=20, no "Node.js 20+", no @types/node 22.x specifier. The Electron version stays 42.11.16, tsconfig.base.json keeps target ES2022, no .nvmrc or .node-version is added, and the publish job keeps npx --yes @atai-ecooz/release-notes-ai@0.1.0 with its flags.'
+  - id: R6
+    text: 'Project checks pass on Node 24: pnpm install, typecheck, lint, tests, the Sphinx docs build with warnings as errors, and the Product Creator lint and spec check; docs stay English.'
+acceptance:
+  - id: A1
+    covers:
+      - R1
+    text: 'Root engines.node is >=24 and engines.pnpm is >=10; no workspace package.json has a different engines.node. Boundary: >=20 in the root package.json fails this check; >=24 passes.'
+    verify: node -e 'const fs=require("fs");const r=JSON.parse(fs.readFileSync("package.json","utf8"));if(r.engines?.node!==">=24"){console.error("root engines.node",r.engines?.node);process.exit(1)}if(r.engines?.pnpm!==">=10"){console.error("engines.pnpm");process.exit(1)}for(const f of ["apps/desktop/package.json","packages/core/package.json","design-system/package.json"]){const j=JSON.parse(fs.readFileSync(f,"utf8"));if(j.engines?.node&&j.engines.node!==">=24"){console.error(f,j.engines.node);process.exit(1)}}console.log("ok")'
+  - id: A2
+    covers:
+      - R2
+    text: README.md and docs/source/index.rst list Node.js 24+ as a prerequisite and do not list Node.js 20+.
+    verify: bash -c 'set -e; for f in README.md docs/source/index.rst; do grep -q "Node.js 24+" "$f" || { echo "missing 24+ in $f"; exit 1; }; if grep -q "Node.js 20+" "$f"; then echo "stale 20+ in $f"; exit 1; fi; done; echo ok'
+  - id: A3
+    covers:
+      - R3
+    text: Every actions/setup-node step in the GitHub workflows uses node-version 24, and there are at least the four existing steps.
+    verify: 'ruby -ryaml -e ''vals=[]; Dir[".github/workflows/*.yml"].sort.each{|f| y=YAML.load_file(f); (y["jobs"]||{}).each{|jn,j| (j["steps"]||[]).each{|s| vals << [f,jn,s.dig("with","node-version")] if s["uses"].to_s.start_with?("actions/setup-node")}}}; abort("steps #{vals.size}") unless vals.size>=4; bad=vals.reject{|_,_,v| v.to_i==24}; abort(bad.inspect) unless bad.empty?; puts "ok"'''
+  - id: A4
+    covers:
+      - R4
+    text: 'apps/desktop declares @types/node ^24.x and the lockfile resolves it to 24.x; frozen install succeeds. Boundary: ^22.19.1 fails, ^24.19.5 passes.'
+    verify: 'bash -c ''set -e; v=$(node -p "require(process.cwd()+\"/apps/desktop/package.json\").devDependencies[\"@types/node\"]"); case "$v" in ^24.*) ;; *) echo "@types/node $v"; exit 1;; esac; node -e "const t=require(\"fs\").readFileSync(\"pnpm-lock.yaml\",\"utf8\");const s=t.slice(t.indexOf(\"\n  apps/desktop:\"));const m=s.match(/\x27@types\/node\x27:\n\s+specifier: (\S+)\n\s+version: (\S+)/);if(!m||!m[2].startsWith(\"24.\")){console.error(m&&m.slice(1));process.exit(1)}console.log(m[1],m[2])"; pnpm install --frozen-lockfile >/dev/null; echo ok'''
+  - id: A5
+    covers:
+      - R5
+    text: No stale Node 20/22 toolchain reference outside docs/product and docs/spec; Electron, tsconfig target, release-notes-ai pin and app version unchanged; no .nvmrc.
+    verify: 'bash -c ''set -e; if git grep -n -I -E "Node\.js 20\+|\"node\": \">=20\"|@types/node\": \"\^22" -- ":!docs/product" ":!docs/spec" ":!pnpm-lock.yaml"; then exit 1; fi; test "$(node -p "require(process.cwd()+\"/apps/desktop/package.json\").devDependencies.electron")" = 42.11.16; grep -q "\"target\": \"ES2022\"" tsconfig.base.json; test ! -e .nvmrc -a ! -e .node-version; grep -q "release-notes-ai@0.1.0" .github/workflows/release.yml; test "$(node -p "require(process.cwd()+\"/package.json\").version")" = 1.2.2; echo ok'''
+  - id: A6
+    covers:
+      - R6
+    text: 'On Node 24: install, typecheck, lint, tests, Sphinx -W, PC lint --warnings and spec --check pass; no Cyrillic under docs.'
+    verify: bash -c 'set -e; test "$(node -p "process.versions.node.split(\".\")[0]")" -ge 24; pnpm install --frozen-lockfile; pnpm typecheck; pnpm lint; pnpm test; docs/.venv/bin/python -m sphinx -W -b html docs/source /tmp/docs-node24 >/tmp/docs-node24.log 2>&1 || { tail -20 /tmp/docs-node24.log; exit 1; }; npx --yes @atai-ecooz/product-creator@0.11 lint . --warnings; npx --yes @atai-ecooz/product-creator@0.11 spec --check .; ! rg -l "[\x{0400}-\x{04FF}]" docs --glob "!.venv" --glob "!build"; echo ok'
+created: '2026-12-29T16:24:24Z'
+updated: '2026-12-29T16:24:29Z'

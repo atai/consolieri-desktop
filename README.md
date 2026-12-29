@@ -17,7 +17,7 @@ Monorepo for Consolieri — a desktop host console manager (SSH, shells, RDP, VN
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 24+
 
 pnpm is bundled in the repo (`devDependencies`). You do **not** need a global `pnpm` install.
 

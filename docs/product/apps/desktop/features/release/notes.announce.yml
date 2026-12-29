@@ -93,8 +93,8 @@ acceptance:
     covers:
       - R2
       - R6
-    text: The CHANGELOG extraction step, scripts/changelog-section.mjs, the release action inputs, CHANGELOG.md tooling and npm run release are unchanged compared with main.
-    verify: git diff --exit-code origin/main -- scripts/changelog-section.mjs cliff.toml package.json && ruby -ryaml -e 'p=YAML.load_file(".github/workflows/release.yml")["jobs"]["publish"]["steps"]; n=p.find{|s| s["id"]=="notes"}; abort("notes step") unless n["run"].include?("node scripts/changelog-section.mjs \"$TAG\" > release-notes.md"); r=p.find{|s| s["uses"].to_s.start_with?("softprops/action-gh-release")}; abort("body_path") unless r["with"]["body_path"]=="release-notes.md"; abort("order") unless p.index(n) < p.index(r); puts "ok"'
+    text: The CHANGELOG extraction step, scripts/changelog-section.mjs, the release action inputs, CHANGELOG.md tooling and npm run release are unchanged compared with origin/main. In package.json only engines may differ; other package.json fields, including scripts and version, must be unchanged.
+    verify: git diff --exit-code origin/main -- scripts/changelog-section.mjs cliff.toml && node -e 'const cp=require("child_process");const a=JSON.parse(cp.execSync("git show origin/main:package.json","utf8"));const b=JSON.parse(require("fs").readFileSync("package.json","utf8"));delete a.engines;delete b.engines;if(JSON.stringify(a)!==JSON.stringify(b)){console.error("package.json changed beyond engines");process.exit(1)}' && ruby -ryaml -e 'p=YAML.load_file(".github/workflows/release.yml")["jobs"]["publish"]["steps"]; n=p.find{|s| s["id"]=="notes"}; abort("notes step") unless n["run"].include?("node scripts/changelog-section.mjs \"$TAG\" > release-notes.md"); r=p.find{|s| s["uses"].to_s.start_with?("softprops/action-gh-release")}; abort("body_path") unless r["with"]["body_path"]=="release-notes.md"; abort("order") unless p.index(n) < p.index(r); puts "ok"'
   - id: A3
     covers:
       - R3
@@ -135,4 +135,4 @@ acceptance:
     text: Product Creator catalog lint has no errors or warnings and the generated spec is up to date.
     verify: npx --yes @atai-ecooz/product-creator@0.11 lint . --warnings && npx --yes @atai-ecooz/product-creator@0.11 spec --check .
 created: '2026-12-19T07:29:55Z'
-updated: '2026-12-19T08:06:49Z'
+updated: '2026-12-29T16:24:24Z'
