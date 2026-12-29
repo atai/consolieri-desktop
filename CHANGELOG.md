@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.3] - 2026-12-29
+
+### Other
+
+- CONSOLIERI-28: plan and approve publish setup-node cache fix in Product Creator
+
+- CONSOLIERI-28: disable package-manager-cache in publish setup-node
+
+- CONSOLIERI-28: mark publish setup-node fix implemented in Product Creator
+
+- Merge pull request #21 from atai/fix/publish-setup-node-cache
+
+- Chore: plan Node 24 baseline in Product Creator
+
+- Chore: approve Node 24 baseline plan and narrow release.notes.announce A2 in Product Creator
+
+- Chore: raise Node.js baseline to 24
+
+- CONSOLIERI-NODE24: mark Node 24 baseline implemented in Product Creator
+
+- Merge pull request #22 from atai/chore/node-24-baseline
+
 ## [1.2.2] - 2026-12-19
 
 ### Features
