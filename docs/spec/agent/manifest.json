@@ -290,12 +290,12 @@
   "counts": {
     "errors": 0,
     "warnings": 0,
-    "infos": 1,
+    "infos": 2,
     "features": 26,
     "objects": 15,
     "workflows": 0,
     "streams": 0,
-    "changes": 0
+    "changes": 1
   },
   "limits": {
     "chunk": {
@@ -724,6 +724,16 @@
       "issues": 0
     },
     {
+      "kind": "change",
+      "id": "CONSOLIERI-NODE24",
+      "name": "Raise the Node.js baseline to 24",
+      "lifecycle": "draft",
+      "component": "apps-desktop",
+      "file": "changes/CONSOLIERI-NODE24.json",
+      "bytes": 15160,
+      "issues": 1
+    },
+    {
       "kind": "diagram",
       "id": "events",
       "name": "events",
@@ -751,6 +761,14 @@
       "kind": "feature",
       "id": "release.notes.announce",
       "message": "Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
+    },
+    {
+      "severity": "info",
+      "code": "feature_unlinked",
+      "kind": "change",
+      "id": "CONSOLIERI-NODE24",
+      "field": "entries[0]",
+      "message": "feature \"release.toolchain.baseline\": Nothing links this feature to the rest of the product: no call, workflow step, stream stage, event shared with someone else or object shared with another feature. Add the link that is missing (objects, events, calls), or check that the feature belongs here."
     }
   ]
 }
